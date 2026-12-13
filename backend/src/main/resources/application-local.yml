@@ -1,4 +1,9 @@
 # Local development profile (developer machine).
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
 logging:
   level:
     com.itsupport.commandcenter: DEBUG

@@ -23,6 +23,8 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <!-- Oracle ITs are skipped unless the oracle-it profile is active. -->
         <oracle.it>false</oracle.it>
+        <!-- springdoc 2.8.x supports Spring Boot 3.5. -->
+        <springdoc.version>2.8.9</springdoc.version>
     </properties>
 
     <dependencies>
@@ -33,6 +35,17 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <!-- Bean Validation on request DTOs (BACKEND_ARCHITECTURE.md §6). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <!-- Springdoc OpenAPI at /api/docs (APPLICATION_ARCHITECTURE.md §5); not in the Boot BOM. -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
         </dependency>
 
         <!-- Persistence (ADR-002 JPA, ADR-003 PostgreSQL + Oracle, ADR-005 Flyway).
