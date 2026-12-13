@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+# Least privilege: the pipeline only reads the repository. The only credential is the automatic,
+# read-only GITHUB_TOKEN used to fetch the commit.
+permissions:
+  contents: read
+
+# The repository uses SHA-256 object IDs (git extensions.objectformat = sha256). actions/checkout
+# initialises a SHA-1 repository on the runner and fails with "couldn't find remote ref <64-hex>",
+# so both jobs check out with plain git into a SHA-256 repository. Pull requests build the PR head
+# commit (the merge preview ref is not usable for SHA-256 repositories).
+env:
+  CHECKOUT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+# A newer push to the same branch cancels the run that is still going.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Java 21, Maven verify)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout (SHA-256 repository)
+        working-directory: .
+        env:
+          GIT_TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          AUTH=$(printf 'x-access-token:%s' "$GIT_TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic ${AUTH}" fetch -q --depth=1 --no-tags origin "$CHECKOUT_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='Checked out %H'
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      # mvnw was generated on Windows and may lack the executable bit, so it is run through sh.
+      - name: Build and test (enforcer, unit tests, package)
+        run: sh ./mvnw -B -ntp verify
+
+      - name: Upload test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: backend/target/surefire-reports/
+          retention-days: 7
+
+  frontend:
+    name: Frontend (lint, typecheck, test, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout (SHA-256 repository)
+        working-directory: .
+        env:
+          GIT_TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          AUTH=$(printf 'x-access-token:%s' "$GIT_TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic ${AUTH}" fetch -q --depth=1 --no-tags origin "$CHECKOUT_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='Checked out %H'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies (lockfile only)
+        run: npm ci --no-fund
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Build
+        run: npm run build
