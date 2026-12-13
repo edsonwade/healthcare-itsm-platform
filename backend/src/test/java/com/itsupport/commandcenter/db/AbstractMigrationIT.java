@@ -9,6 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -31,9 +32,17 @@ abstract class AbstractMigrationIT {
     static final List<String> EXPECTED_TABLES = List.of(
             "app_users", "analysts", "ticket_priorities", "ticket_categories", "tags",
             "tickets", "ticket_tags", "ticket_status_history", "ticket_comments", "ticket_attachments",
-            "favorites");
+            "favorites",
+            "ticket_resolution_cycles", "ticket_resolutions", "ticket_investigations",
+            "ticket_investigation_sessions", "ticket_time_entries",
+            "sla_calendars", "sla_calendar_working_hours", "sla_calendar_holidays", "sla_policies",
+            "sla_tracking");
 
-    static final int LATEST_VERSION = 3;
+    static final int LATEST_VERSION = 5;
+
+    /** Seeded by V2 (fixed P1-P5 rows); used as SLA policy targets in the tests. */
+    static final UUID PRIORITY_P1 = UUID.fromString("01938f00-0000-7000-8000-000000000001");
+    static final UUID PRIORITY_P2 = UUID.fromString("01938f00-0000-7000-8000-000000000002");
 
     private MigrateResult migrateResult;
 
@@ -414,6 +423,558 @@ abstract class AbstractMigrationIT {
             assertThatThrownBy(() -> insertFavorite(connection, userId, otherTicket, UUID.randomUUID()))
                     .as("two targets")
                     .isInstanceOf(SQLException.class);
+        }
+    }
+
+    // ---- V4: resolution cycles, resolutions, investigations, time entries ----
+
+    @Test
+    void ticketHasAtMostOneOpenResolutionCycle() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID ticketId = newTicket(connection);
+            UUID first = UUID.randomUUID();
+            insertCycle(connection, first, ticketId, 1, null);
+            assertThatThrownBy(() -> insertCycle(connection, UUID.randomUUID(), ticketId, 2, "Fault came back"))
+                    .as("second open cycle")
+                    .isInstanceOf(SQLException.class);
+
+            closeCycle(connection, first);
+            insertCycle(connection, UUID.randomUUID(), ticketId, 2, "Fault came back");
+            assertThatThrownBy(() -> insertCycle(connection, UUID.randomUUID(), ticketId, 2, "Again"))
+                    .as("duplicate cycle number")
+                    .isInstanceOf(SQLException.class);
+
+            // Other tickets are independent: each may have its own open cycle.
+            insertCycle(connection, UUID.randomUUID(), newTicket(connection), 1, null);
+        }
+    }
+
+    @Test
+    void reopenedCycleRequiresReasonAndFirstCycleHasNone() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID ticketId = newTicket(connection);
+            assertThatThrownBy(() -> insertCycle(connection, UUID.randomUUID(), ticketId, 1, "Not a reopening"))
+                    .as("first cycle with reason")
+                    .isInstanceOf(SQLException.class);
+            UUID first = UUID.randomUUID();
+            insertCycle(connection, first, ticketId, 1, null);
+            closeCycle(connection, first);
+            assertThatThrownBy(() -> insertCycle(connection, UUID.randomUUID(), ticketId, 2, null))
+                    .as("reopened cycle without reason")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertCycle(connection, UUID.randomUUID(), ticketId, 0, null))
+                    .as("cycle number 0")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void resolutionsAreCorrectedBySupersedingRowsOnly() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID ticketId = newTicket(connection);
+            UUID cycleId = UUID.randomUUID();
+            insertCycle(connection, cycleId, ticketId, 1, null);
+
+            UUID original = UUID.randomUUID();
+            insertResolution(connection, original, cycleId, ticketId, null, 3600L, "RESOLVED_WITHIN_SLA");
+            insertResolution(connection, UUID.randomUUID(), cycleId, ticketId, original, 3600L, "NOT_CONFIGURED");
+            assertThatThrownBy(() -> insertResolution(
+                            connection, UUID.randomUUID(), cycleId, ticketId, original, 3600L, "RESOLVED_WITHIN_SLA"))
+                    .as("resolution superseded twice")
+                    .isInstanceOf(SQLException.class);
+            UUID self = UUID.randomUUID();
+            assertThatThrownBy(() ->
+                            insertResolution(connection, self, cycleId, ticketId, self, 10L, "RESOLVED_WITHIN_SLA"))
+                    .as("resolution superseding itself")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertResolution(
+                            connection, UUID.randomUUID(), cycleId, ticketId, null, -1L, "RESOLVED_WITHIN_SLA"))
+                    .as("negative duration")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertResolution(connection, UUID.randomUUID(), cycleId, ticketId, null, 10L, "BREACHED"))
+                    .as("open-cycle state is not a resolution outcome")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertResolution(
+                            connection, UUID.randomUUID(), UUID.randomUUID(), ticketId, null, 10L, "NOT_CONFIGURED"))
+                    .as("missing cycle")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void userHasAtMostOneRunningInvestigationSession() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID userId = UUID.randomUUID();
+            insertUser(connection, userId, "user-" + UUID.randomUUID(), "ANALYST");
+            UUID investigationId = newInvestigation(connection);
+            OffsetDateTime start = now().minusHours(2);
+
+            insertSession(connection, investigationId, userId, start, start.plusMinutes(30), "PAUSED");
+            insertSession(connection, investigationId, userId, start.plusMinutes(40), null, null);
+            assertThatThrownBy(() -> insertSession(connection, newInvestigation(connection), userId, now(), null, null))
+                    .as("second running session of the same user")
+                    .isInstanceOf(SQLException.class);
+
+            UUID otherUser = UUID.randomUUID();
+            insertUser(connection, otherUser, "user-" + UUID.randomUUID(), "ANALYST");
+            insertSession(connection, investigationId, otherUser, now(), null, null);
+        }
+    }
+
+    @Test
+    void investigationSessionIntervalsAreConsistent() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID userId = UUID.randomUUID();
+            insertUser(connection, userId, "user-" + UUID.randomUUID(), "ANALYST");
+            UUID investigationId = newInvestigation(connection);
+            OffsetDateTime start = now().minusHours(1);
+            assertThatThrownBy(() ->
+                            insertSession(connection, investigationId, userId, start, start.minusSeconds(1), "STOPPED"))
+                    .as("stopped before started")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertSession(connection, investigationId, userId, start, start.plusMinutes(5), null))
+                    .as("stopped without end kind")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertSession(connection, investigationId, userId, start, start.plusMinutes(5), "ENDED"))
+                    .as("unknown end kind")
+                    .isInstanceOf(SQLException.class);
+            insertSession(connection, investigationId, userId, start, start.plusMinutes(5), "STOPPED");
+        }
+    }
+
+    @Test
+    void ticketIsInOneKanbanStageAtATime() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID ticketId = newTicket(connection);
+            OffsetDateTime entered = now().minusHours(3);
+            insertTimeEntry(connection, ticketId, "NEW", entered, entered.plusMinutes(10), 600L);
+            insertTimeEntry(connection, ticketId, "TO_DO", entered.plusMinutes(10), null, null);
+            assertThatThrownBy(() -> insertTimeEntry(connection, ticketId, "IN_PROGRESS", now(), null, null))
+                    .as("second open stage")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertTimeEntry(
+                            connection, ticketId, "WAITING", entered, entered.minusSeconds(1), 0L))
+                    .as("exited before entered")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertTimeEntry(
+                            connection, ticketId, "WAITING", entered, entered.plusMinutes(1), null))
+                    .as("closed entry without duration")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertTimeEntry(
+                            connection, ticketId, "DONE", entered, entered.plusMinutes(1), 60L))
+                    .as("unknown stage")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    // ---- V5: SLA calendars, policies, tracking ----
+
+    @Test
+    void migrationsSeedNoSlaPoliciesCalendarsOrTracking() throws SQLException {
+        try (Connection connection = connect()) {
+            for (String table : List.of("sla_policies", "sla_calendars", "sla_calendar_working_hours",
+                    "sla_calendar_holidays", "sla_tracking")) {
+                // Rows written by these tests use created_by = 'test'; anything else came from a migration.
+                assertThat(readStrings(connection,
+                                "SELECT COUNT(*) FROM " + table + " WHERE created_by <> 'test'"))
+                        .as("rows seeded into %s", table)
+                        .containsExactly("0");
+            }
+        }
+    }
+
+    @Test
+    void slaPolicyPercentagesTargetsAndModeAreChecked() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID calendar = newCalendar(connection);
+            insertPolicy(connection, PRIORITY_P1, calendar, "BUSINESS", 14400L, 75, 90, "50,75,100", false);
+            insertPolicy(connection, PRIORITY_P1, calendar, "BUSINESS", 14400L, 99, 100, null, false);
+
+            assertThatThrownBy(() ->
+                            insertPolicy(connection, PRIORITY_P1, calendar, "BUSINESS", 14400L, 90, 90, null, false))
+                    .as("warning equal to critical")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertPolicy(connection, PRIORITY_P1, calendar, "BUSINESS", 14400L, 95, 90, null, false))
+                    .as("warning above critical")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertPolicy(connection, PRIORITY_P1, calendar, "BUSINESS", 14400L, 75, 101, null, false))
+                    .as("critical above 100")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertPolicy(connection, PRIORITY_P1, calendar, "BUSINESS", 14400L, 0, 90, null, false))
+                    .as("warning 0")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertPolicy(connection, PRIORITY_P1, calendar, "BUSINESS", 0L, 75, 90, null, false))
+                    .as("resolution target 0")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertPolicy(connection, PRIORITY_P1, null, "BUSINESS", 14400L, 75, 90, null, false))
+                    .as("business mode without calendar")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertPolicy(connection, PRIORITY_P1, calendar, "HYBRID", 14400L, 75, 90, null, false))
+                    .as("unknown timing mode")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertPolicy(connection, PRIORITY_P1, calendar, "BUSINESS", 14400L, 75, 90, "50;75", false))
+                    .as("escalation list not comma-separated numbers")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void onlyOneActivePolicyPerPriorityAndCalendar() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID calendar = newCalendar(connection);
+            insertPolicy(connection, PRIORITY_P1, calendar, "BUSINESS", 7200L, 75, 90, null, true);
+            assertThatThrownBy(() ->
+                            insertPolicy(connection, PRIORITY_P1, calendar, "BUSINESS", 3600L, 75, 90, null, true))
+                    .as("second active version")
+                    .isInstanceOf(SQLException.class);
+            insertPolicy(connection, PRIORITY_P1, calendar, "BUSINESS", 3600L, 75, 90, null, false);
+            insertPolicy(connection, PRIORITY_P1, newCalendar(connection), "BUSINESS", 3600L, 75, 90, null, true);
+
+            insertPolicy(connection, PRIORITY_P2, null, "CALENDAR", 3600L, 75, 90, null, true);
+            assertThatThrownBy(() ->
+                            insertPolicy(connection, PRIORITY_P2, null, "CALENDAR", 1800L, 75, 90, null, true))
+                    .as("second active calendar-mode policy without calendar")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void calendarWorkingHoursHolidaysAndDefaultAreChecked() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID calendar = newCalendar(connection);
+            insertWorkingHours(connection, calendar, 1, 9 * 3600, 13 * 3600);
+            insertWorkingHours(connection, calendar, 1, 14 * 3600, 18 * 3600);
+            insertWorkingHours(connection, calendar, 7, 0, 86400);
+            assertThatThrownBy(() -> insertWorkingHours(connection, calendar, 8, 0, 3600))
+                    .as("day 8")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertWorkingHours(connection, calendar, 2, 3600, 3600))
+                    .as("empty interval")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertWorkingHours(connection, calendar, 2, 0, 86401))
+                    .as("interval past midnight")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertWorkingHours(connection, calendar, 1, 9 * 3600, 10 * 3600))
+                    .as("same start twice on a day")
+                    .isInstanceOf(SQLException.class);
+
+            LocalDate christmas = LocalDate.of(2026, 12, 25);
+            insertHoliday(connection, calendar, christmas);
+            assertThatThrownBy(() -> insertHoliday(connection, calendar, christmas))
+                    .as("same holiday twice")
+                    .isInstanceOf(SQLException.class);
+
+            String name = "Calendar " + UUID.randomUUID();
+            insertCalendar(connection, UUID.randomUUID(), name, false);
+            assertThatThrownBy(() -> insertCalendar(connection, UUID.randomUUID(), name.toLowerCase(), false))
+                    .as("calendar name case-insensitive duplicate")
+                    .isInstanceOf(SQLException.class);
+
+            insertCalendar(connection, UUID.randomUUID(), "Default " + UUID.randomUUID(), true);
+            assertThatThrownBy(() -> insertCalendar(connection, UUID.randomUUID(), "Default " + UUID.randomUUID(), true))
+                    .as("second default calendar")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void slaTrackingIsOnePerCycleAndMatchesPolicyAndState() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID ticketId = newTicket(connection);
+            UUID cycleId = UUID.randomUUID();
+            insertCycle(connection, cycleId, ticketId, 1, null);
+            UUID policy = insertPolicy(
+                    connection, PRIORITY_P1, newCalendar(connection), "BUSINESS", 7200L, 75, 90, null, false);
+
+            assertThatThrownBy(() -> insertTracking(connection, cycleId, ticketId, null, "WITHIN_SLA", 0L, null))
+                    .as("state without policy")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertTracking(connection, cycleId, ticketId, policy, "NOT_CONFIGURED", 0L, null))
+                    .as("NOT_CONFIGURED with a policy")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertTracking(connection, cycleId, ticketId, policy, "LATE", 0L, null))
+                    .as("unknown state")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertTracking(connection, cycleId, ticketId, policy, "WITHIN_SLA", -1L, null))
+                    .as("negative consumed seconds")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertTracking(connection, cycleId, ticketId, policy, "RESOLVED_WITHIN_SLA", 60L, null))
+                    .as("resolved state without resolved_at")
+                    .isInstanceOf(SQLException.class);
+
+            insertTracking(connection, cycleId, ticketId, policy, "WITHIN_SLA", 0L, null);
+            assertThatThrownBy(() -> insertTracking(connection, cycleId, ticketId, null, "NOT_CONFIGURED", 0L, null))
+                    .as("second tracking row for the same cycle")
+                    .isInstanceOf(SQLException.class);
+
+            UUID unconfiguredCycle = UUID.randomUUID();
+            insertCycle(connection, unconfiguredCycle, newTicket(connection), 1, null);
+            insertTracking(connection, unconfiguredCycle, ticketId, null, "NOT_CONFIGURED", 0L, null);
+        }
+    }
+
+    private UUID newTicket(Connection connection) throws SQLException {
+        UUID id = UUID.randomUUID();
+        insertTicket(connection, id, newReference(), "NEW", "P3");
+        return id;
+    }
+
+    private UUID newInvestigation(Connection connection) throws SQLException {
+        UUID ticketId = newTicket(connection);
+        UUID cycleId = UUID.randomUUID();
+        insertCycle(connection, cycleId, ticketId, 1, null);
+        UUID id = UUID.randomUUID();
+        String sql = "INSERT INTO ticket_investigations (id, ticket_id, cycle_id, title, investigation_status,"
+                + " created_at, created_by, updated_at, updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, id);
+            setUuid(statement, 2, ticketId);
+            setUuid(statement, 3, cycleId);
+            statement.setString(4, "VPN error 809");
+            statement.setString(5, "OPEN");
+            statement.setObject(6, now());
+            statement.setString(7, "test");
+            statement.setObject(8, now());
+            statement.setString(9, "test");
+            statement.setLong(10, 0L);
+            statement.executeUpdate();
+        }
+        return id;
+    }
+
+    private UUID newCalendar(Connection connection) throws SQLException {
+        UUID id = UUID.randomUUID();
+        insertCalendar(connection, id, "Calendar " + id, false);
+        return id;
+    }
+
+    private static void setTimestamp(PreparedStatement statement, int index, OffsetDateTime value)
+            throws SQLException {
+        if (value == null) {
+            statement.setNull(index, Types.TIMESTAMP_WITH_TIMEZONE);
+        } else {
+            statement.setObject(index, value);
+        }
+    }
+
+    private static void setLong(PreparedStatement statement, int index, Long value) throws SQLException {
+        if (value == null) {
+            statement.setNull(index, Types.BIGINT);
+        } else {
+            statement.setLong(index, value);
+        }
+    }
+
+    private void insertCycle(Connection connection, UUID id, UUID ticketId, int number, String reopenReason)
+            throws SQLException {
+        String sql = "INSERT INTO ticket_resolution_cycles (id, ticket_id, cycle_number, opened_at, closed_at,"
+                + " reopen_reason, created_at, created_by, updated_at, updated_by, version)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, id);
+            setUuid(statement, 2, ticketId);
+            statement.setInt(3, number);
+            statement.setObject(4, now().minusDays(1));
+            setTimestamp(statement, 5, null);
+            statement.setString(6, reopenReason);
+            statement.setObject(7, now());
+            statement.setString(8, "test");
+            statement.setObject(9, now());
+            statement.setString(10, "test");
+            statement.setLong(11, 0L);
+            statement.executeUpdate();
+        }
+    }
+
+    private void closeCycle(Connection connection, UUID cycleId) throws SQLException {
+        try (PreparedStatement statement =
+                connection.prepareStatement("UPDATE ticket_resolution_cycles SET closed_at = ? WHERE id = ?")) {
+            statement.setObject(1, now());
+            setUuid(statement, 2, cycleId);
+            assertThat(statement.executeUpdate()).isEqualTo(1);
+        }
+    }
+
+    private void insertResolution(Connection connection, UUID id, UUID cycleId, UUID ticketId, UUID supersedesId,
+            long calendarSeconds, String outcome) throws SQLException {
+        String sql = "INSERT INTO ticket_resolutions (id, cycle_id, ticket_id, supersedes_id, resolved_at,"
+                + " resolved_by, summary, root_cause, calendar_seconds, sla_outcome, created_at, created_by)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, id);
+            setUuid(statement, 2, cycleId);
+            setUuid(statement, 3, ticketId);
+            setUuid(statement, 4, supersedesId);
+            statement.setObject(5, now());
+            statement.setString(6, "test");
+            statement.setString(7, "Reinstalled the VPN client.");
+            statement.setString(8, "Corrupted client profile.");
+            statement.setLong(9, calendarSeconds);
+            statement.setString(10, outcome);
+            statement.setObject(11, now());
+            statement.setString(12, "test");
+            statement.executeUpdate();
+        }
+    }
+
+    private void insertSession(Connection connection, UUID investigationId, UUID userId, OffsetDateTime startedAt,
+            OffsetDateTime stoppedAt, String endKind) throws SQLException {
+        String sql = "INSERT INTO ticket_investigation_sessions (id, investigation_id, app_user_id, started_at,"
+                + " stopped_at, end_kind, created_at, created_by, updated_at, updated_by)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, UUID.randomUUID());
+            setUuid(statement, 2, investigationId);
+            setUuid(statement, 3, userId);
+            statement.setObject(4, startedAt);
+            setTimestamp(statement, 5, stoppedAt);
+            statement.setString(6, endKind);
+            statement.setObject(7, now());
+            statement.setString(8, "test");
+            statement.setObject(9, now());
+            statement.setString(10, "test");
+            statement.executeUpdate();
+        }
+    }
+
+    private void insertTimeEntry(Connection connection, UUID ticketId, String status, OffsetDateTime enteredAt,
+            OffsetDateTime exitedAt, Long durationSeconds) throws SQLException {
+        String sql = "INSERT INTO ticket_time_entries (id, ticket_id, status, entered_at, exited_at,"
+                + " duration_seconds, created_at, created_by, updated_at, updated_by)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, UUID.randomUUID());
+            setUuid(statement, 2, ticketId);
+            statement.setString(3, status);
+            statement.setObject(4, enteredAt);
+            setTimestamp(statement, 5, exitedAt);
+            setLong(statement, 6, durationSeconds);
+            statement.setObject(7, now());
+            statement.setString(8, "test");
+            statement.setObject(9, now());
+            statement.setString(10, "test");
+            statement.executeUpdate();
+        }
+    }
+
+    private void insertCalendar(Connection connection, UUID id, String name, boolean isDefault)
+            throws SQLException {
+        String sql = "INSERT INTO sla_calendars (id, name, zone_id, is_default, created_at, created_by,"
+                + " updated_at, updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, id);
+            statement.setString(2, name);
+            statement.setString(3, "Europe/Lisbon");
+            statement.setBoolean(4, isDefault);
+            statement.setObject(5, now());
+            statement.setString(6, "test");
+            statement.setObject(7, now());
+            statement.setString(8, "test");
+            statement.setLong(9, 0L);
+            statement.executeUpdate();
+        }
+    }
+
+    private void insertWorkingHours(Connection connection, UUID calendarId, int day, int start, int end)
+            throws SQLException {
+        String sql = "INSERT INTO sla_calendar_working_hours (id, calendar_id, day_of_week, start_seconds,"
+                + " end_seconds, created_at, created_by, updated_at, updated_by)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, UUID.randomUUID());
+            setUuid(statement, 2, calendarId);
+            statement.setInt(3, day);
+            statement.setInt(4, start);
+            statement.setInt(5, end);
+            statement.setObject(6, now());
+            statement.setString(7, "test");
+            statement.setObject(8, now());
+            statement.setString(9, "test");
+            statement.executeUpdate();
+        }
+    }
+
+    private void insertHoliday(Connection connection, UUID calendarId, LocalDate date) throws SQLException {
+        String sql = "INSERT INTO sla_calendar_holidays (id, calendar_id, holiday_on, description,"
+                + " is_recurring_yearly, created_at, created_by, updated_at, updated_by)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, UUID.randomUUID());
+            setUuid(statement, 2, calendarId);
+            statement.setObject(3, date);
+            statement.setString(4, "Holiday");
+            statement.setBoolean(5, true);
+            statement.setObject(6, now());
+            statement.setString(7, "test");
+            statement.setObject(8, now());
+            statement.setString(9, "test");
+            statement.executeUpdate();
+        }
+    }
+
+    private UUID insertPolicy(Connection connection, UUID priorityId, UUID calendarId, String timingMode,
+            long resolutionSeconds, int warningPct, int criticalPct, String escalation, boolean active)
+            throws SQLException {
+        UUID id = UUID.randomUUID();
+        String sql = "INSERT INTO sla_policies (id, priority_id, calendar_id, timing_mode, target_response_seconds,"
+                + " target_resolution_seconds, waiting_pauses_clock, warning_pct, critical_pct,"
+                + " escalation_thresholds, effective_from, is_active, created_at, created_by, updated_at,"
+                + " updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, id);
+            setUuid(statement, 2, priorityId);
+            setUuid(statement, 3, calendarId);
+            statement.setString(4, timingMode);
+            setLong(statement, 5, null);
+            statement.setLong(6, resolutionSeconds);
+            statement.setBoolean(7, true);
+            statement.setInt(8, warningPct);
+            statement.setInt(9, criticalPct);
+            statement.setString(10, escalation);
+            statement.setObject(11, now());
+            statement.setBoolean(12, active);
+            statement.setObject(13, now());
+            statement.setString(14, "test");
+            statement.setObject(15, now());
+            statement.setString(16, "test");
+            statement.setLong(17, 0L);
+            statement.executeUpdate();
+        }
+        return id;
+    }
+
+    private void insertTracking(Connection connection, UUID cycleId, UUID ticketId, UUID policyId, String state,
+            long consumedSeconds, OffsetDateTime resolvedAt) throws SQLException {
+        String sql = "INSERT INTO sla_tracking (id, cycle_id, ticket_id, policy_id, cycle_started_at, resolved_at,"
+                + " consumed_seconds, waiting_seconds, sla_state, created_at, created_by, updated_at, updated_by,"
+                + " version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, UUID.randomUUID());
+            setUuid(statement, 2, cycleId);
+            setUuid(statement, 3, ticketId);
+            setUuid(statement, 4, policyId);
+            statement.setObject(5, now().minusHours(1));
+            setTimestamp(statement, 6, resolvedAt);
+            statement.setLong(7, consumedSeconds);
+            statement.setLong(8, 0L);
+            statement.setString(9, state);
+            statement.setObject(10, now());
+            statement.setString(11, "test");
+            statement.setObject(12, now());
+            statement.setString(13, "test");
+            statement.setLong(14, 0L);
+            statement.executeUpdate();
         }
     }
 
