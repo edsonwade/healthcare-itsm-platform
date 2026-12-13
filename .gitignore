@@ -71,3 +71,7 @@ test-results/
 .vscode/
 .DS_Store
 Thumbs.db
+
+Doc/
+
+Docs/
