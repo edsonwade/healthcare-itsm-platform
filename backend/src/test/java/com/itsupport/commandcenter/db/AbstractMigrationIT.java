@@ -8,6 +8,7 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -27,8 +28,12 @@ import org.junit.jupiter.api.TestInstance;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 abstract class AbstractMigrationIT {
 
-    static final List<String> EXPECTED_TABLES =
-            List.of("app_users", "analysts", "ticket_priorities", "ticket_categories", "tags");
+    static final List<String> EXPECTED_TABLES = List.of(
+            "app_users", "analysts", "ticket_priorities", "ticket_categories", "tags",
+            "tickets", "ticket_tags", "ticket_status_history", "ticket_comments", "ticket_attachments",
+            "favorites");
+
+    static final int LATEST_VERSION = 3;
 
     private MigrateResult migrateResult;
 
@@ -53,6 +58,9 @@ abstract class AbstractMigrationIT {
     /** Lower-case names of the application tables that exist. */
     abstract List<String> existingTables(Connection connection) throws SQLException;
 
+    /** Foreign keys declared with ON DELETE CASCADE (must be none: history is never deleted). */
+    abstract List<String> foreignKeysWithDeleteCascade(Connection connection) throws SQLException;
+
     @BeforeAll
     void migrateEmptyDatabase() {
         migrateResult = Flyway.configure()
@@ -70,12 +78,12 @@ abstract class AbstractMigrationIT {
     @Test
     void migratesEmptyDatabaseToLatestVersion() {
         assertThat(migrateResult.success).isTrue();
-        assertThat(migrateResult.migrationsExecuted).isEqualTo(2);
-        assertThat(migrateResult.targetSchemaVersion).isEqualTo("2");
+        assertThat(migrateResult.migrationsExecuted).isEqualTo(LATEST_VERSION);
+        assertThat(migrateResult.targetSchemaVersion).isEqualTo(String.valueOf(LATEST_VERSION));
     }
 
     @Test
-    void createsAllIdentityAndCatalogTables() throws SQLException {
+    void createsAllExpectedTables() throws SQLException {
         try (Connection connection = connect()) {
             assertThat(existingTables(connection)).containsAll(EXPECTED_TABLES);
         }
@@ -206,6 +214,334 @@ abstract class AbstractMigrationIT {
             insertTag(connection, UUID.randomUUID(), name);
             assertThatThrownBy(() -> insertTag(connection, UUID.randomUUID(), name.toUpperCase()))
                     .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void noForeignKeyCascadesDeletes() throws SQLException {
+        try (Connection connection = connect()) {
+            assertThat(foreignKeysWithDeleteCascade(connection)).isEmpty();
+        }
+    }
+
+    @Test
+    void easyVistaReferenceIsUnique() throws SQLException {
+        String reference = newReference();
+        try (Connection connection = connect()) {
+            insertTicket(connection, UUID.randomUUID(), reference, "NEW", "P3");
+            assertThatThrownBy(() -> insertTicket(connection, UUID.randomUUID(), reference, "TO_DO", "P1"))
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void acceptsEveryLifecycleStatusAndPriority() throws SQLException {
+        try (Connection connection = connect()) {
+            for (String status : List.of("NEW", "TO_DO", "IN_PROGRESS", "WAITING", "RESOLVED", "REOPENED")) {
+                for (String priority : List.of("P1", "P2", "P3", "P4", "P5")) {
+                    insertTicket(connection, UUID.randomUUID(), newReference(), status, priority);
+                }
+            }
+        }
+    }
+
+    @Test
+    void rejectsUnknownTicketStatusOrPriority() throws SQLException {
+        try (Connection connection = connect()) {
+            assertThatThrownBy(() -> insertTicket(connection, UUID.randomUUID(), newReference(), "CLOSED", "P3"))
+                    .as("unknown status")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertTicket(connection, UUID.randomUUID(), newReference(), "NEW", "P6"))
+                    .as("unknown priority")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void archivedTicketKeepsTheStatusToRestore() throws SQLException {
+        try (Connection connection = connect()) {
+            insertTicket(connection, UUID.randomUUID(), newReference(), "ARCHIVED", "P4", now(), "RESOLVED");
+            assertThatThrownBy(() ->
+                            insertTicket(connection, UUID.randomUUID(), newReference(), "ARCHIVED", "P4", null, null))
+                    .as("archived without archive data")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertTicket(connection, UUID.randomUUID(), newReference(), "NEW", "P4", now(), "TO_DO"))
+                    .as("archive data on an active ticket")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertTicket(
+                            connection, UUID.randomUUID(), newReference(), "ARCHIVED", "P4", now(), "ARCHIVED"))
+                    .as("ARCHIVED cannot be the status to restore")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void ticketRejectsMissingCategoryAnalystOrSubcategoryWithoutCategory() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID ticketId = UUID.randomUUID();
+            insertTicket(connection, ticketId, newReference(), "NEW", "P2");
+            assertThatThrownBy(() -> updateTicketReference(connection, ticketId, "category_id", UUID.randomUUID()))
+                    .as("missing category")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> updateTicketReference(connection, ticketId, "analyst_id", UUID.randomUUID()))
+                    .as("missing analyst")
+                    .isInstanceOf(SQLException.class);
+
+            UUID category = UUID.randomUUID();
+            insertCategory(connection, category, null, "Ticket cat " + category);
+            UUID subcategory = UUID.randomUUID();
+            insertCategory(connection, subcategory, category, "Sub");
+            assertThatThrownBy(() -> updateTicketReference(connection, ticketId, "subcategory_id", subcategory))
+                    .as("subcategory without category")
+                    .isInstanceOf(SQLException.class);
+            updateTicketReference(connection, ticketId, "category_id", category);
+            updateTicketReference(connection, ticketId, "subcategory_id", subcategory);
+        }
+    }
+
+    @Test
+    void statusHistoryRecordsOnlyRealChangesBetweenKnownStates() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID ticketId = UUID.randomUUID();
+            insertTicket(connection, ticketId, newReference(), "TO_DO", "P3");
+            insertHistory(connection, ticketId, null, "NEW");
+            insertHistory(connection, ticketId, "NEW", "TO_DO");
+            assertThatThrownBy(() -> insertHistory(connection, ticketId, "TO_DO", "TO_DO"))
+                    .as("previous equals new status")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertHistory(connection, ticketId, "TO_DO", "DONE"))
+                    .as("unknown new status")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertHistory(connection, UUID.randomUUID(), null, "NEW"))
+                    .as("history of a missing ticket")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void ticketWithHistoryCannotBeDeleted() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID ticketId = UUID.randomUUID();
+            insertTicket(connection, ticketId, newReference(), "NEW", "P5");
+            insertHistory(connection, ticketId, null, "NEW");
+            assertThatThrownBy(() -> {
+                        try (PreparedStatement statement =
+                                connection.prepareStatement("DELETE FROM tickets WHERE id = ?")) {
+                            setUuid(statement, 1, ticketId);
+                            statement.executeUpdate();
+                        }
+                    })
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void tagIsLinkedOnceToATicketAndMustExist() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID ticketId = UUID.randomUUID();
+            insertTicket(connection, ticketId, newReference(), "NEW", "P3");
+            UUID tagId = UUID.randomUUID();
+            insertTag(connection, tagId, "tag-" + tagId);
+            insertTicketTag(connection, ticketId, tagId);
+            assertThatThrownBy(() -> insertTicketTag(connection, ticketId, tagId))
+                    .as("duplicate link")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertTicketTag(connection, ticketId, UUID.randomUUID()))
+                    .as("missing tag")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void commentBelongsToAnExistingTicket() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID ticketId = UUID.randomUUID();
+            insertTicket(connection, ticketId, newReference(), "NEW", "P3");
+            insertComment(connection, ticketId, "Checked the VPN client logs.");
+            assertThatThrownBy(() -> insertComment(connection, UUID.randomUUID(), "Orphan comment"))
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void attachmentNeedsPositiveSizeSha256AndUniqueStorageKey() throws SQLException {
+        String validSha = "a".repeat(64);
+        try (Connection connection = connect()) {
+            UUID ticketId = UUID.randomUUID();
+            insertTicket(connection, ticketId, newReference(), "NEW", "P3");
+            String key = "2026/12/" + UUID.randomUUID();
+            insertAttachment(connection, ticketId, key, 1024L, validSha);
+            assertThatThrownBy(() -> insertAttachment(connection, ticketId, key, 10L, validSha))
+                    .as("duplicate storage key")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertAttachment(connection, ticketId, "2026/12/" + UUID.randomUUID(), 0L, validSha))
+                    .as("empty file")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertAttachment(connection, ticketId, "2026/12/" + UUID.randomUUID(), 10L, "abc"))
+                    .as("checksum is not SHA-256 hex")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void favoriteTargetsExactlyOneItemOncePerUser() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID userId = UUID.randomUUID();
+            insertUser(connection, userId, "user-" + UUID.randomUUID(), "ANALYST");
+            UUID ticketId = UUID.randomUUID();
+            insertTicket(connection, ticketId, newReference(), "NEW", "P3");
+
+            insertFavorite(connection, userId, ticketId, null);
+            assertThatThrownBy(() -> insertFavorite(connection, userId, ticketId, null))
+                    .as("same ticket twice")
+                    .isInstanceOf(SQLException.class);
+
+            UUID article = UUID.randomUUID();
+            insertFavorite(connection, userId, null, article);
+            insertFavorite(connection, userId, null, UUID.randomUUID());
+            assertThatThrownBy(() -> insertFavorite(connection, userId, null, article))
+                    .as("same article twice")
+                    .isInstanceOf(SQLException.class);
+
+            assertThatThrownBy(() -> insertFavorite(connection, userId, null, null))
+                    .as("no target")
+                    .isInstanceOf(SQLException.class);
+            UUID otherTicket = UUID.randomUUID();
+            insertTicket(connection, otherTicket, newReference(), "NEW", "P3");
+            assertThatThrownBy(() -> insertFavorite(connection, userId, otherTicket, UUID.randomUUID()))
+                    .as("two targets")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    private static String newReference() {
+        return "I" + UUID.randomUUID().toString().replace("-", "").substring(0, 20).toUpperCase();
+    }
+
+    private void insertTicket(Connection connection, UUID id, String reference, String status, String priority)
+            throws SQLException {
+        insertTicket(connection, id, reference, status, priority, null, null);
+    }
+
+    private void insertTicket(Connection connection, UUID id, String reference, String status, String priority,
+            OffsetDateTime archivedAt, String statusBeforeArchive) throws SQLException {
+        String sql = "INSERT INTO tickets (id, easyvista_reference, subject, description, priority_code, status,"
+                + " received_at, archived_at, status_before_archive, created_at, created_by, updated_at,"
+                + " updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, id);
+            statement.setString(2, reference);
+            statement.setString(3, "VPN does not connect");
+            statement.setString(4, "User reports error 809 when connecting.");
+            statement.setString(5, priority);
+            statement.setString(6, status);
+            statement.setObject(7, now());
+            if (archivedAt == null) {
+                statement.setNull(8, Types.TIMESTAMP_WITH_TIMEZONE);
+            } else {
+                statement.setObject(8, archivedAt);
+            }
+            statement.setString(9, statusBeforeArchive);
+            statement.setObject(10, now());
+            statement.setString(11, "test");
+            statement.setObject(12, now());
+            statement.setString(13, "test");
+            statement.setLong(14, 0L);
+            statement.executeUpdate();
+        }
+    }
+
+    private void updateTicketReference(Connection connection, UUID ticketId, String column, UUID value)
+            throws SQLException {
+        // column comes from the test code only (fixed literals), never from input.
+        try (PreparedStatement statement =
+                connection.prepareStatement("UPDATE tickets SET " + column + " = ? WHERE id = ?")) {
+            setUuid(statement, 1, value);
+            setUuid(statement, 2, ticketId);
+            assertThat(statement.executeUpdate()).isEqualTo(1);
+        }
+    }
+
+    private void insertHistory(Connection connection, UUID ticketId, String previous, String next)
+            throws SQLException {
+        String sql = "INSERT INTO ticket_status_history (id, ticket_id, previous_status, new_status, changed_at,"
+                + " changed_by, reason, change_note, created_at, created_by)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, UUID.randomUUID());
+            setUuid(statement, 2, ticketId);
+            statement.setString(3, previous);
+            statement.setString(4, next);
+            statement.setObject(5, now());
+            statement.setString(6, "test");
+            statement.setString(7, null);
+            statement.setString(8, null);
+            statement.setObject(9, now());
+            statement.setString(10, "test");
+            statement.executeUpdate();
+        }
+    }
+
+    private void insertTicketTag(Connection connection, UUID ticketId, UUID tagId) throws SQLException {
+        String sql = "INSERT INTO ticket_tags (ticket_id, tag_id, created_at, created_by) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, ticketId);
+            setUuid(statement, 2, tagId);
+            statement.setObject(3, now());
+            statement.setString(4, "test");
+            statement.executeUpdate();
+        }
+    }
+
+    private void insertComment(Connection connection, UUID ticketId, String body) throws SQLException {
+        String sql = "INSERT INTO ticket_comments (id, ticket_id, body, created_at, created_by, updated_at,"
+                + " updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, UUID.randomUUID());
+            setUuid(statement, 2, ticketId);
+            statement.setString(3, body);
+            statement.setObject(4, now());
+            statement.setString(5, "test");
+            statement.setObject(6, now());
+            statement.setString(7, "test");
+            statement.setLong(8, 0L);
+            statement.executeUpdate();
+        }
+    }
+
+    private void insertAttachment(Connection connection, UUID ticketId, String storageKey, long size, String sha)
+            throws SQLException {
+        String sql = "INSERT INTO ticket_attachments (id, ticket_id, original_name, storage_key, content_type,"
+                + " size_bytes, sha256_checksum, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, UUID.randomUUID());
+            setUuid(statement, 2, ticketId);
+            statement.setString(3, "vpn-client.log");
+            statement.setString(4, storageKey);
+            statement.setString(5, "text/plain");
+            statement.setLong(6, size);
+            statement.setString(7, sha);
+            statement.setObject(8, now());
+            statement.setString(9, "test");
+            statement.executeUpdate();
+        }
+    }
+
+    private void insertFavorite(Connection connection, UUID userId, UUID ticketId, UUID articleId)
+            throws SQLException {
+        String sql = "INSERT INTO favorites (id, app_user_id, ticket_id, knowledge_article_id, created_at,"
+                + " created_by) VALUES (?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, UUID.randomUUID());
+            setUuid(statement, 2, userId);
+            setUuid(statement, 3, ticketId);
+            setUuid(statement, 4, articleId);
+            statement.setObject(5, now());
+            statement.setString(6, "test");
+            statement.executeUpdate();
         }
     }
 
