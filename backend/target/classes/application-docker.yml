@@ -1,0 +1,7 @@
+# Container profile: structured JSON logs on the console.
+logging:
+  structured:
+    format:
+      console: ecs
+  level:
+    root: INFO
