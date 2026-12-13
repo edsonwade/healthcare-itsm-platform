@@ -42,13 +42,14 @@ abstract class AbstractMigrationIT {
             "sla_tracking",
             "knowledge_articles", "knowledge_article_tags", "knowledge_article_tickets",
             "performance_metrics", "performance_snapshots", "performance_score_config",
-            "import_jobs", "import_job_rows", "audit_logs");
+            "import_jobs", "import_job_rows", "audit_logs",
+            "auth_refresh_tokens", "auth_revoked_access_tokens");
 
     /** Full-text indexes of V7 (ADR-010); same names on both vendors. */
     static final List<String> FULL_TEXT_INDEXES =
             List.of("ix_tickets_search", "ix_investigations_search", "ix_resolutions_search", "ix_ka_search");
 
-    static final int LATEST_VERSION = 7;
+    static final int LATEST_VERSION = 8;
 
     /** Seeded by V2 (fixed P1-P5 rows); used as SLA policy targets in the tests. */
     static final UUID PRIORITY_P1 = UUID.fromString("01938f00-0000-7000-8000-000000000001");
@@ -941,6 +942,160 @@ abstract class AbstractMigrationIT {
             assertThat(countFullTextMatches(connection, "ticket_resolutions", resolutionWord)).isEqualTo(1);
             assertThat(countFullTextMatches(connection, "knowledge_articles", articleWord)).isEqualTo(1);
             assertThat(countFullTextMatches(connection, "tickets", randomWord())).isZero();
+        }
+    }
+
+    // ---- V8: auth tokens (ADR-019) ----
+
+    @Test
+    void tokenVersionStartsAtZeroAndCannotBeNegative() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID userId = UUID.randomUUID();
+            insertUser(connection, userId, "user-" + UUID.randomUUID(), "ANALYST");
+            assertThat(readStrings(connection, "SELECT token_version FROM app_users WHERE username LIKE 'user-%'"))
+                    .isNotEmpty()
+                    .allSatisfy(value -> assertThat(value).isEqualTo("0"));
+            assertThatThrownBy(() -> {
+                        try (PreparedStatement statement =
+                                connection.prepareStatement("UPDATE app_users SET token_version = -1 WHERE id = ?")) {
+                            setUuid(statement, 1, userId);
+                            statement.executeUpdate();
+                        }
+                    })
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void refreshTokenKeepsOnlyAUniqueLowerCaseSha256Hash() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID userId = UUID.randomUUID();
+            insertUser(connection, userId, "user-" + UUID.randomUUID(), "OWNER");
+            String hash = randomHash();
+            insertRefreshToken(connection, UUID.randomUUID(), userId, hash, now(), 60, 480, null, null, null);
+            assertThatThrownBy(() ->
+                            insertRefreshToken(connection, UUID.randomUUID(), userId, hash, now(), 60, 480, null, null, null))
+                    .as("same hash twice")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertRefreshToken(connection, UUID.randomUUID(), userId,
+                            "raw-refresh-token-value-that-is-not-a-hash-raw-refresh-token-va", now(), 60, 480, null, null, null))
+                    .as("value that is not hex SHA-256")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertRefreshToken(connection, UUID.randomUUID(), userId,
+                            randomHash().toUpperCase(), now(), 60, 480, null, null, null))
+                    .as("upper-case hex")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertRefreshToken(connection, UUID.randomUUID(), UUID.randomUUID(),
+                            randomHash(), now(), 60, 480, null, null, null))
+                    .as("missing user")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void refreshTokenExpiryAndRevocationAreConsistent() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID userId = UUID.randomUUID();
+            insertUser(connection, userId, "user-" + UUID.randomUUID(), "ANALYST");
+            OffsetDateTime issued = now();
+            assertThatThrownBy(() ->
+                            insertRefreshToken(connection, UUID.randomUUID(), userId, randomHash(), issued, 60, 0, null, null, null))
+                    .as("expires at issue time")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertRefreshToken(connection, UUID.randomUUID(), userId, randomHash(), issued, 600, 480, null, null, null))
+                    .as("idle expiry after absolute expiry")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertRefreshToken(
+                            connection, UUID.randomUUID(), userId, randomHash(), issued, 60, 480, issued, null, null))
+                    .as("revoked without reason")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertRefreshToken(
+                            connection, UUID.randomUUID(), userId, randomHash(), issued, 60, 480, null, "LOGOUT", null))
+                    .as("reason without revocation time")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertRefreshToken(
+                            connection, UUID.randomUUID(), userId, randomHash(), issued, 60, 480, issued, "STOLEN", null))
+                    .as("unknown reason")
+                    .isInstanceOf(SQLException.class);
+            insertRefreshToken(connection, UUID.randomUUID(), userId, randomHash(), issued, 60, 480, issued,
+                    "REUSE_DETECTED", null);
+        }
+    }
+
+    @Test
+    void refreshTokenIsReplacedByAtMostOneExistingSuccessor() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID userId = UUID.randomUUID();
+            insertUser(connection, userId, "user-" + UUID.randomUUID(), "ANALYST");
+            UUID successor = UUID.randomUUID();
+            insertRefreshToken(connection, successor, userId, randomHash(), now(), 60, 480, null, null, null);
+            insertRefreshToken(connection, UUID.randomUUID(), userId, randomHash(), now(), 60, 480, now(),
+                    "ROTATED", successor);
+            assertThatThrownBy(() -> insertRefreshToken(connection, UUID.randomUUID(), userId, randomHash(), now(),
+                            60, 480, now(), "ROTATED", successor))
+                    .as("two tokens replaced by the same successor")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertRefreshToken(connection, UUID.randomUUID(), userId, randomHash(), now(),
+                            60, 480, now(), "ROTATED", UUID.randomUUID()))
+                    .as("missing successor")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void revokedAccessTokenIsListedOncePerJtiForAnExistingUser() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID userId = UUID.randomUUID();
+            insertUser(connection, userId, "user-" + UUID.randomUUID(), "VIEWER");
+            String jti = UUID.randomUUID().toString();
+            insertRevokedAccessToken(connection, jti, userId);
+            assertThatThrownBy(() -> insertRevokedAccessToken(connection, jti, userId))
+                    .as("same jti twice")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertRevokedAccessToken(connection, UUID.randomUUID().toString(), UUID.randomUUID()))
+                    .as("missing user")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    private static String randomHash() {
+        return (UUID.randomUUID().toString() + UUID.randomUUID()).replace("-", "");
+    }
+
+    private void insertRefreshToken(Connection connection, UUID id, UUID userId, String hash, OffsetDateTime issuedAt,
+            long idleMinutes, long absoluteMinutes, OffsetDateTime revokedAt, String reason, UUID replacedBy)
+            throws SQLException {
+        String sql = "INSERT INTO auth_refresh_tokens (id, app_user_id, family_id, token_hash, issued_at, expires_at,"
+                + " idle_expires_at, revoked_at, revoke_reason, replaced_by_id, created_at, created_by, version)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, id);
+            setUuid(statement, 2, userId);
+            setUuid(statement, 3, UUID.randomUUID());
+            statement.setString(4, hash);
+            statement.setObject(5, issuedAt);
+            statement.setObject(6, issuedAt.plusMinutes(absoluteMinutes));
+            statement.setObject(7, issuedAt.plusMinutes(idleMinutes));
+            setTimestamp(statement, 8, revokedAt);
+            statement.setString(9, reason);
+            setUuid(statement, 10, replacedBy);
+            statement.setObject(11, now());
+            statement.setString(12, "test");
+            statement.setLong(13, 0L);
+            statement.executeUpdate();
+        }
+    }
+
+    private void insertRevokedAccessToken(Connection connection, String jti, UUID userId) throws SQLException {
+        String sql = "INSERT INTO auth_revoked_access_tokens (jti, app_user_id, revoked_at, expires_at)"
+                + " VALUES (?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, jti);
+            setUuid(statement, 2, userId);
+            statement.setObject(3, now());
+            statement.setObject(4, now().plusMinutes(10));
+            statement.executeUpdate();
         }
     }
 
