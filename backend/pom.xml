@@ -25,6 +25,8 @@
         <oracle.it>false</oracle.it>
         <!-- springdoc 2.8.x supports Spring Boot 3.5. -->
         <springdoc.version>2.8.9</springdoc.version>
+        <!-- ArchUnit (ADR-014) is not in the Boot BOM; 1.4.x reads Java 21 class files. -->
+        <archunit.version>1.4.1</archunit.version>
     </properties>
 
     <dependencies>
@@ -80,6 +82,14 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Architecture rules: layers, module allow-list, no EasyVista (ADR-014). -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>${archunit.version}</version>
             <scope>test</scope>
         </dependency>
 
