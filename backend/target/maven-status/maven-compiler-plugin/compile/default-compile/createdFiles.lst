@@ -1,1 +1,8 @@
+com\itsupport\commandcenter\shared\persistence\AuditedEntity.class
+com\itsupport\commandcenter\shared\persistence\BaseEntity.class
+com\itsupport\commandcenter\shared\persistence\CreationAuditedEntity.class
 com\itsupport\commandcenter\CommandCenterApplication.class
+com\itsupport\commandcenter\shared\web\PageResponse.class
+com\itsupport\commandcenter\config\JpaConfig.class
+com\itsupport\commandcenter\shared\id\UuidGenerator.class
+com\itsupport\commandcenter\shared\time\ClockConfiguration.class
