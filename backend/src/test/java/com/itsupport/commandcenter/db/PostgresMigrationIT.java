@@ -79,4 +79,12 @@ class PostgresMigrationIT extends AbstractMigrationIT {
         return readStrings(connection,
                 "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'");
     }
+
+    @Override
+    List<String> foreignKeysWithDeleteCascade(Connection connection) throws SQLException {
+        return readStrings(connection, """
+                SELECT conname FROM pg_constraint
+                 WHERE contype = 'f' AND connamespace = 'public'::regnamespace AND confdeltype = 'c'
+                """);
+    }
 }

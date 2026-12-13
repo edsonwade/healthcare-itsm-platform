@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
@@ -21,10 +22,13 @@ import org.testcontainers.oracle.OracleContainer;
         disabledReason = "Oracle compatibility run only with ./mvnw verify -Poracle-it")
 class OracleMigrationIT extends AbstractMigrationIT {
 
-    // The default 60 s is not enough for the first database open on a 4-CPU Docker Desktop.
+    // The default 60 s is not enough for a cold database open on a 4-CPU Docker Desktop.
+    // withStartupTimeout sets the timeout of the log wait strategy itself; withStartupTimeoutSeconds
+    // alone left that wait at 60 s (startup failed after 64 s during TASK-005).
     @Container
     static final OracleContainer ORACLE = new OracleContainer("gvenzl/oracle-free:23-slim-faststart")
-            .withStartupTimeoutSeconds(240);
+            .withStartupTimeoutSeconds(240)
+            .withStartupTimeout(Duration.ofSeconds(240));
 
     @Override
     String vendor() {
@@ -90,5 +94,11 @@ class OracleMigrationIT extends AbstractMigrationIT {
     @Override
     List<String> existingTables(Connection connection) throws SQLException {
         return readStrings(connection, "SELECT LOWER(table_name) FROM user_tables");
+    }
+
+    @Override
+    List<String> foreignKeysWithDeleteCascade(Connection connection) throws SQLException {
+        return readStrings(connection,
+                "SELECT constraint_name FROM user_constraints WHERE constraint_type = 'R' AND delete_rule = 'CASCADE'");
     }
 }
