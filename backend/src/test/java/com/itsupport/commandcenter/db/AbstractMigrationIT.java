@@ -3,7 +3,9 @@ package com.itsupport.commandcenter.db;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -15,6 +17,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.output.MigrateResult;
 import org.junit.jupiter.api.BeforeAll;
@@ -36,9 +39,16 @@ abstract class AbstractMigrationIT {
             "ticket_resolution_cycles", "ticket_resolutions", "ticket_investigations",
             "ticket_investigation_sessions", "ticket_time_entries",
             "sla_calendars", "sla_calendar_working_hours", "sla_calendar_holidays", "sla_policies",
-            "sla_tracking");
+            "sla_tracking",
+            "knowledge_articles", "knowledge_article_tags", "knowledge_article_tickets",
+            "performance_metrics", "performance_snapshots", "performance_score_config",
+            "import_jobs", "import_job_rows", "audit_logs");
 
-    static final int LATEST_VERSION = 5;
+    /** Full-text indexes of V7 (ADR-010); same names on both vendors. */
+    static final List<String> FULL_TEXT_INDEXES =
+            List.of("ix_tickets_search", "ix_investigations_search", "ix_resolutions_search", "ix_ka_search");
+
+    static final int LATEST_VERSION = 7;
 
     /** Seeded by V2 (fixed P1-P5 rows); used as SLA policy targets in the tests. */
     static final UUID PRIORITY_P1 = UUID.fromString("01938f00-0000-7000-8000-000000000001");
@@ -70,8 +80,20 @@ abstract class AbstractMigrationIT {
     /** Foreign keys declared with ON DELETE CASCADE (must be none: history is never deleted). */
     abstract List<String> foreignKeysWithDeleteCascade(Connection connection) throws SQLException;
 
+    /** Lower-case names of the full-text indexes (GIN on PostgreSQL, CONTEXT on Oracle). */
+    abstract List<String> fullTextIndexes(Connection connection) throws SQLException;
+
+    /** Rows of {@code table} whose full-text index matches the single word {@code word}. */
+    abstract long countFullTextMatches(Connection connection, String table, String word) throws SQLException;
+
+    /** Vendor setup the schema owner needs before migrating (e.g. Oracle Text role). */
+    void prepareDatabase() throws SQLException {
+        // Nothing by default.
+    }
+
     @BeforeAll
-    void migrateEmptyDatabase() {
+    void migrateEmptyDatabase() throws SQLException {
+        prepareDatabase();
         migrateResult = Flyway.configure()
                 .dataSource(jdbcUrl(), dbUser(), dbSecret())
                 .locations("classpath:db/migration/common", "classpath:db/migration/" + vendor())
@@ -408,11 +430,14 @@ abstract class AbstractMigrationIT {
                     .as("same ticket twice")
                     .isInstanceOf(SQLException.class);
 
-            UUID article = UUID.randomUUID();
+            UUID article = newArticle(connection);
             insertFavorite(connection, userId, null, article);
-            insertFavorite(connection, userId, null, UUID.randomUUID());
+            insertFavorite(connection, userId, null, newArticle(connection));
             assertThatThrownBy(() -> insertFavorite(connection, userId, null, article))
                     .as("same article twice")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertFavorite(connection, userId, null, UUID.randomUUID()))
+                    .as("missing article (foreign key added in V6)")
                     .isInstanceOf(SQLException.class);
 
             assertThatThrownBy(() -> insertFavorite(connection, userId, null, null))
@@ -420,7 +445,8 @@ abstract class AbstractMigrationIT {
                     .isInstanceOf(SQLException.class);
             UUID otherTicket = UUID.randomUUID();
             insertTicket(connection, otherTicket, newReference(), "NEW", "P3");
-            assertThatThrownBy(() -> insertFavorite(connection, userId, otherTicket, UUID.randomUUID()))
+            UUID otherArticle = newArticle(connection);
+            assertThatThrownBy(() -> insertFavorite(connection, userId, otherTicket, otherArticle))
                     .as("two targets")
                     .isInstanceOf(SQLException.class);
         }
@@ -724,6 +750,457 @@ abstract class AbstractMigrationIT {
         }
     }
 
+    // ---- V6: knowledge, analytics, import, audit ----
+
+    @Test
+    void appendOnlyTablesHaveNoUpdateColumns() throws SQLException {
+        try (Connection connection = connect()) {
+            for (String table : List.of("ticket_status_history", "ticket_resolutions", "performance_snapshots",
+                    "audit_logs")) {
+                assertThat(columnsOf(connection, table)).as("columns of %s", table)
+                        .contains("created_at")
+                        .doesNotContain("updated_at", "updated_by");
+            }
+        }
+    }
+
+    @Test
+    void knowledgeArticleStatusAndLinksAreChecked() throws SQLException {
+        try (Connection connection = connect()) {
+            assertThatThrownBy(() -> insertArticle(connection, UUID.randomUUID(), "PUBLISHED", null, null))
+                    .as("published without published_at")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertArticle(connection, UUID.randomUUID(), "OBSOLETE", null, null))
+                    .as("unknown status")
+                    .isInstanceOf(SQLException.class);
+            UUID article = UUID.randomUUID();
+            insertArticle(connection, article, "PUBLISHED", now(), "Restart the print spooler.");
+
+            UUID tagId = UUID.randomUUID();
+            insertTag(connection, tagId, "tag-" + tagId);
+            insertLink(connection, "knowledge_article_tags", "tag_id", article, tagId);
+            assertThatThrownBy(() -> insertLink(connection, "knowledge_article_tags", "tag_id", article, tagId))
+                    .as("same tag twice")
+                    .isInstanceOf(SQLException.class);
+
+            UUID ticketId = newTicket(connection);
+            insertLink(connection, "knowledge_article_tickets", "ticket_id", article, ticketId);
+            assertThatThrownBy(() ->
+                            insertLink(connection, "knowledge_article_tickets", "ticket_id", article, ticketId))
+                    .as("same ticket twice")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertLink(connection, "knowledge_article_tickets", "ticket_id", article, UUID.randomUUID()))
+                    .as("missing ticket")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void performanceMetricCodesAreUniqueAndUnitsKnown() throws SQLException {
+        try (Connection connection = connect()) {
+            String code = "metric_" + UUID.randomUUID().toString().substring(0, 8);
+            insertMetric(connection, code, "PERCENT");
+            assertThatThrownBy(() -> insertMetric(connection, code, "COUNT"))
+                    .as("duplicate code")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertMetric(connection, code + "_x", "HOURS"))
+                    .as("unknown unit")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void scoreWeightsSumToOneWithOneActiveVersion() throws SQLException {
+        try (Connection connection = connect()) {
+            insertScoreConfig(connection, weights("0.3000", "0.2500", "0.2000", "0.1500", "0.1000"), true);
+            assertThatThrownBy(() ->
+                            insertScoreConfig(connection, weights("0.3000", "0.2500", "0.2000", "0.1500", "0.1000"), true))
+                    .as("second active version")
+                    .isInstanceOf(SQLException.class);
+            insertScoreConfig(connection, weights("0.2000", "0.2000", "0.2000", "0.2000", "0.2000"), false);
+
+            assertThatThrownBy(() ->
+                            insertScoreConfig(connection, weights("0.3000", "0.3000", "0.2000", "0.1500", "0.1000"), false))
+                    .as("weights sum to 1.05")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertScoreConfig(connection, weights("1.2000", "-0.2000", "0.0000", "0.0000", "0.0000"), false))
+                    .as("weight outside 0..1 even though the sum is 1")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void snapshotsAreUniquePerPeriodAndBoundedTo100() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID config = insertScoreConfig(
+                    connection, weights("0.2000", "0.2000", "0.2000", "0.2000", "0.2000"), false);
+            UUID analyst = UUID.randomUUID();
+            insertAnalyst(connection, analyst, null);
+            LocalDate monday = LocalDate.of(2026, 12, 7);
+
+            insertSnapshot(connection, analyst, config, "WEEK", monday, monday.plusDays(7), "87.50");
+            assertThatThrownBy(() ->
+                            insertSnapshot(connection, analyst, config, "WEEK", monday, monday.plusDays(7), "90.00"))
+                    .as("same analyst and week twice")
+                    .isInstanceOf(SQLException.class);
+            insertSnapshot(connection, analyst, config, "MONTH", monday, monday.plusMonths(1), "80.00");
+
+            LocalDate otherWeek = monday.plusDays(14);
+            insertSnapshot(connection, null, config, "WEEK", otherWeek, otherWeek.plusDays(7), "75.00");
+            assertThatThrownBy(() ->
+                            insertSnapshot(connection, null, config, "WEEK", otherWeek, otherWeek.plusDays(7), "75.00"))
+                    .as("same all-analysts week twice")
+                    .isInstanceOf(SQLException.class);
+
+            LocalDate later = monday.plusDays(28);
+            assertThatThrownBy(() -> insertSnapshot(connection, analyst, config, "WEEK", later, later, "50.00"))
+                    .as("empty period")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertSnapshot(connection, analyst, config, "DAY", later, later.plusDays(1), "50.00"))
+                    .as("unknown period type")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() ->
+                            insertSnapshot(connection, analyst, config, "WEEK", later, later.plusDays(7), "100.01"))
+                    .as("score above 100")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void importJobNeedsExplicitDuplicateChoiceAndConsistentCounts() throws SQLException {
+        try (Connection connection = connect()) {
+            UUID userId = UUID.randomUUID();
+            insertUser(connection, userId, "user-" + UUID.randomUUID(), "OWNER");
+
+            UUID job = insertImportJob(connection, userId, "PREVIEWED", null, 10, 8, 2);
+            insertImportJob(connection, userId, "CONFIRMED", "SKIP", 10, 8, 2);
+            assertThatThrownBy(() -> insertImportJob(connection, userId, "CONFIRMED", null, 10, 8, 2))
+                    .as("confirmed without duplicate strategy")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertImportJob(connection, userId, "CONFIRMED", "OVERWRITE", 10, 8, 2))
+                    .as("unknown duplicate strategy")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertImportJob(connection, userId, "PREVIEWED", null, 10, 9, 2))
+                    .as("valid + error rows above total")
+                    .isInstanceOf(SQLException.class);
+
+            insertImportRow(connection, job, 1, "VALID", null);
+            insertImportRow(connection, job, 2, "INVALID", "Priority 'P9' is not P1-P5");
+            assertThatThrownBy(() -> insertImportRow(connection, job, 2, "VALID", null))
+                    .as("same line twice")
+                    .isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> insertImportRow(connection, job, 3, "INVALID", null))
+                    .as("invalid row without error message")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test
+    void auditLogsHaveNoForeignKeysAndKnownOutcome() throws SQLException {
+        try (Connection connection = connect()) {
+            // Actor and entity do not exist: audit entries must survive deletes, so nothing is enforced.
+            insertAudit(connection, UUID.randomUUID(), "TICKET_STATUS_CHANGED", "SUCCESS", UUID.randomUUID());
+            insertAudit(connection, null, "LOGIN", "FAILURE", null);
+            assertThatThrownBy(() -> insertAudit(connection, null, "LOGIN", "DENIED", null))
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    // ---- V7: full-text indexes ----
+
+    @Test
+    void createsTheFullTextIndexes() throws SQLException {
+        try (Connection connection = connect()) {
+            assertThat(fullTextIndexes(connection)).containsAll(FULL_TEXT_INDEXES);
+        }
+    }
+
+    @Test
+    void fullTextSearchFindsWordsInEveryIndexedTable() throws SQLException {
+        try (Connection connection = connect()) {
+            // Words placed in non-key text columns prove the multi-column coverage.
+            String ticketWord = randomWord();
+            UUID ticketId = UUID.randomUUID();
+            insertTicket(connection, ticketId, newReference(), "NEW", "P3", null, null,
+                    "Spooler crash " + ticketWord + " after update.");
+
+            UUID cycleId = UUID.randomUUID();
+            insertCycle(connection, cycleId, ticketId, 1, null);
+            String investigationWord = randomWord();
+            insertInvestigationText(connection, ticketId, cycleId, "Driver mismatch " + investigationWord);
+            String resolutionWord = randomWord();
+            insertResolutionText(connection, cycleId, ticketId, "Reinstalled driver " + resolutionWord);
+            String articleWord = randomWord();
+            insertArticle(connection, UUID.randomUUID(), "DRAFT", null, "Clear the queue " + articleWord);
+
+            assertThat(countFullTextMatches(connection, "tickets", ticketWord)).isEqualTo(1);
+            assertThat(countFullTextMatches(connection, "ticket_investigations", investigationWord)).isEqualTo(1);
+            assertThat(countFullTextMatches(connection, "ticket_resolutions", resolutionWord)).isEqualTo(1);
+            assertThat(countFullTextMatches(connection, "knowledge_articles", articleWord)).isEqualTo(1);
+            assertThat(countFullTextMatches(connection, "tickets", randomWord())).isZero();
+        }
+    }
+
+    private final AtomicInteger scoreConfigVersions = new AtomicInteger();
+
+    private static String randomWord() {
+        StringBuilder word = new StringBuilder("zq");
+        UUID.randomUUID().toString().chars()
+                .filter(Character::isLetterOrDigit)
+                .limit(12)
+                .forEach(c -> word.append((char) ('a' + Character.digit(c, 16))));
+        return word.toString();
+    }
+
+    private List<String> columnsOf(Connection connection, String table) throws SQLException {
+        DatabaseMetaData metaData = connection.getMetaData();
+        String name = metaData.storesUpperCaseIdentifiers() ? table.toUpperCase() : table;
+        List<String> columns = new ArrayList<>();
+        try (ResultSet rows = metaData.getColumns(null, connection.getSchema(), name, "%")) {
+            while (rows.next()) {
+                columns.add(rows.getString("COLUMN_NAME").toLowerCase());
+            }
+        }
+        return columns;
+    }
+
+    private UUID newArticle(Connection connection) throws SQLException {
+        UUID id = UUID.randomUUID();
+        insertArticle(connection, id, "DRAFT", null, null);
+        return id;
+    }
+
+    private void insertArticle(Connection connection, UUID id, String status, OffsetDateTime publishedAt,
+            String workaround) throws SQLException {
+        String sql = "INSERT INTO knowledge_articles (id, title, solution, workaround, article_status, published_at,"
+                + " created_at, created_by, updated_at, updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, id);
+            statement.setString(2, "Printer queue stuck");
+            statement.setString(3, "Restart the spooler service.");
+            statement.setString(4, workaround);
+            statement.setString(5, status);
+            setTimestamp(statement, 6, publishedAt);
+            statement.setObject(7, now());
+            statement.setString(8, "test");
+            statement.setObject(9, now());
+            statement.setString(10, "test");
+            statement.setLong(11, 0L);
+            statement.executeUpdate();
+        }
+    }
+
+    private void insertLink(Connection connection, String table, String otherColumn, UUID articleId, UUID otherId)
+            throws SQLException {
+        // table and otherColumn are fixed literals from the tests, never input.
+        String sql = "INSERT INTO " + table + " (article_id, " + otherColumn + ", created_at, created_by)"
+                + " VALUES (?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, articleId);
+            setUuid(statement, 2, otherId);
+            statement.setObject(3, now());
+            statement.setString(4, "test");
+            statement.executeUpdate();
+        }
+    }
+
+    private void insertMetric(Connection connection, String code, String unit) throws SQLException {
+        String sql = "INSERT INTO performance_metrics (id, code, name, unit, is_higher_better, is_active,"
+                + " created_at, created_by, updated_at, updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, UUID.randomUUID());
+            statement.setString(2, code);
+            statement.setString(3, "Metric " + code);
+            statement.setString(4, unit);
+            statement.setBoolean(5, true);
+            statement.setBoolean(6, true);
+            statement.setObject(7, now());
+            statement.setString(8, "test");
+            statement.setObject(9, now());
+            statement.setString(10, "test");
+            statement.setLong(11, 0L);
+            statement.executeUpdate();
+        }
+    }
+
+    private static List<BigDecimal> weights(String... values) {
+        return java.util.Arrays.stream(values).map(BigDecimal::new).toList();
+    }
+
+    private UUID insertScoreConfig(Connection connection, List<BigDecimal> weights, boolean active)
+            throws SQLException {
+        UUID id = UUID.randomUUID();
+        String sql = "INSERT INTO performance_score_config (id, config_version, sla_weight, resolution_weight,"
+                + " quality_weight, effectiveness_weight, workload_weight, p1_weight, p2_weight, p3_weight,"
+                + " p4_weight, p5_weight, effective_from, is_active, created_at, created_by)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, id);
+            statement.setInt(2, scoreConfigVersions.incrementAndGet());
+            for (int i = 0; i < 5; i++) {
+                statement.setBigDecimal(3 + i, weights.get(i));
+            }
+            for (int i = 0; i < 5; i++) {
+                statement.setInt(8 + i, 5 - i);
+            }
+            statement.setObject(13, now());
+            statement.setBoolean(14, active);
+            statement.setObject(15, now());
+            statement.setString(16, "test");
+            statement.executeUpdate();
+        }
+        return id;
+    }
+
+    private void insertSnapshot(Connection connection, UUID analystId, UUID configId, String periodType,
+            LocalDate start, LocalDate end, String overallScore) throws SQLException {
+        String sql = "INSERT INTO performance_snapshots (id, analyst_id, score_config_id, period_type, period_start,"
+                + " period_end, resolved_count, reopened_count, breached_count, sla_compliance_pct,"
+                + " sla_component, resolution_component, quality_component, effectiveness_component,"
+                + " workload_component, overall_score, computed_at, created_at, created_by)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, UUID.randomUUID());
+            setUuid(statement, 2, analystId);
+            setUuid(statement, 3, configId);
+            statement.setString(4, periodType);
+            statement.setObject(5, start);
+            statement.setObject(6, end);
+            statement.setInt(7, 12);
+            statement.setInt(8, 1);
+            statement.setInt(9, 0);
+            statement.setBigDecimal(10, new BigDecimal("100.00"));
+            for (int i = 0; i < 5; i++) {
+                statement.setBigDecimal(11 + i, new BigDecimal("80.00"));
+            }
+            statement.setBigDecimal(16, new BigDecimal(overallScore));
+            statement.setObject(17, now());
+            statement.setObject(18, now());
+            statement.setString(19, "test");
+            statement.executeUpdate();
+        }
+    }
+
+    private UUID insertImportJob(Connection connection, UUID userId, String status, String duplicateStrategy,
+            int total, int valid, int errors) throws SQLException {
+        UUID id = UUID.randomUUID();
+        boolean confirmed = !"PREVIEWED".equals(status) && !"CANCELLED".equals(status);
+        String sql = "INSERT INTO import_jobs (id, app_user_id, file_name, file_type, file_size_bytes,"
+                + " sha256_checksum, job_status, duplicate_strategy, total_rows, valid_rows, error_rows,"
+                + " imported_rows, skipped_rows, confirmed_at, created_at, created_by, updated_at, updated_by,"
+                + " version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, id);
+            setUuid(statement, 2, userId);
+            statement.setString(3, "tickets.csv");
+            statement.setString(4, "CSV");
+            statement.setLong(5, 2048L);
+            statement.setString(6, "b".repeat(64));
+            statement.setString(7, status);
+            statement.setString(8, duplicateStrategy);
+            statement.setInt(9, total);
+            statement.setInt(10, valid);
+            statement.setInt(11, errors);
+            statement.setInt(12, 0);
+            statement.setInt(13, 0);
+            setTimestamp(statement, 14, confirmed ? now() : null);
+            statement.setObject(15, now());
+            statement.setString(16, "test");
+            statement.setObject(17, now());
+            statement.setString(18, "test");
+            statement.setLong(19, 0L);
+            statement.executeUpdate();
+        }
+        return id;
+    }
+
+    private void insertImportRow(Connection connection, UUID jobId, int line, String status, String errors)
+            throws SQLException {
+        String sql = "INSERT INTO import_job_rows (id, import_job_id, line_number, easyvista_reference, row_status,"
+                + " error_messages, raw_values, created_at, created_by, updated_at, updated_by)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, UUID.randomUUID());
+            setUuid(statement, 2, jobId);
+            statement.setInt(3, line);
+            statement.setString(4, newReference());
+            statement.setString(5, status);
+            statement.setString(6, errors);
+            statement.setString(7, "reference;subject;priority");
+            statement.setObject(8, now());
+            statement.setString(9, "test");
+            statement.setObject(10, now());
+            statement.setString(11, "test");
+            statement.executeUpdate();
+        }
+    }
+
+    private void insertAudit(Connection connection, UUID actorId, String action, String outcome, UUID entityId)
+            throws SQLException {
+        String sql = "INSERT INTO audit_logs (id, occurred_at, actor_id, actor_name, action, outcome, entity_type,"
+                + " entity_id, ip_address, summary, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, UUID.randomUUID());
+            statement.setObject(2, now());
+            setUuid(statement, 3, actorId);
+            statement.setString(4, "analyst");
+            statement.setString(5, action);
+            statement.setString(6, outcome);
+            statement.setString(7, entityId == null ? null : "TICKET");
+            setUuid(statement, 8, entityId);
+            statement.setString(9, "127.0.0.1");
+            statement.setString(10, "Test entry");
+            statement.setObject(11, now());
+            statement.setString(12, "test");
+            statement.executeUpdate();
+        }
+    }
+
+    private void insertInvestigationText(Connection connection, UUID ticketId, UUID cycleId, String findings)
+            throws SQLException {
+        String sql = "INSERT INTO ticket_investigations (id, ticket_id, cycle_id, title, investigation_status,"
+                + " findings, created_at, created_by, updated_at, updated_by, version)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, UUID.randomUUID());
+            setUuid(statement, 2, ticketId);
+            setUuid(statement, 3, cycleId);
+            statement.setString(4, "Printer investigation");
+            statement.setString(5, "OPEN");
+            statement.setString(6, findings);
+            statement.setObject(7, now());
+            statement.setString(8, "test");
+            statement.setObject(9, now());
+            statement.setString(10, "test");
+            statement.setLong(11, 0L);
+            statement.executeUpdate();
+        }
+    }
+
+    private void insertResolutionText(Connection connection, UUID cycleId, UUID ticketId, String solution)
+            throws SQLException {
+        String sql = "INSERT INTO ticket_resolutions (id, cycle_id, ticket_id, resolved_at, resolved_by, summary,"
+                + " solution, calendar_seconds, sla_outcome, created_at, created_by)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setUuid(statement, 1, UUID.randomUUID());
+            setUuid(statement, 2, cycleId);
+            setUuid(statement, 3, ticketId);
+            statement.setObject(4, now());
+            statement.setString(5, "test");
+            statement.setString(6, "Printer fixed");
+            statement.setString(7, solution);
+            statement.setLong(8, 1800L);
+            statement.setString(9, "NOT_CONFIGURED");
+            statement.setObject(10, now());
+            statement.setString(11, "test");
+            statement.executeUpdate();
+        }
+    }
+
     private UUID newTicket(Connection connection) throws SQLException {
         UUID id = UUID.randomUUID();
         insertTicket(connection, id, newReference(), "NEW", "P3");
@@ -989,6 +1466,12 @@ abstract class AbstractMigrationIT {
 
     private void insertTicket(Connection connection, UUID id, String reference, String status, String priority,
             OffsetDateTime archivedAt, String statusBeforeArchive) throws SQLException {
+        insertTicket(connection, id, reference, status, priority, archivedAt, statusBeforeArchive,
+                "User reports error 809 when connecting.");
+    }
+
+    private void insertTicket(Connection connection, UUID id, String reference, String status, String priority,
+            OffsetDateTime archivedAt, String statusBeforeArchive, String description) throws SQLException {
         String sql = "INSERT INTO tickets (id, easyvista_reference, subject, description, priority_code, status,"
                 + " received_at, archived_at, status_before_archive, created_at, created_by, updated_at,"
                 + " updated_by, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -996,7 +1479,7 @@ abstract class AbstractMigrationIT {
             setUuid(statement, 1, id);
             statement.setString(2, reference);
             statement.setString(3, "VPN does not connect");
-            statement.setString(4, "User reports error 809 when connecting.");
+            statement.setString(4, description);
             statement.setString(5, priority);
             statement.setString(6, status);
             statement.setObject(7, now());

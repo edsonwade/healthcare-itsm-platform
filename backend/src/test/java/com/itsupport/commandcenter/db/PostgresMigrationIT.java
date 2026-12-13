@@ -1,11 +1,15 @@
 package com.itsupport.commandcenter.db;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -86,5 +90,32 @@ class PostgresMigrationIT extends AbstractMigrationIT {
                 SELECT conname FROM pg_constraint
                  WHERE contype = 'f' AND connamespace = 'public'::regnamespace AND confdeltype = 'c'
                 """);
+    }
+
+    @Override
+    List<String> fullTextIndexes(Connection connection) throws SQLException {
+        return readStrings(connection,
+                "SELECT indexname FROM pg_indexes WHERE schemaname = 'public' AND indexdef LIKE '%USING gin%'");
+    }
+
+    @Override
+    long countFullTextMatches(Connection connection, String table, String word) throws SQLException {
+        // table is a fixed literal from the tests, never input; the search term is bound.
+        try (PreparedStatement statement = connection.prepareStatement("SELECT COUNT(*) FROM " + table
+                        + " WHERE search_vector @@ websearch_to_tsquery('simple', ?)")) {
+            statement.setString(1, word);
+            try (ResultSet rows = statement.executeQuery()) {
+                rows.next();
+                return rows.getLong(1);
+            }
+        }
+    }
+
+    @Test
+    void trigramExtensionAndSimilarityIndexesExist() throws SQLException {
+        try (Connection connection = connect()) {
+            assertThat(readStrings(connection, "SELECT extname FROM pg_extension")).contains("pg_trgm");
+            assertThat(fullTextIndexes(connection)).contains("ix_tickets_ev_ref_trgm", "ix_tickets_subject_trgm");
+        }
     }
 }
