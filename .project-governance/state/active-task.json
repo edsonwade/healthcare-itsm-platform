@@ -1,0 +1,35 @@
+{
+  "task_id": "TASK-001",
+  "plan_id": "PLAN-001",
+  "title": "Create backend Maven skeleton",
+  "skills": ["java-springboot", "security"],
+  "authorized_by": "owner",
+  "authorized_at": "2026-12-13T15:00:00Z",
+  "status": "completed",
+  "allowed_paths": ["backend/**"],
+  "prohibited_paths": ["frontend/**", "infrastructure/**", "backend/src/main/resources/db/**"],
+  "overwrite_allowed": [],
+  "acceptance_criteria": [
+    { "id": "AC-1", "text": "./mvnw verify passes on Java 21", "met": true, "evidence": "backend/mvnw.cmd -B verify: enforcer rules (Java>=21, Maven>=3.9, banned deps) passed; Tests run: 3, Failures: 0, Errors: 0, Skipped: 0; jar built; BUILD SUCCESS on Corretto 21.0.13.1" },
+    { "id": "AC-2", "text": "No business code, no migrations", "met": true, "evidence": "Glob backend/**: only pom.xml, CommandCenterApplication.java, 6 application*.yml, CommandCenterApplicationTests.java; no db/ folder, no module packages" },
+    { "id": "AC-3", "text": "No secrets in application*.yml (env placeholders only)", "met": true, "evidence": "Grep password|secret|token|key in src/main/resources: only ${DB_PASSWORD} placeholders (postgres/oracle profiles) and one comment; pre-execution hook secret scan passed on every write" }
+  ],
+  "tests_executed": [
+    { "command": "java -version", "exit_code": 0, "summary": "OpenJDK 21.0.13.1 (Amazon Corretto) on PATH", "executed_at": "2026-12-13T15:05:00Z" },
+    { "command": "mvn -version (new session)", "exit_code": 0, "summary": "Maven 3.9.5, Java 21.0.13.1 Amazon Corretto: JAVA_HOME blocker resolved", "executed_at": "2026-12-13T14:59:00Z" },
+    { "command": "mvn -B -N -f backend/pom.xml maven-wrapper-plugin:3.3.2:wrapper -Dmaven=3.9.11 -Dtype=only-script", "exit_code": 0, "summary": "Generated backend/mvnw, mvnw.cmd, .mvn/wrapper/maven-wrapper.properties (Maven 3.9.11); BUILD SUCCESS", "executed_at": "2026-12-13T14:59:35Z" },
+    { "command": "backend/mvnw.cmd -B verify", "exit_code": 0, "summary": "Enforcer passed; 3 tests run, 0 failures/errors/skipped (contextLoads, health UP without details, other actuator endpoints 404); BUILD SUCCESS", "executed_at": "2026-12-13T15:04:00Z" },
+    { "command": "Grep (password|secret|token|apikey)[:=] in backend/src", "exit_code": 0, "summary": "Only ${DB_PASSWORD} placeholders in application-postgres.yml and application-oracle.yml", "executed_at": "2026-12-13T15:05:00Z" }
+  ],
+  "evidence": [
+    "Files written only under backend/**: pom.xml (Spring Boot 3.5.7 parent, Java 21, web + actuator + test, enforcer Java>=21 / Maven>=3.9 / banned lombok, mapstruct, h2), CommandCenterApplication.java, application.yml (health at /api/v1/health, only health exposed, no details, no stack traces), application-{local,docker,test,postgres,oracle}.yml, CommandCenterApplicationTests.java (context load, health UP, other actuator endpoints not exposed)"
+  ],
+  "blockers": [
+    "History (resolved): first 'mvn -version' attempt exited 1 with 'The JAVA_HOME environment variable is not defined correctly'; superseded by the successful run recorded in tests_executed.",
+    "Machine environment: JAVA_HOME is set to an invalid path, so 'mvn' (and the Maven wrapper scripts) refuse to start. The JDK 21 in use is at C:\\Program Files\\Amazon Corretto\\jdk21.0.13_1. Fixing JAVA_HOME is a user/system setting outside the project boundary: the owner must do it.",
+    "Governance hook blocked '$env:JAVA_HOME = ...' for the session only ('Changing environment variables is not allowed') and also blocked a version-check line as unclassifiable. Not retried another way.",
+    "Maven wrapper (mvnw, mvnw.cmd, .mvn/wrapper) not yet generated: it needs a working Maven and downloads the wrapper plugin and Maven 3.9.x distribution from Maven Central. ./mvnw verify will also download Spring Boot dependencies from Maven Central.",
+    "2026-12-13 retry after owner fixed JAVA_HOME: 'mvn -version' still fails in this session because the shell inherits the environment from when the Claude app started. Reading the stored value via [Environment]::GetEnvironmentVariable was blocked by the hook (unclassifiable). Needs an app restart / new session.",
+    "Note: Spring Boot 3.5.x is the last 3.x line; the architecture mandates 3.x. Owner may want to confirm 3.5.x vs an ADR for Spring Boot 4."
+  ]
+}
