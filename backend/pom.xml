@@ -27,6 +27,8 @@
         <springdoc.version>2.8.9</springdoc.version>
         <!-- ArchUnit (ADR-014) is not in the Boot BOM; 1.4.x reads Java 21 class files. -->
         <archunit.version>1.4.1</archunit.version>
+        <!-- Bouncy Castle (ADR-019) is not in the Boot BOM; Spring Security's Argon2PasswordEncoder needs it. -->
+        <bouncycastle.version>1.81</bouncycastle.version>
     </properties>
 
     <dependencies>
@@ -48,6 +50,18 @@
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>${springdoc.version}</version>
+        </dependency>
+
+        <!-- Password hashing (ADR-019): encoders only, no Spring Security auto-configuration yet
+             (the filter chain and its starters come with TASK-012). Argon2id needs Bouncy Castle. -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <version>${bouncycastle.version}</version>
         </dependency>
 
         <!-- Persistence (ADR-002 JPA, ADR-003 PostgreSQL + Oracle, ADR-005 Flyway).
