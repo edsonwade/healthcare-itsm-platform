@@ -1,5 +1,13 @@
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\CommandCenterApplication.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\config\JpaConfig.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\config\OpenApiConfig.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\shared\error\ApplicationException.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\shared\error\ConflictException.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\shared\error\DomainRuleViolationException.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\shared\error\FieldViolation.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\shared\error\ForbiddenOperationException.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\shared\error\GlobalExceptionHandler.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\shared\error\NotFoundException.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\shared\id\UuidGenerator.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\shared\persistence\AuditedEntity.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\shared\persistence\BaseEntity.java

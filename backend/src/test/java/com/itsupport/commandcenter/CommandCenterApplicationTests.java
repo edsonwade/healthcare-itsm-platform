@@ -74,6 +74,15 @@ class CommandCenterApplicationTests {
     }
 
     @Test
+    void openApiIsOffOutsideTheLocalProfile() throws Exception {
+        mockMvc.perform(get("/api/docs"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.type").value("urn:itsupport:problem:not-found"))
+                .andExpect(jsonPath("$.traceId").isNotEmpty());
+        mockMvc.perform(get("/api/docs/ui")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void otherActuatorEndpointsAreNotExposed() throws Exception {
         mockMvc.perform(get("/api/v1/env")).andExpect(status().isNotFound());
         mockMvc.perform(get("/api/v1/beans")).andExpect(status().isNotFound());
