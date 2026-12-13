@@ -1,1 +1,5 @@
+com\itsupport\commandcenter\db\AbstractMigrationIT.class
+com\itsupport\commandcenter\db\MigrationPairingTest.class
+com\itsupport\commandcenter\db\PostgresMigrationIT.class
+com\itsupport\commandcenter\db\OracleMigrationIT.class
 com\itsupport\commandcenter\CommandCenterApplicationTests.class
