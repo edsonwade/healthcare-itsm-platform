@@ -53,7 +53,30 @@ jobs:
           cache: maven
           cache-dependency-path: backend/pom.xml
 
+      # Keep the Maven distribution downloaded by the wrapper between runs.
+      - name: Cache Maven Wrapper distribution
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: mvnw-${{ runner.os }}-${{ hashFiles('backend/.mvn/wrapper/maven-wrapper.properties') }}
+
       # mvnw was generated on Windows and may lack the executable bit, so it is run through sh.
+      # mvnw downloads Maven with "wget --quiet", which hides the reason of a failure:
+      # MVNW_VERBOSE prints the real wget/curl error, and a failed download is retried.
+      - name: Download Maven (wrapper, with retries)
+        env:
+          MVNW_VERBOSE: "true"
+        run: |
+          for attempt in 1 2 3; do
+            if sh ./mvnw -v; then
+              exit 0
+            fi
+            echo "::warning::Maven download failed (attempt ${attempt}/3)"
+            sleep $((attempt * 15))
+          done
+          echo "::error::Maven could not be downloaded by the wrapper after 3 attempts"
+          exit 1
+
       - name: Build and test (enforcer, unit tests, package)
         run: sh ./mvnw -B -ntp verify
 
