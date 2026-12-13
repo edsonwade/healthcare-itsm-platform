@@ -224,7 +224,7 @@ healthcare_itsm_platform/
 ├── Doc/                  # Functional specification (documento.md)
 ├── backend/              # Spring Boot modular monolith (planned, TASK-001)
 ├── frontend/             # React + TypeScript SPA (planned, TASK-002)
-├── infrastructure/       # Dockerfiles, docker-compose, nginx (planned, TASK-003)
+├── infrastructure/       # Dockerfiles, docker-compose, nginx (TASK-003)
 ├── tests/                # End-to-end tests (planned, PLAN-018)
 ├── docs/                 # Installation, operations, user and API guides (planned, TASK-050)
 ├── LICENSE
@@ -244,14 +244,44 @@ healthcare_itsm_platform/
 | Docker + Docker Compose | Recent stable release |
 | Maven | Not required (the project ships a Maven wrapper) |
 
-### Run the full stack with Docker
+### Installation (Docker)
 
-```bash
-cp .env.example .env            # then fill in your own local values
-docker compose -f infrastructure/docker-compose.yml up -d --build
-# Application:  https://localhost
-# API docs:     https://localhost/api/docs
-```
+The stack in [`infrastructure/docker-compose.yml`](infrastructure/docker-compose.yml) runs three containers, all as non-root users:
+
+| Service | Image | Role |
+|---|---|---|
+| `proxy` | built from [`infrastructure/docker/frontend.Dockerfile`](infrastructure/docker/frontend.Dockerfile) (unprivileged nginx) | Serves the SPA, forwards only `/api/` to the backend, SSE buffering off, security headers ([`infrastructure/nginx/default.conf`](infrastructure/nginx/default.conf)) |
+| `backend` | built from [`infrastructure/docker/backend.Dockerfile`](infrastructure/docker/backend.Dockerfile) (JRE 21) | Spring Boot API, profile `docker`; not published on the host |
+| `postgres` | `postgres:16-alpine` | Database, volume `pgdata`; not published on the host |
+
+1. Start Docker Desktop (or the Docker engine).
+2. Create your local environment file and set `POSTGRES_PASSWORD` to a long random value:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Build and start the stack from the repository root:
+
+   ```bash
+   docker compose --env-file .env -f infrastructure/docker-compose.yml up -d --build
+   ```
+
+4. Check the health endpoint through the proxy:
+
+   ```bash
+   curl http://localhost:8080/api/v1/health     # {"status":"UP"}
+   ```
+
+5. Stop the stack (data stays in the named volumes):
+
+   ```bash
+   docker compose --env-file .env -f infrastructure/docker-compose.yml down
+   ```
+
+The proxy listens on `127.0.0.1:${APP_HTTP_PORT}` (default `8080`) over plain HTTP. TLS termination and HSTS at the proxy are planned and not configured yet.
+
+> ✅ **Verified in TASK-003** (2026-12-13): `up -d --build` starts the three containers, `backend` and `postgres` report healthy, the health check through the proxy returns `200 {"status":"UP"}` with the security headers, and the containers run as uid 101 (`nginx`), 10001 (`app`) and 70 (`postgres`). Step 5 (`down`) was not run.
 
 ### Run for development
 
@@ -272,10 +302,12 @@ Start the backend with the `demo` profile to load fictitious sample tickets, inv
 
 ## 15. Configuration
 
-Configuration is provided through environment variables. `.env.example` (planned) documents every key; `.env` is never committed.
+Configuration is provided through environment variables. [`.env.example`](.env.example) documents the keys used by Docker Compose; `.env` is never committed.
 
 | Variable | Purpose |
 |---|---|
+| `APP_HTTP_PORT` | Host port of the proxy, bound to `127.0.0.1` (default `8080`) |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | PostgreSQL container database and credentials; Compose derives `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` for the backend from them |
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Database connection |
 | `SPRING_PROFILES_ACTIVE` | `docker`, `postgres` or `oracle`, plus `demo` when needed |
 | `APP_BOOTSTRAP_OWNER_USERNAME`, `APP_BOOTSTRAP_OWNER_PASSWORD` | First owner account (password change forced on first login) |
