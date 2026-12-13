@@ -1,4 +1,5 @@
 com\itsupport\commandcenter\db\OracleMigrationIT.class
+com\itsupport\commandcenter\identity\domain\IdentityPersistenceIT.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$3.class
 com\itsupport\archfixture\bad\ticket\infrastructure\TicketExportAdapter.class
 com\itsupport\archfixture\good\ticket\domain\Ticket.class
@@ -10,6 +11,7 @@ com\itsupport\archfixture\bad\ticket\domain\TicketRepository.class
 com\itsupport\archfixture\good\shared\ReferenceFormat.class
 com\itsupport\commandcenter\shared\web\PageResponseTest.class
 com\itsupport\archfixture\bad\billing\domain\Invoice.class
+com\itsupport\commandcenter\identity\domain\AppUserTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\TicketPushAdapter.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$2.class
 com\itsupport\commandcenter\shared\error\ErrorProbeController$ProbeRequest.class
@@ -18,10 +20,13 @@ com\itsupport\commandcenter\shared\id\UuidGeneratorTest.class
 com\itsupport\archfixture\bad\config\FixtureSettings.class
 com\itsupport\archfixture\bad\resolution\application\ResolutionCommandService.class
 com\itsupport\archfixture\bad\shared\SharedTicketLookup.class
+com\itsupport\commandcenter\identity\domain\TokenHashingTest.class
 com\itsupport\archfixture\good\ticket\domain\EasyVistaReference.class
 com\itsupport\archfixture\good\ticket\application\TicketStatusChanged.class
+com\itsupport\commandcenter\config\PasswordEncoderConfigTest.class
 com\itsupport\commandcenter\support\MutableClock.class
 com\itsupport\archfixture\bad\ticket\domain\TicketWithHttpStatus.class
+com\itsupport\commandcenter\identity\domain\IdentityPersistenceIT$TestClockConfig.class
 com\itsupport\commandcenter\CommandCenterApplicationTests.class
 com\itsupport\commandcenter\config\OpenApiIT.class
 com\itsupport\commandcenter\architecture\ArchitectureRules.class
@@ -30,11 +35,15 @@ com\itsupport\commandcenter\db\PostgresMigrationIT.class
 com\itsupport\archfixture\good\ticket\application\TicketQueryService.class
 com\itsupport\commandcenter\shared\persistence\AppendOnlyTestRecordRepository.class
 com\itsupport\archfixture\bad\catalog\application\CategoryService.class
+com\itsupport\commandcenter\identity\application\OwnerBootstrapServiceTest.class
 com\itsupport\archfixture\good\ticket\api\dto\TicketResponse.class
+com\itsupport\commandcenter\identity\domain\RefreshTokenTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\easyvista\ReferenceLookup.class
+com\itsupport\commandcenter\identity\application\PasswordCommandServiceTest.class
 com\itsupport\commandcenter\shared\persistence\JpaAuditingIT$TestClockConfig.class
 com\itsupport\archfixture\bad\audit\application\AuditRecorder.class
 com\itsupport\archfixture\bad\ticket\infrastructure\EasyVistaGateway.class
+com\itsupport\commandcenter\identity\application\OwnerBootstrapIT.class
 com\itsupport\commandcenter\support\PostgresTestDatabase.class
 com\itsupport\archfixture\bad\ticket\api\dto\TicketResponse.class
 com\itsupport\archfixture\good\sla\application\SlaQueryService.class
@@ -47,6 +56,7 @@ com\itsupport\commandcenter\shared\persistence\JpaAuditingIT.class
 com\itsupport\archfixture\bad\identity\application\AnalystDirectory.class
 com\itsupport\archfixture\good\ticket\domain\TicketRepository.class
 com\itsupport\archfixture\bad\config\PricingService.class
+com\itsupport\commandcenter\identity\domain\PasswordPolicyTest.class
 com\itsupport\commandcenter\shared\persistence\AuditedTestTagRepository.class
 com\itsupport\archfixture\good\config\FixtureWiring.class
 com\itsupport\commandcenter\architecture\ArchitectureRulesTest.class
