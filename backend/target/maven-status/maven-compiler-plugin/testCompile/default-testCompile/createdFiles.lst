@@ -1,9 +1,13 @@
 com\itsupport\commandcenter\db\OracleMigrationIT.class
 com\itsupport\commandcenter\CommandCenterApplicationTests.class
+com\itsupport\commandcenter\shared\error\ErrorProbeController$ProbeRequest.class
+com\itsupport\commandcenter\shared\error\GlobalExceptionHandlerTest.class
+com\itsupport\commandcenter\config\OpenApiIT.class
 com\itsupport\commandcenter\shared\id\UuidGeneratorTest.class
 com\itsupport\commandcenter\db\AbstractMigrationIT.class
 com\itsupport\commandcenter\db\PostgresMigrationIT.class
 com\itsupport\commandcenter\shared\persistence\JpaAuditingIT.class
+com\itsupport\commandcenter\shared\error\ErrorProbeController.class
 com\itsupport\commandcenter\shared\persistence\AppendOnlyTestRecordRepository.class
 com\itsupport\commandcenter\shared\persistence\AuditedTestTag.class
 com\itsupport\commandcenter\shared\persistence\AuditedTestTagRepository.class

@@ -3,6 +3,14 @@ com\itsupport\commandcenter\shared\persistence\BaseEntity.class
 com\itsupport\commandcenter\shared\persistence\CreationAuditedEntity.class
 com\itsupport\commandcenter\CommandCenterApplication.class
 com\itsupport\commandcenter\shared\web\PageResponse.class
+com\itsupport\commandcenter\shared\error\GlobalExceptionHandler.class
 com\itsupport\commandcenter\config\JpaConfig.class
 com\itsupport\commandcenter\shared\id\UuidGenerator.class
+com\itsupport\commandcenter\shared\error\ConflictException.class
+com\itsupport\commandcenter\shared\error\ForbiddenOperationException.class
+com\itsupport\commandcenter\shared\error\NotFoundException.class
+com\itsupport\commandcenter\shared\error\DomainRuleViolationException.class
 com\itsupport\commandcenter\shared\time\ClockConfiguration.class
+com\itsupport\commandcenter\shared\error\ApplicationException.class
+com\itsupport\commandcenter\shared\error\FieldViolation.class
+com\itsupport\commandcenter\config\OpenApiConfig.class
