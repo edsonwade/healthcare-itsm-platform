@@ -1,0 +1,40 @@
+{
+  "acceptance_criteria": [
+    {
+      "met": true,
+      "evidence": "BUILD SUCCESS",
+      "text": "mvnw verify passes",
+      "id": "AC-1"
+    }
+  ],
+  "blockers": [],
+  "skills": [
+    "java-springboot",
+    "security"
+  ],
+  "status": "completed",
+  "plan_id": "PLAN-001",
+  "title": "Create backend Maven skeleton",
+  "overwrite_allowed": [],
+  "authorized_at": "2026-12-14T09:00:00Z",
+  "tests_executed": [
+    {
+      "summary": "Tests run: 3, Failures: 0, Errors: 0, Skipped: 0",
+      "executed_at": "2026-12-14T10:00:00Z",
+      "exit_code": 0,
+      "command": "./mvnw verify"
+    }
+  ],
+  "task_id": "TASK-001",
+  "allowed_paths": [
+    "backend/**"
+  ],
+  "evidence": [
+    "mvnw verify output captured"
+  ],
+  "authorized_by": "owner",
+  "prohibited_paths": [
+    "frontend/**",
+    "backend/src/main/resources/db/**"
+  ]
+}

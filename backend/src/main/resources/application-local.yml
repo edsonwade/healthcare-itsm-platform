@@ -1,0 +1,4 @@
+# Local development profile (developer machine).
+logging:
+  level:
+    com.itsupport.commandcenter: DEBUG
