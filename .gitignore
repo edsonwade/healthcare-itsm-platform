@@ -1,0 +1,73 @@
+# ------------------------------------------------------------------
+# AI Project Governance (local only, not tracked)
+# ------------------------------------------------------------------
+.project-governance/
+
+# Project-local AI configuration
+.agents/
+.codex/
+.claude/
+.docs/
+.CLAUDE.md
+.AGENTS.md
+
+CLAUDE.md
+AGENTS.md
+
+# Agent-specific plans and state
+.plans/
+.task-state/
+.agent-state/
+
+# Local AI settings
+settings.json
+
+# ------------------------------------------------------------------
+# Secrets and local environment
+# ------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# ------------------------------------------------------------------
+# Backend (Java / Maven)
+# ------------------------------------------------------------------
+backend/target/
+target/
+*.class
+*.log
+hs_err_pid*
+.mvn/wrapper/maven-wrapper.jar
+!backend/.mvn/wrapper/maven-wrapper.properties
+
+# ------------------------------------------------------------------
+# Frontend (Node / Vite)
+# ------------------------------------------------------------------
+node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
+.vite/
+npm-debug.log*
+
+# ------------------------------------------------------------------
+# Tests and reports
+# ------------------------------------------------------------------
+tests/reports/
+playwright-report/
+test-results/
+
+# ------------------------------------------------------------------
+# Runtime data (attachments, local database volumes)
+# ------------------------------------------------------------------
+/data/
+/infrastructure/volumes/
+
+# ------------------------------------------------------------------
+# IDE / OS
+# ------------------------------------------------------------------
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
