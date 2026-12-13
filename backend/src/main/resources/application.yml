@@ -7,6 +7,27 @@ spring:
     default: local
   main:
     banner-mode: "off"
+  # Connection values come only from environment variables; no defaults for credentials.
+  # The JDBC URL selects the vendor (PostgreSQL or Oracle, ADR-003).
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  # Flyway owns the schema (ADR-005); {vendor} resolves to postgresql or oracle.
+  flyway:
+    locations: classpath:db/migration/{vendor}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  data:
+    web:
+      pageable:
+        max-page-size: 200
 
 server:
   port: ${SERVER_PORT:8080}
