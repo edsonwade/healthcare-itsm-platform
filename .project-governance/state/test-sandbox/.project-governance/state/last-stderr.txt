@@ -1,0 +1,2 @@
+[PITSCC governance] BLOCKED: Governance hook failure (fail-safe stop): Governance settings.json does not validate against settings.schema.json.
+See AGENTS.md and .project-governance/agents/AGENT_RESTRICTIONS.md. Do not retry the same action another way; report it.

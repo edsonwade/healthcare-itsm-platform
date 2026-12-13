@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pitscc.local/governance/active-task.schema.json",
+  "title": "PITSCC active task",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_id", "plan_id", "title", "skills", "authorized_by", "authorized_at", "status", "allowed_paths", "prohibited_paths", "acceptance_criteria", "tests_executed", "evidence", "blockers"],
+  "properties": {
+    "task_id": { "type": "string", "pattern": "^(TASK|GOV)-\\d{3}$" },
+    "plan_id": { "type": "string", "pattern": "^(PLAN|GOV)-\\d{3}$" },
+    "title": { "type": "string", "minLength": 3 },
+    "skills": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9-]+$" } },
+    "authorized_by": { "const": "owner" },
+    "authorized_at": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["in_progress", "blocked", "completed"] },
+    "allowed_paths": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "not": { "pattern": "^([A-Za-z]:|/|\\\\|~)|(^|/)\\.\\.(/|$)" } } },
+    "prohibited_paths": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "overwrite_allowed": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "acceptance_criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text", "met", "evidence"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^AC-\\d+$" },
+          "text": { "type": "string", "minLength": 3 },
+          "met": { "type": "boolean" },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "tests_executed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["command", "exit_code", "summary", "executed_at"],
+        "properties": {
+          "command": { "type": "string", "minLength": 1 },
+          "exit_code": { "type": "integer" },
+          "summary": { "type": "string" },
+          "executed_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "blockers": { "type": "array", "items": { "type": "string" } }
+  }
+}

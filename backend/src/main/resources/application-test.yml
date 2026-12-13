@@ -1,0 +1,5 @@
+# Automated test profile.
+logging:
+  level:
+    root: WARN
+    com.itsupport.commandcenter: INFO
