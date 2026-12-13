@@ -1,0 +1,8 @@
+# Oracle vendor profile (compatibility target, ADR-003).
+# Inactive until the persistence starter and JDBC driver are added by PLAN-002.
+# Connection values come only from environment variables; no defaults for credentials.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}

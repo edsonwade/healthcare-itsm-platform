@@ -1,0 +1,173 @@
+{
+  "$schema": "./settings.schema.json",
+  "schema_version": "1.0.0",
+  "project": {
+    "name": "Personal IT Support Command Center",
+    "short_name": "PITSCC",
+    "root": ".",
+    "root_markers": [
+      ".project-governance/configuration/settings.json",
+      "AGENTS.md"
+    ],
+    "requirements_document": "Doc/documento.md"
+  },
+  "agent_policy": {
+    "primary_agent_identity": "PRIMARY_PROJECT_ENGINEER",
+    "max_active_agents": 1,
+    "max_active_tasks": 1,
+    "sequential_execution": "mandatory",
+    "subagents": "prohibited",
+    "blocked_tools": [
+      "Agent",
+      "Task",
+      "EnterWorktree",
+      "ExitWorktree",
+      "mcp__ccd_session__start_session",
+      "mcp__ccd_session__hand_off_to_session",
+      "mcp__ccd_session__move_to_cloud"
+    ],
+    "blocked_tool_patterns": [
+      "^mcp__Desktop_Commander__(write_file|edit_block|move_file|create_directory|start_process|interact_with_process|kill_process|force_terminate|set_config_value|write_pdf)$",
+      "^mcp__windows-mcp__(PowerShell|FileSystem|Registry|Process|MultiEdit|Move|Shortcut|App)$",
+      "^mcp__ccd_session_mgmt__(delete_session|send_message|set_session_permission_mode)$"
+    ]
+  },
+  "operations_policy": {
+    "git_operations": "prohibited",
+    "destructive_operations": "prohibited",
+    "external_file_modifications": "prohibited",
+    "global_configuration_changes": "prohibited",
+    "outbound_network_commands": "prohibited",
+    "easyvista_integration": "prohibited"
+  },
+  "task_policy": {
+    "task_to_skill_requirement": "mandatory",
+    "validation_before_completion": "mandatory",
+    "active_task_file": ".project-governance/state/active-task.json",
+    "active_task_schema": ".project-governance/configuration/active-task.schema.json",
+    "change_log_file": ".project-governance/state/change-log.jsonl",
+    "task_registry_file": ".project-governance/plans/TASK_REGISTRY.md",
+    "skills_directory": ".project-governance/skills",
+    "always_writable_paths": [
+      ".project-governance/state/**"
+    ],
+    "registry_editable_during_active_task": true,
+    "governance_task_prefix": "GOV-"
+  },
+  "hook_policy": {
+    "hook_enforcement": "mandatory",
+    "fail_safe": "block",
+    "implementation": "claude-code-project-hooks",
+    "adapter_file": ".claude/settings.json",
+    "scripts_directory": ".project-governance/hooks/scripts",
+    "runtime": "pwsh"
+  },
+  "protected_paths": [
+    ".git/**",
+    ".project-governance/**",
+    ".claude/**",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "Doc/**",
+    ".gitignore",
+    "LICENSE"
+  ],
+  "command_policy": {
+    "unknown_executable": "reject",
+    "blocked_executables": [
+      "git", "gh", "hub", "svn", "hg",
+      "rm", "rmdir", "rd", "del", "erase", "unlink", "shred", "truncate", "srm", "wipe",
+      "remove-item", "ri", "clear-content", "clc", "clear-item", "cli", "clear-recyclebin",
+      "move-item", "mv", "mi", "move", "copy-item", "cp", "cpi", "copy", "xcopy", "robocopy",
+      "rename-item", "ren", "rni", "rename", "out-file", "set-content", "sc", "add-content", "ac",
+      "tee", "tee-object", "ln", "mklink", "new-psdrive",
+      "format", "format-volume", "mkfs", "dd", "diskpart", "fsutil", "cipher",
+      "reg", "regedit", "setx", "set-itemproperty", "sp", "new-itemproperty", "remove-itemproperty",
+      "attrib", "icacls", "takeown", "chmod", "chown", "chattr",
+      "sudo", "su", "runas", "gsudo",
+      "shutdown", "restart-computer", "stop-computer", "stop-process", "kill", "taskkill",
+      "invoke-expression", "iex", "start-process", "saps", "start", "invoke-command", "icm",
+      "invoke-webrequest", "iwr", "invoke-restmethod", "irm", "curl", "wget", "start-bitstransfer",
+      "scp", "ssh", "ftp", "sftp", "rsync", "telnet", "nc", "ncat",
+      "net", "netsh", "schtasks", "crontab", "at",
+      "winget", "choco", "scoop", "apt", "apt-get", "yum", "dnf", "brew", "pip", "pip3", "pipx",
+      "install-module", "install-package", "install-script", "set-executionpolicy",
+      "set-psrepository", "register-psrepository", "eval", "exec", "source", "xargs", "env", "nohup"
+    ],
+    "blocked_tokens_anywhere": [
+      "git", "git.exe", "rm", "rmdir", "del", "erase", "shred", "unlink", "truncate",
+      "remove-item", "clear-content", "invoke-expression", "iex", "start-process", "xargs"
+    ],
+    "read_only_executables": [
+      "ls", "dir", "get-childitem", "gci", "cat", "type", "get-content", "gc", "select-string", "sls",
+      "grep", "rg", "head", "tail", "wc", "measure-object", "measure", "get-item", "gi", "test-path",
+      "resolve-path", "rvpa", "split-path", "join-path", "echo", "write-output", "write", "write-host",
+      "pwd", "get-location", "gl", "cd", "set-location", "sl", "chdir", "push-location", "pushd",
+      "pop-location", "popd", "sort", "sort-object", "uniq", "select-object", "select", "where-object",
+      "where", "foreach-object", "foreach", "%", "?", "format-table", "ft", "format-list", "fl",
+      "out-string", "convertfrom-json", "convertto-json", "test-json", "get-date", "date",
+      "get-command", "gcm", "which", "find", "diff", "compare-object", "compare", "stat", "file",
+      "get-filehash", "get-itemproperty", "gp", "true", "false", "printf", "basename", "dirname",
+      "realpath", "readlink", "tree", "less", "more", "group-object", "group", "get-member", "gm",
+      "java", "javac", "javap", "node", "mvn", "mvnw", "npm", "npx", "docker", "sed", "awk", "jq",
+      "pwsh", "powershell", "bash", "sh", "cmd"
+    ],
+    "mutating_executables": [
+      "mkdir", "md", "new-item", "ni", "touch", "mvn", "mvnw", "npm", "npx", "docker", "javac"
+    ],
+    "path_creating_executables": [
+      "mkdir", "md", "new-item", "ni", "touch"
+    ],
+    "wrapper_executables": [
+      "pwsh", "powershell", "bash", "sh", "cmd"
+    ],
+    "allowed_scripts": [
+      ".project-governance/hooks/tests/*.ps1",
+      ".project-governance/hooks/scripts/*.ps1",
+      "backend/mvnw",
+      "backend/mvnw.cmd",
+      "mvnw",
+      "mvnw.cmd"
+    ],
+    "allowed_subcommands": {
+      "npm": ["ci", "install", "i", "run", "run-script", "test", "t", "ls", "list", "outdated", "audit", "view", "--version", "-v"],
+      "npx": ["shadcn", "shadcn@latest", "playwright", "tsc", "vitest", "eslint", "prettier", "vite", "--version"],
+      "docker": ["compose", "build", "ps", "images", "logs", "version", "info", "inspect", "exec", "--version"]
+    },
+    "blocked_argument_patterns": {
+      "npm": ["(^|\\s)(-g|--global|--location[= ]?global)(\\s|$)", "(^|\\s)audit\\s+fix\\s+.*--force"],
+      "npx": ["(^|\\s)(-g|--global)(\\s|$)"],
+      "docker": ["(^|\\s)(prune|rm|rmi|system|volume|network|kill|--volumes|-v|--rmi|--privileged)(\\s|$)"],
+      "mvn": ["(?i)(flyway:clean|cleanDisabled=false|release:|(^|\\s)deploy(\\s|$)|scm:|site-deploy|purge-local-repository)"],
+      "mvnw": ["(?i)(flyway:clean|cleanDisabled=false|release:|(^|\\s)deploy(\\s|$)|scm:|site-deploy|purge-local-repository)"],
+      "find": ["(^|\\s)-(delete|exec|execdir|ok|okdir|fprint|fprint0|fprintf|fls)(\\s|$)"],
+      "sed": ["(^|\\s)(-i|--in-place)\\S*(\\s|$)", "(^|\\s)-[a-zA-Z]*i[a-zA-Z]*(\\s|$)"],
+      "awk": ["(?i)(system\\s*\\(|\\|\\s*\"|>\\s*\")"],
+      "new-item": ["(?i)(^|\\s)-(Force|ItemType\\s+(SymbolicLink|Junction|HardLink))(\\s|$)"],
+      "ni": ["(?i)(^|\\s)-(Force|ItemType\\s+(SymbolicLink|Junction|HardLink))(\\s|$)"],
+      "get-childitem": ["(?i)\\|\\s*(remove|rm|del)"],
+      "java": ["(?i)(^|\\s)-jar\\s+\\S*(\\.\\.|:)"]
+    },
+    "null_redirect_targets": ["$null", "/dev/null", "nul", "&1", "&2"],
+    "allowed_url_hosts": ["localhost", "127.0.0.1", "[::1]"]
+  },
+  "security_policy": {
+    "secret_scan_on_write": true,
+    "max_write_size_bytes": 2097152,
+    "secret_patterns": [
+      { "id": "private-key", "regex": "-----BEGIN (RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----", "applies_to": ["*"] },
+      { "id": "aws-access-key", "regex": "AKIA[0-9A-Z]{16}", "applies_to": ["*"] },
+      { "id": "github-token", "regex": "(ghp|gho|ghu|ghs|github_pat)_[A-Za-z0-9_]{20,}", "applies_to": ["*"] },
+      { "id": "slack-token", "regex": "xox[abprs]-[A-Za-z0-9-]{10,}", "applies_to": ["*"] },
+      { "id": "openai-style-key", "regex": "sk-[A-Za-z0-9_-]{24,}", "applies_to": ["*"] },
+      { "id": "jdbc-inline-password", "regex": "(?i)jdbc:[a-z0-9]+:[^\\s\"']*password=[^&;\\s$\"'{]{3,}", "applies_to": ["*"] },
+      { "id": "quoted-secret-literal", "regex": "(?i)(password|passwd|secret|api[_-]?key|access[_-]?token|client[_-]?secret)\\w*\"?\\s*[:=]\\s*\"(?!\\$\\{)[^\"\\s$<{]{6,}\"", "applies_to": ["*"] },
+      { "id": "config-secret-value", "regex": "(?im)^\\s*[\\w.\\-]*(password|passwd|secret|api-?key|token)[\\w.\\-]*\\s*[:=]\\s*(?!\\$\\{)(?!\\s*$)(?!\\s*#)[^\\s#]{6,}", "applies_to": [".yml", ".yaml", ".properties", ".env", ".conf", ".ini", ".toml"] }
+    ],
+    "forbidden_content_patterns": [
+      { "id": "easyvista-url", "regex": "(?i)https?://[^\\s\"'<>]*easyvista", "reason": "EasyVista connectivity is prohibited (ADR-007)" },
+      { "id": "easyvista-client", "regex": "(?i)\\b(class|interface|record)\\s+\\w*EasyVista\\w*(Client|Connector|Api|Sync|Synchronizer|Webhook|Integration)\\b", "reason": "EasyVista integration code is prohibited (ADR-007)" },
+      { "id": "easyvista-credentials", "regex": "(?i)easyvista[\\w.\\-]*(password|token|api[_-]?key|secret)", "reason": "EasyVista credentials are prohibited (ADR-007)" }
+    ]
+  }
+}
