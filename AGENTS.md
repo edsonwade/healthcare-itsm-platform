@@ -20,6 +20,11 @@ Governance source of truth: `.project-governance/` (start with `.project-governa
 7. **No EasyVista integration**: no API, sync, webhook, DB access, credentials or URLs for EasyVista.
 8. **Evidence before completion**: never claim done without real test/validation output.
 9. **Ambiguity → STOP** and ask. Out-of-scope change needed → STOP and ask.
+10. **Commit message at the end of every task** (GOV-001): the final report always ends with a
+    ready-to-use, detailed commit message shown in the chat: what was done, what works,
+    validations run with results, what is not verified, and what the next task will do. The agent
+    never runs Git (rule 5); the owner reviews the message and commits. Template:
+    `.project-governance/agents/TASK_EXECUTION_RULES.md` §6.
 
 ## Where things are
 
@@ -41,7 +46,7 @@ Governance source of truth: `.project-governance/` (start with `.project-governa
 
 Owner authorizes task → read task, plan, skills → write `.project-governance/state/active-task.json`
 → implement within `allowed_paths` → run required validation → record evidence → mark completed
-→ update registry status → report → STOP.
+→ update registry status → report → commit message in the chat (owner commits) → STOP.
 
 ## Enforcement
 
@@ -50,5 +55,6 @@ block Git, destructive and out-of-boundary operations, out-of-scope writes, secr
 unsupported completion claims. If a hook fails or returns an unexpected result: STOP, do not retry
 another way, report the failure. Other tools: these rules apply as instructions.
 
-Current state: governance established; **no implementation task has started**. Next task awaiting
-owner authorization: TASK-001.
+Current state: TASK-001 (backend skeleton) and TASK-002 (frontend skeleton + GitHub Actions CI)
+completed. GOV-001 (commit message rule) and GOV-002 (validation scripts refreshed) completed.
+Next task awaiting owner authorization: TASK-003.
