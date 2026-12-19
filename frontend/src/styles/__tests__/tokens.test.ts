@@ -49,7 +49,9 @@ function number(tokens: Tokens, name: string): number {
 
 /** Source-over compositing of `top` with opacity `alpha` on an opaque `bottom`. */
 function blend(top: Rgb, alpha: number, bottom: Rgb): Rgb {
-  return [0, 1, 2].map((i) => (top[i] ?? 0) * alpha + (bottom[i] ?? 0) * (1 - alpha)) as unknown as Rgb;
+  return [0, 1, 2].map(
+    (i) => (top[i] ?? 0) * alpha + (bottom[i] ?? 0) * (1 - alpha),
+  ) as unknown as Rgb;
 }
 
 function luminance(color: Rgb): number {

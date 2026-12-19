@@ -80,7 +80,9 @@ export function DataTable<TData>({
     );
   }
   if (isLoading) {
-    return <LoadingSkeleton rows={5} label={`Loading ${caption.toLowerCase()}…`} className={className} />;
+    return (
+      <LoadingSkeleton rows={5} label={`Loading ${caption.toLowerCase()}…`} className={className} />
+    );
   }
   if (data.length === 0) {
     return (
@@ -108,7 +110,8 @@ export function DataTable<TData>({
                 const content = header.isPlaceholder
                   ? null
                   : flexRender(header.column.columnDef.header, header.getContext());
-                const SortIcon = sorted === 'asc' ? ArrowUp : sorted === 'desc' ? ArrowDown : ArrowUpDown;
+                const SortIcon =
+                  sorted === 'asc' ? ArrowUp : sorted === 'desc' ? ArrowDown : ArrowUpDown;
                 return (
                   <th
                     key={header.id}

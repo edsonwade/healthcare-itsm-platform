@@ -12,7 +12,13 @@ export type EmptyStateProps = {
 };
 
 /** Empty data view: says what is missing and offers the next action. */
-export function EmptyState({ title, description, action, icon: Icon = Inbox, className }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  action,
+  icon: Icon = Inbox,
+  className,
+}: EmptyStateProps) {
   return (
     <div
       className={cn(
