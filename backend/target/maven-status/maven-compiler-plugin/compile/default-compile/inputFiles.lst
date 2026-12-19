@@ -1,3 +1,11 @@
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\analytics\api\DashboardController.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\analytics\api\dto\DashboardResponse.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\analytics\application\DashboardCalculator.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\analytics\application\DashboardQueryService.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\analytics\application\DashboardReadPort.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\analytics\application\DashboardView.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\analytics\application\query\DashboardQuery.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\analytics\infrastructure\JdbcDashboardReadAdapter.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\audit\application\AuditLogWriter.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\audit\application\ClientAddressPort.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\audit\application\SecurityEventAuditListener.java
