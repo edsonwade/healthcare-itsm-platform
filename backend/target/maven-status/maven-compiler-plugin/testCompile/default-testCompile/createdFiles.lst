@@ -57,11 +57,13 @@ com\itsupport\commandcenter\audit\SecurityAuditIT.class
 com\itsupport\archfixture\bad\audit\application\AuditRecorder.class
 com\itsupport\commandcenter\catalog\domain\CategoryTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\EasyVistaGateway.class
+com\itsupport\commandcenter\ticket\api\TicketApiIT.class
 com\itsupport\commandcenter\identity\application\OwnerBootstrapIT.class
 com\itsupport\commandcenter\support\PostgresTestDatabase.class
 com\itsupport\archfixture\bad\ticket\api\dto\TicketResponse.class
 com\itsupport\archfixture\good\sla\application\SlaQueryService.class
 com\itsupport\commandcenter\audit\application\SecurityEventAuditListenerTest.class
+com\itsupport\commandcenter\ticket\domain\TicketCommentTest.class
 com\itsupport\commandcenter\architecture\ArchitectureTest.class
 com\itsupport\archfixture\bad\ticket\application\TicketCommandService.class
 com\itsupport\archfixture\good\audit\application\TicketAuditListener.class

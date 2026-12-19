@@ -232,6 +232,28 @@ class TicketTest {
     }
 
     @Test
+    void shouldCorrectQuickFieldsButKeepArchivedTicketsReadOnly() {
+        Ticket ticket = register();
+        Instant received = RECEIVED.minus(Duration.ofHours(2));
+
+        ticket.correct(new EasyVistaReference("I-2026-0002"), " New subject ", "P1", received);
+
+        assertThat(ticket.getEasyVistaReference().value()).isEqualTo("I-2026-0002");
+        assertThat(ticket.getSubject()).isEqualTo("New subject");
+        assertThat(ticket.getPriorityCode()).isEqualTo("P1");
+        assertThat(ticket.getReceivedAt()).isEqualTo(received);
+
+        ticket.changeStatus(TicketStatus.ARCHIVED, change(null));
+        EasyVistaReference reference = new EasyVistaReference("I-3");
+        assertThatThrownBy(() -> ticket.correct(reference, "s", "P2", RECEIVED))
+                .isInstanceOf(ConflictException.class)
+                .hasMessage("The ticket is archived. Unarchive it before changing it.");
+        assertThatThrownBy(() -> ticket.describe("d", null, null)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> ticket.classify(null, null)).isInstanceOf(ConflictException.class);
+        assertThat(ticket.getSubject()).isEqualTo("New subject");
+    }
+
+    @Test
     void shouldValidateTheChangeData() {
         assertThatThrownBy(() -> new StatusChange(UUID.randomUUID(), T0, " ", null, null))
                 .isInstanceOf(DomainRuleViolationException.class);
