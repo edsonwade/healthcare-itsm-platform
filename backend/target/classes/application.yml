@@ -28,6 +28,13 @@ spring:
     web:
       pageable:
         max-page-size: 200
+  # Multipart limits follow app.attachments.max-size: a bigger file is refused with 413 before the
+  # application reads it. The request limit leaves room for the multipart envelope; keep it about
+  # 1MB above app.attachments.max-size when that changes.
+  servlet:
+    multipart:
+      max-file-size: ${app.attachments.max-size}
+      max-request-size: 21MB
 
 server:
   port: ${SERVER_PORT:8080}
@@ -58,6 +65,12 @@ app:
     lockout:
       max-attempts: 5
       duration: 15m
+  # Ticket attachments (SECURITY_ARCHITECTURE.md §6, ADR-012). Files are stored under root as
+  # {yyyy}/{mm}/{uuid}; the user's file name is never a path. zip is off by default.
+  attachments:
+    root: ${APP_ATTACHMENTS_ROOT:/data/attachments}
+    max-size: 20MB
+    allowed-types: pdf, png, jpg, txt, log, csv, xlsx, docx
 
 # OpenAPI (Springdoc): JSON at /api/docs, UI at /api/docs/ui. Off by default; the local profile
 # turns it on (and makes it public). Elsewhere it stays off.

@@ -8,6 +8,9 @@ app:
     public-api-docs: true
     jwt:
       ephemeral-key-allowed: true
+  # Developer machine: attachments next to the working directory unless APP_ATTACHMENTS_ROOT is set.
+  attachments:
+    root: ${APP_ATTACHMENTS_ROOT:./data/attachments}
 springdoc:
   api-docs:
     enabled: true

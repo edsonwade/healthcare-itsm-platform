@@ -16,7 +16,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Springdoc in the local profile, on the full application context (PostgreSQL Testcontainer). */
-@SpringBootTest
+@SpringBootTest(properties = "app.attachments.root=${java.io.tmpdir}/pitscc-test-attachments")
 @AutoConfigureMockMvc
 @ActiveProfiles({"test", "local"})
 class OpenApiIT {
