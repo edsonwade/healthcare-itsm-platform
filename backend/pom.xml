@@ -52,8 +52,17 @@
             <version>${springdoc.version}</version>
         </dependency>
 
-        <!-- Password hashing (ADR-019): encoders only, no Spring Security auto-configuration yet
-             (the filter chain and its starters come with TASK-012). Argon2id needs Bouncy Castle. -->
+        <!-- Authentication (ADR-019): stateless filter chain and ES256 JWT resource server
+             (Nimbus JOSE encoder/decoder). spring-security-crypto (password encoders) comes with them.
+             Argon2id needs Bouncy Castle, which also derives the public key from the signing key. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-crypto</artifactId>
@@ -96,6 +105,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
 
