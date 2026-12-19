@@ -17,6 +17,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.Nullable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -41,6 +42,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     static final String TYPE_PREFIX = "urn:itsupport:problem:";
     static final String INTERNAL_DETAIL = "An unexpected error occurred. Quote the traceId when you report it.";
+    static final String ACCESS_DENIED_DETAIL = "You are not allowed to do this.";
 
     private static final Logger LOG = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
@@ -67,6 +69,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case ForbiddenOperationException e -> HttpStatus.FORBIDDEN;
         };
         return problem(ex, status, ex.getMessage(), request);
+    }
+
+    /**
+     * Method security ({@code @PreAuthorize}) refuses inside the handler call, so the refusal reaches
+     * this advice instead of the filter chain's 403 handler; it must not fall into the 500 catch-all.
+     * Same detail as the filter chain's 403.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<Object> handleAccessDenied(AccessDeniedException ex, WebRequest request) {
+        return problem(ex, HttpStatus.FORBIDDEN, ACCESS_DENIED_DETAIL, request);
     }
 
     @ExceptionHandler(OptimisticLockingFailureException.class)

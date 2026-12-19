@@ -58,6 +58,13 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void shouldMapMethodSecurityRefusalTo403ProblemInsteadOf500() throws Exception {
+        expectProblem(mockMvc.perform(get("/test/errors/access-denied")), 403, "forbidden")
+                .andExpect(jsonPath("$.title").value("Forbidden"))
+                .andExpect(jsonPath("$.detail").value(GlobalExceptionHandler.ACCESS_DENIED_DETAIL));
+    }
+
+    @Test
     void shouldMapOptimisticLockFailureTo409WithReloadAdvice() throws Exception {
         expectProblem(mockMvc.perform(get("/test/errors/optimistic")), 409, "conflict")
                 .andExpect(jsonPath("$.detail").value("The resource was changed by someone else. Reload it and try again."));
