@@ -75,10 +75,37 @@ function shellChildren(): RouteObject[] {
         Component: (await import('@/features/dashboard/pages/DashboardPage')).DashboardPage,
       }),
     },
-    page('tickets', 'Tickets'),
-    page('tickets/new', 'Register ticket'),
-    page('tickets/reopened', 'Reopened tickets'),
-    page('tickets/:id', 'Ticket'),
+    // Tickets (TASK-023).
+    {
+      path: 'tickets',
+      handle: { title: 'Tickets' },
+      lazy: async () => ({
+        Component: (await import('@/features/tickets/pages/TicketListPage')).TicketListPage,
+      }),
+    },
+    {
+      path: 'tickets/new',
+      handle: { title: 'Register ticket' },
+      lazy: async () => ({
+        Component: (await import('@/features/tickets/pages/TicketRegisterPage')).TicketRegisterPage,
+      }),
+    },
+    // The reopened view is the list filtered by status (filters live in the URL).
+    { path: 'tickets/reopened', element: <Navigate to="/tickets?status=REOPENED" replace /> },
+    {
+      path: 'tickets/:id',
+      handle: { title: 'Ticket' },
+      lazy: async () => ({
+        Component: (await import('@/features/tickets/pages/TicketDetailPage')).TicketDetailPage,
+      }),
+    },
+    {
+      path: 'tickets/:id/edit',
+      handle: { title: 'Edit ticket' },
+      lazy: async () => ({
+        Component: (await import('@/features/tickets/pages/TicketEditPage')).TicketEditPage,
+      }),
+    },
     page('knowledge', 'Knowledge base'),
     page('knowledge/:id', 'Article'),
     page('search', 'Search'),
