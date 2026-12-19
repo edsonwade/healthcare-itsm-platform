@@ -1,3 +1,10 @@
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\audit\application\AuditLogWriter.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\audit\application\ClientAddressPort.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\audit\application\SecurityEventAuditListener.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\audit\domain\AuditLog.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\audit\domain\AuditLogRepository.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\audit\domain\AuditOutcome.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\audit\infrastructure\RequestClientAddressAdapter.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\CommandCenterApplication.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\config\JpaConfig.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\config\OpenApiConfig.java
