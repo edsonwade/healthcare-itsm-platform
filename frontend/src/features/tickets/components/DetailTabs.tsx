@@ -1,0 +1,257 @@
+import { ArrowRight, FileText, History, MessageSquare, Paperclip } from 'lucide-react';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { EmptyState, ErrorState, LoadingSkeleton, StatusBadge } from '@/components/common';
+import { Button } from '@/components/ui/button';
+import { isApiError } from '@/lib/api/apiError';
+import { useAddComment, useAttachments, useCanWrite, useComments, useStatusHistory } from '../api';
+import { formatDateTime, formatFileSize } from '../format';
+import type { Tag, Ticket } from '../types';
+import { TextAreaField } from './fields';
+
+/*
+ * Detail tab panels (FRONTEND_ARCHITECTURE.md: overview, status history, comments, attachments).
+ * Investigations, resolutions and SLA tabs arrive with their own modules (PLAN-009 / PLAN-010).
+ * Each panel has its own loading, empty and error state.
+ */
+
+const errorText = (error: unknown, fallback: string) =>
+  isApiError(error) ? (error.detail ?? error.title) : fallback;
+
+function Term({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+      <dd className="text-sm text-foreground">{children}</dd>
+    </div>
+  );
+}
+
+const none = <span className="text-muted-foreground">—</span>;
+
+function When({ iso, timeZone }: { iso: string | null; timeZone: string }) {
+  return iso === null ? none : <time dateTime={iso}>{formatDateTime(iso, timeZone)}</time>;
+}
+
+type OverviewProps = {
+  ticket: Ticket;
+  timeZone: string;
+  categoryName: string | undefined;
+  tags: readonly Tag[] | undefined;
+};
+
+export function OverviewTab({ ticket, timeZone, categoryName, tags }: OverviewProps) {
+  const tagNames = ticket.tagIds.map((id) => tags?.find((tag) => tag.id === id)?.name ?? id);
+  return (
+    <div className="flex flex-col gap-6">
+      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Term label="Requester">{ticket.requesterName ?? none}</Term>
+        <Term label="Category">{categoryName ?? none}</Term>
+        <Term label="Tags">{tagNames.length > 0 ? tagNames.join(', ') : none}</Term>
+        <Term label="Received">
+          <When iso={ticket.receivedAt} timeZone={timeZone} />
+        </Term>
+        <Term label="First response">
+          <When iso={ticket.firstResponseAt} timeZone={timeZone} />
+        </Term>
+        <Term label="Investigation started">
+          <When iso={ticket.investigationAt} timeZone={timeZone} />
+        </Term>
+        <Term label="Resolved">
+          <When iso={ticket.resolvedAt} timeZone={timeZone} />
+        </Term>
+        <Term label="Created">
+          <When iso={ticket.createdAt} timeZone={timeZone} /> by {ticket.createdBy}
+        </Term>
+        <Term label="Last updated">
+          <When iso={ticket.updatedAt} timeZone={timeZone} /> by {ticket.updatedBy}
+        </Term>
+      </dl>
+      <section aria-labelledby="ticket-description" className="flex flex-col gap-1.5">
+        <h2 id="ticket-description" className="text-sm font-medium text-foreground">
+          Description
+        </h2>
+        {ticket.description !== null ? (
+          <p className="whitespace-pre-wrap text-sm text-foreground">{ticket.description}</p>
+        ) : (
+          <p className="text-sm text-muted-foreground">No description.</p>
+        )}
+      </section>
+      <section aria-labelledby="ticket-error-message" className="flex flex-col gap-1.5">
+        <h2 id="ticket-error-message" className="text-sm font-medium text-foreground">
+          Error message
+        </h2>
+        {ticket.errorMessage !== null ? (
+          <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-xl border bg-muted/50 p-3 font-mono text-xs text-foreground">
+            {ticket.errorMessage}
+          </pre>
+        ) : (
+          <p className="text-sm text-muted-foreground">No error message.</p>
+        )}
+      </section>
+    </div>
+  );
+}
+
+export function StatusHistoryTab({ ticketId, timeZone }: { ticketId: string; timeZone: string }) {
+  const history = useStatusHistory(ticketId);
+  if (history.isPending) return <LoadingSkeleton rows={4} label="Loading status history…" />;
+  if (history.isError) {
+    return (
+      <ErrorState
+        title="Could not load the status history"
+        description={errorText(history.error, 'Try again.')}
+        onRetry={() => void history.refetch()}
+      />
+    );
+  }
+  if (history.data.length === 0) {
+    return <EmptyState icon={History} title="No status changes yet" />;
+  }
+  return (
+    <ol className="flex flex-col gap-3" aria-label="Status history">
+      {history.data.map((entry) => (
+        <li key={entry.id} className="glass-panel flex flex-col gap-1.5 p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {entry.previousStatus !== null ? (
+              <>
+                <StatusBadge status={entry.previousStatus} />
+                <ArrowRight aria-label="to" className="size-4 text-muted-foreground" />
+              </>
+            ) : (
+              <span className="text-xs text-muted-foreground">Registered as</span>
+            )}
+            <StatusBadge status={entry.newStatus} />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            <When iso={entry.changedAt} timeZone={timeZone} /> by {entry.changedBy}
+          </p>
+          {entry.reason !== null ? (
+            <p className="text-sm">
+              <span className="font-medium">Reason:</span> {entry.reason}
+            </p>
+          ) : null}
+          {entry.note !== null ? <p className="whitespace-pre-wrap text-sm">{entry.note}</p> : null}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function CommentsTab({
+  ticketId,
+  timeZone,
+  archived,
+}: {
+  ticketId: string;
+  timeZone: string;
+  archived: boolean;
+}) {
+  const comments = useComments(ticketId);
+  const add = useAddComment(ticketId);
+  const canWrite = useCanWrite();
+  const [body, setBody] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (body.trim() === '') {
+      setError('Write a comment first.');
+      return;
+    }
+    setError(null);
+    try {
+      await add.mutateAsync(body);
+      setBody('');
+    } catch (failure) {
+      const fieldMessage = isApiError(failure)
+        ? failure.errors.find((violation) => violation.field === 'body')?.message
+        : undefined;
+      setError(fieldMessage ?? errorText(failure, 'The comment could not be saved. Try again.'));
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      {comments.isPending ? (
+        <LoadingSkeleton rows={3} label="Loading comments…" />
+      ) : comments.isError ? (
+        <ErrorState
+          title="Could not load the comments"
+          description={errorText(comments.error, 'Try again.')}
+          onRetry={() => void comments.refetch()}
+        />
+      ) : comments.data.length === 0 ? (
+        <EmptyState
+          icon={MessageSquare}
+          title="No comments yet"
+          {...(canWrite && !archived ? { description: 'Add the first note below.' } : {})}
+        />
+      ) : (
+        <ul className="flex flex-col gap-3" aria-label="Comments">
+          {comments.data.map((comment) => (
+            <li key={comment.id} className="glass-panel flex flex-col gap-1 p-3">
+              <p className="text-xs text-muted-foreground">
+                {comment.createdBy} · <When iso={comment.createdAt} timeZone={timeZone} />
+                {comment.updatedAt !== comment.createdAt ? ' (edited)' : ''}
+              </p>
+              <p className="whitespace-pre-wrap text-sm text-foreground">{comment.body}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {canWrite && !archived ? (
+        <form
+          noValidate
+          onSubmit={(event) => void submit(event)}
+          className="flex flex-col gap-2"
+          aria-label="Add comment"
+        >
+          <TextAreaField
+            label="New comment"
+            value={body}
+            maxLength={10_000}
+            error={error ?? undefined}
+            onChange={(event) => setBody(event.target.value)}
+          />
+          <div>
+            <Button type="submit" size="sm" variant="secondary" disabled={add.isPending}>
+              {add.isPending ? 'Adding…' : 'Add comment'}
+            </Button>
+          </div>
+        </form>
+      ) : null}
+    </div>
+  );
+}
+
+export function AttachmentsTab({ ticketId, timeZone }: { ticketId: string; timeZone: string }) {
+  const attachments = useAttachments(ticketId);
+  if (attachments.isPending) return <LoadingSkeleton rows={3} label="Loading attachments…" />;
+  if (attachments.isError) {
+    return (
+      <ErrorState
+        title="Could not load the attachments"
+        description={errorText(attachments.error, 'Try again.')}
+        onRetry={() => void attachments.refetch()}
+      />
+    );
+  }
+  if (attachments.data.length === 0) {
+    return <EmptyState icon={Paperclip} title="No attachments" />;
+  }
+  return (
+    <ul className="flex flex-col gap-2" aria-label="Attachments">
+      {attachments.data.map((file) => (
+        <li key={file.id} className="glass-panel flex flex-wrap items-center gap-3 p-3">
+          <FileText aria-hidden="true" className="size-4 text-muted-foreground" />
+          <span className="font-mono text-sm text-foreground">{file.fileName}</span>
+          <span className="text-xs text-muted-foreground">
+            {formatFileSize(file.sizeBytes)} · {file.createdBy} ·{' '}
+            <When iso={file.createdAt} timeZone={timeZone} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
