@@ -1,6 +1,7 @@
 package com.itsupport.commandcenter.ticket.application;
 
 import com.itsupport.commandcenter.ticket.domain.Ticket;
+import com.itsupport.commandcenter.ticket.domain.TicketAttachment;
 import com.itsupport.commandcenter.ticket.domain.TicketComment;
 import com.itsupport.commandcenter.ticket.domain.TicketLifecycle;
 import com.itsupport.commandcenter.ticket.domain.TicketStatus;
@@ -24,6 +25,12 @@ final class TicketViews {
         return new TicketCommentView(comment.getId(), comment.getTicketId(), comment.getBody(),
                 comment.getCreatedAt(), comment.getCreatedBy(), comment.getUpdatedAt(), comment.getUpdatedBy(),
                 version(comment.getVersion()));
+    }
+
+    static TicketAttachmentView attachment(TicketAttachment attachment) {
+        return new TicketAttachmentView(attachment.getId(), attachment.getTicketId(), attachment.getOriginalName(),
+                attachment.getContentType(), attachment.getSizeBytes(), attachment.getSha256Checksum(),
+                attachment.getCreatedAt(), attachment.getCreatedBy());
     }
 
     private static long version(Long version) {

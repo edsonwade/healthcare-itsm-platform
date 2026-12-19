@@ -18,6 +18,7 @@ com\itsupport\commandcenter\shared\web\PageResponseTest.class
 com\itsupport\archfixture\bad\billing\domain\Invoice.class
 com\itsupport\commandcenter\identity\domain\AppUserTest.class
 com\itsupport\commandcenter\audit\domain\AuditLogTest.class
+com\itsupport\commandcenter\ticket\domain\AttachmentTypeTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\TicketPushAdapter.class
 com\itsupport\commandcenter\analytics\api\DashboardApiIT.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$2.class
@@ -43,6 +44,7 @@ com\itsupport\commandcenter\architecture\ArchitectureRules.class
 com\itsupport\commandcenter\identity\application\AuthPropertiesTest.class
 com\itsupport\archfixture\bad\ticket\TicketHelper.class
 com\itsupport\commandcenter\db\PostgresMigrationIT.class
+com\itsupport\commandcenter\ticket\api\TicketAttachmentApiIT.class
 com\itsupport\archfixture\good\ticket\application\TicketQueryService.class
 com\itsupport\commandcenter\shared\persistence\AppendOnlyTestRecordRepository.class
 com\itsupport\archfixture\bad\catalog\application\CategoryService.class
@@ -50,6 +52,7 @@ com\itsupport\commandcenter\identity\application\OwnerBootstrapServiceTest.class
 com\itsupport\archfixture\good\ticket\api\dto\TicketResponse.class
 com\itsupport\commandcenter\identity\domain\RefreshTokenTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\easyvista\ReferenceLookup.class
+com\itsupport\commandcenter\ticket\domain\AttachmentFileNameTest.class
 com\itsupport\commandcenter\identity\application\PasswordCommandServiceTest.class
 com\itsupport\commandcenter\identity\api\AuthApiIT$TestClockConfig.class
 com\itsupport\commandcenter\shared\persistence\JpaAuditingIT$TestClockConfig.class
@@ -71,6 +74,7 @@ com\itsupport\archfixture\bad\ticket\domain\Ticket.class
 com\itsupport\commandcenter\db\AbstractMigrationIT.class
 com\itsupport\commandcenter\shared\persistence\JpaAuditingIT.class
 com\itsupport\commandcenter\ticket\domain\TicketTest.class
+com\itsupport\commandcenter\ticket\infrastructure\FileSystemAttachmentStorageAdapterTest.class
 com\itsupport\archfixture\bad\identity\application\AnalystDirectory.class
 com\itsupport\archfixture\good\ticket\domain\TicketRepository.class
 com\itsupport\archfixture\bad\config\PricingService.class
