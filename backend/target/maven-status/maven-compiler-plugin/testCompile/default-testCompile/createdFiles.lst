@@ -1,5 +1,7 @@
 com\itsupport\commandcenter\db\OracleMigrationIT.class
 com\itsupport\commandcenter\identity\domain\IdentityPersistenceIT.class
+com\itsupport\commandcenter\ticket\domain\EasyVistaReferenceTest.class
+com\itsupport\commandcenter\ticket\domain\TicketLifecycleTest.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$3.class
 com\itsupport\archfixture\bad\ticket\infrastructure\TicketExportAdapter.class
 com\itsupport\archfixture\good\ticket\domain\Ticket.class
@@ -9,6 +11,7 @@ com\itsupport\commandcenter\identity\api\AuthApiIT$Account.class
 com\itsupport\commandcenter\shared\persistence\AuditedTestTag.class
 com\itsupport\commandcenter\analytics\api\DashboardApiIT$TestClockConfig.class
 com\itsupport\commandcenter\db\MigrationPairingTest.class
+com\itsupport\commandcenter\ticket\domain\TicketTest$1.class
 com\itsupport\archfixture\bad\ticket\domain\TicketRepository.class
 com\itsupport\archfixture\good\shared\ReferenceFormat.class
 com\itsupport\commandcenter\shared\web\PageResponseTest.class
@@ -65,6 +68,7 @@ com\itsupport\archfixture\good\audit\application\TicketAuditListener.class
 com\itsupport\archfixture\bad\ticket\domain\Ticket.class
 com\itsupport\commandcenter\db\AbstractMigrationIT.class
 com\itsupport\commandcenter\shared\persistence\JpaAuditingIT.class
+com\itsupport\commandcenter\ticket\domain\TicketTest.class
 com\itsupport\archfixture\bad\identity\application\AnalystDirectory.class
 com\itsupport\archfixture\good\ticket\domain\TicketRepository.class
 com\itsupport\archfixture\bad\config\PricingService.class
@@ -74,6 +78,7 @@ com\itsupport\commandcenter\shared\persistence\AuditedTestTagRepository.class
 com\itsupport\archfixture\good\config\FixtureWiring.class
 com\itsupport\commandcenter\architecture\ArchitectureRulesTest.class
 com\itsupport\commandcenter\shared\persistence\AppendOnlyTestRecord.class
+com\itsupport\commandcenter\ticket\application\TicketLifecycleIT.class
 com\itsupport\archfixture\bad\ticket\api\TicketController.class
 com\itsupport\commandcenter\catalog\domain\TagTest.class
 com\itsupport\archfixture\good\ticket\infrastructure\TicketSearchAdapter.class
