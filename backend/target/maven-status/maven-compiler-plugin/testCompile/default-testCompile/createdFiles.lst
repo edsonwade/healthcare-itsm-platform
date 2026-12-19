@@ -13,6 +13,7 @@ com\itsupport\archfixture\good\shared\ReferenceFormat.class
 com\itsupport\commandcenter\shared\web\PageResponseTest.class
 com\itsupport\archfixture\bad\billing\domain\Invoice.class
 com\itsupport\commandcenter\identity\domain\AppUserTest.class
+com\itsupport\commandcenter\audit\domain\AuditLogTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\TicketPushAdapter.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$2.class
 com\itsupport\commandcenter\shared\error\ErrorProbeController$ProbeRequest.class
@@ -46,12 +47,14 @@ com\itsupport\archfixture\bad\ticket\infrastructure\easyvista\ReferenceLookup.cl
 com\itsupport\commandcenter\identity\application\PasswordCommandServiceTest.class
 com\itsupport\commandcenter\identity\api\AuthApiIT$TestClockConfig.class
 com\itsupport\commandcenter\shared\persistence\JpaAuditingIT$TestClockConfig.class
+com\itsupport\commandcenter\audit\SecurityAuditIT.class
 com\itsupport\archfixture\bad\audit\application\AuditRecorder.class
 com\itsupport\archfixture\bad\ticket\infrastructure\EasyVistaGateway.class
 com\itsupport\commandcenter\identity\application\OwnerBootstrapIT.class
 com\itsupport\commandcenter\support\PostgresTestDatabase.class
 com\itsupport\archfixture\bad\ticket\api\dto\TicketResponse.class
 com\itsupport\archfixture\good\sla\application\SlaQueryService.class
+com\itsupport\commandcenter\audit\application\SecurityEventAuditListenerTest.class
 com\itsupport\commandcenter\architecture\ArchitectureTest.class
 com\itsupport\archfixture\bad\ticket\application\TicketCommandService.class
 com\itsupport\archfixture\good\audit\application\TicketAuditListener.class
@@ -70,4 +73,5 @@ com\itsupport\archfixture\bad\ticket\api\TicketController.class
 com\itsupport\archfixture\good\ticket\infrastructure\TicketSearchAdapter.class
 com\itsupport\archfixture\good\ticket\application\TicketCommandService.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$1.class
+com\itsupport\commandcenter\audit\SecurityAuditIT$Account.class
 com\itsupport\archfixture\good\ticket\api\TicketController.class
