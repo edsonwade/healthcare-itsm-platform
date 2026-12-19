@@ -10,6 +10,8 @@ import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -48,6 +50,12 @@ class ErrorProbeController {
     @GetMapping("/forbidden")
     void forbidden() {
         throw new ForbiddenOperationException("Only the owner can change SLA policies.");
+    }
+
+    /** What {@code @PreAuthorize} throws inside the handler call (Spring Security 6.3+). */
+    @GetMapping("/access-denied")
+    void accessDenied() {
+        throw new AuthorizationDeniedException("Access Denied", new AuthorizationDecision(false));
     }
 
     @GetMapping("/optimistic")

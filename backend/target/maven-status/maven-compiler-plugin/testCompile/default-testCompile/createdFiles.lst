@@ -32,6 +32,7 @@ com\itsupport\commandcenter\config\PasswordEncoderConfigTest.class
 com\itsupport\commandcenter\config\security\JwtSigningKeysTest.class
 com\itsupport\commandcenter\support\MutableClock.class
 com\itsupport\archfixture\bad\ticket\domain\TicketWithHttpStatus.class
+com\itsupport\commandcenter\catalog\api\CatalogApiIT.class
 com\itsupport\commandcenter\identity\domain\IdentityPersistenceIT$TestClockConfig.class
 com\itsupport\commandcenter\CommandCenterApplicationTests.class
 com\itsupport\commandcenter\config\OpenApiIT.class
@@ -51,6 +52,7 @@ com\itsupport\commandcenter\identity\api\AuthApiIT$TestClockConfig.class
 com\itsupport\commandcenter\shared\persistence\JpaAuditingIT$TestClockConfig.class
 com\itsupport\commandcenter\audit\SecurityAuditIT.class
 com\itsupport\archfixture\bad\audit\application\AuditRecorder.class
+com\itsupport\commandcenter\catalog\domain\CategoryTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\EasyVistaGateway.class
 com\itsupport\commandcenter\identity\application\OwnerBootstrapIT.class
 com\itsupport\commandcenter\support\PostgresTestDatabase.class
@@ -67,11 +69,13 @@ com\itsupport\archfixture\bad\identity\application\AnalystDirectory.class
 com\itsupport\archfixture\good\ticket\domain\TicketRepository.class
 com\itsupport\archfixture\bad\config\PricingService.class
 com\itsupport\commandcenter\identity\domain\PasswordPolicyTest.class
+com\itsupport\commandcenter\catalog\application\CatalogQueryServiceTest.class
 com\itsupport\commandcenter\shared\persistence\AuditedTestTagRepository.class
 com\itsupport\archfixture\good\config\FixtureWiring.class
 com\itsupport\commandcenter\architecture\ArchitectureRulesTest.class
 com\itsupport\commandcenter\shared\persistence\AppendOnlyTestRecord.class
 com\itsupport\archfixture\bad\ticket\api\TicketController.class
+com\itsupport\commandcenter\catalog\domain\TagTest.class
 com\itsupport\archfixture\good\ticket\infrastructure\TicketSearchAdapter.class
 com\itsupport\archfixture\good\ticket\application\TicketCommandService.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$1.class
