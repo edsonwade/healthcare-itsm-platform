@@ -37,8 +37,30 @@ server:
     include-binding-errors: never
     include-exception: false
 
+# Authentication (ADR-019). Nothing here is secret: the ES256 signing key is read only from the
+# file named by APP_SECURITY_JWT_PRIVATE_KEY_FILE (env var / Docker secret); start-up fails without it
+# outside the local profile. APP_SECURITY_ALLOWED_ORIGIN is the SPA origin (scheme://host[:port]).
+app:
+  security:
+    allowed-origin: ${APP_SECURITY_ALLOWED_ORIGIN}
+    refresh-cookie-secure: true
+    public-api-docs: false
+    purge-cron: "0 17 * * * *"
+    jwt:
+      issuer: pitscc
+      audience: pitscc-api
+      access-ttl: 10m
+      refresh-ttl: 8h
+      refresh-idle-ttl: 30m
+      clock-skew: 30s
+      private-key-file: ${APP_SECURITY_JWT_PRIVATE_KEY_FILE:}
+      ephemeral-key-allowed: false
+    lockout:
+      max-attempts: 5
+      duration: 15m
+
 # OpenAPI (Springdoc): JSON at /api/docs, UI at /api/docs/ui. Off by default; the local profile
-# turns it on. Outside local it stays off until authentication exists (TASK-011).
+# turns it on (and makes it public). Elsewhere it stays off.
 springdoc:
   api-docs:
     enabled: false

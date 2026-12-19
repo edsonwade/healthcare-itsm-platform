@@ -6,6 +6,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Objects;
@@ -101,6 +102,57 @@ public class AppUser extends AuditedEntity {
     /** Invalidates every access token of this user (logout-all, disable, role change). */
     public void revokeAllTokens() {
         this.tokenVersion++;
+    }
+
+    /**
+     * Replaces a hash made with an older encoder (BCrypt) by one made with the current default
+     * (Argon2id) after a successful login. Unlike {@link #changePasswordHash} the password itself
+     * is unchanged, so the forced-change flag and the token version stay as they are.
+     */
+    public void upgradePasswordHash(String rehashed) {
+        this.passwordHash = requireText(rehashed, "rehashed");
+    }
+
+    /** True while a lockout is running at {@code now}. */
+    public boolean isLockedAt(Instant now) {
+        return lockedUntil != null && now.isBefore(lockedUntil);
+    }
+
+    /** Can sign in or keep using tokens at {@code now}: enabled and not locked. */
+    public boolean canAuthenticateAt(Instant now) {
+        return enabled && !isLockedAt(now);
+    }
+
+    /**
+     * Counts a failed sign-in (SECURITY_ARCHITECTURE.md §2). The {@code maxAttempts}-th consecutive
+     * failure locks the account for {@code lockDuration}, resets the counter and invalidates every
+     * token (ADR-019: lock increments the token version).
+     *
+     * @return true when this failure started a lockout
+     */
+    public boolean recordFailedLogin(Instant now, int maxAttempts, Duration lockDuration) {
+        Objects.requireNonNull(now, "now");
+        if (maxAttempts < 1 || lockDuration == null || lockDuration.isNegative() || lockDuration.isZero()) {
+            throw new IllegalArgumentException("maxAttempts must be >= 1 and lockDuration positive");
+        }
+        if (lockedUntil != null && !isLockedAt(now)) {
+            lockedUntil = null;
+        }
+        failedLoginCount++;
+        if (failedLoginCount < maxAttempts) {
+            return false;
+        }
+        failedLoginCount = 0;
+        lockedUntil = now.plus(lockDuration);
+        revokeAllTokens();
+        return true;
+    }
+
+    /** A successful sign-in clears the failure counter and any expired lock. */
+    public void recordSuccessfulLogin(Instant now) {
+        this.failedLoginCount = 0;
+        this.lockedUntil = null;
+        this.lastLoginAt = Objects.requireNonNull(now, "now");
     }
 
     private static String requireText(String value, String name) {

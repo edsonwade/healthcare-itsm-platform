@@ -73,19 +73,21 @@ class CommandCenterApplicationTests {
                 .andExpect(jsonPath("$.details").doesNotExist());
     }
 
+    /** Outside the local profile the docs are neither public nor served (TASK-012: deny by default). */
     @Test
     void openApiIsOffOutsideTheLocalProfile() throws Exception {
         mockMvc.perform(get("/api/docs"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.type").value("urn:itsupport:problem:not-found"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.type").value("urn:itsupport:problem:unauthorized"))
                 .andExpect(jsonPath("$.traceId").isNotEmpty());
-        mockMvc.perform(get("/api/docs/ui")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/docs/ui")).andExpect(status().isUnauthorized());
     }
 
+    /** Anonymous callers are stopped by the filter chain before any actuator endpoint is reached. */
     @Test
     void otherActuatorEndpointsAreNotExposed() throws Exception {
-        mockMvc.perform(get("/api/v1/env")).andExpect(status().isNotFound());
-        mockMvc.perform(get("/api/v1/beans")).andExpect(status().isNotFound());
-        mockMvc.perform(get("/actuator/health")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/env")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/beans")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/actuator/health")).andExpect(status().isUnauthorized());
     }
 }
