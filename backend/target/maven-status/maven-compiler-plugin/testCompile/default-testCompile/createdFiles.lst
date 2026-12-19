@@ -5,6 +5,7 @@ com\itsupport\archfixture\bad\ticket\infrastructure\TicketExportAdapter.class
 com\itsupport\archfixture\good\ticket\domain\Ticket.class
 com\itsupport\archfixture\bad\ticket\application\TicketQueryService.class
 com\itsupport\commandcenter\shared\error\ErrorProbeController.class
+com\itsupport\commandcenter\identity\api\AuthApiIT$Account.class
 com\itsupport\commandcenter\shared\persistence\AuditedTestTag.class
 com\itsupport\commandcenter\db\MigrationPairingTest.class
 com\itsupport\archfixture\bad\ticket\domain\TicketRepository.class
@@ -23,13 +24,16 @@ com\itsupport\archfixture\bad\shared\SharedTicketLookup.class
 com\itsupport\commandcenter\identity\domain\TokenHashingTest.class
 com\itsupport\archfixture\good\ticket\domain\EasyVistaReference.class
 com\itsupport\archfixture\good\ticket\application\TicketStatusChanged.class
+com\itsupport\commandcenter\identity\api\AuthApiIT.class
 com\itsupport\commandcenter\config\PasswordEncoderConfigTest.class
+com\itsupport\commandcenter\config\security\JwtSigningKeysTest.class
 com\itsupport\commandcenter\support\MutableClock.class
 com\itsupport\archfixture\bad\ticket\domain\TicketWithHttpStatus.class
 com\itsupport\commandcenter\identity\domain\IdentityPersistenceIT$TestClockConfig.class
 com\itsupport\commandcenter\CommandCenterApplicationTests.class
 com\itsupport\commandcenter\config\OpenApiIT.class
 com\itsupport\commandcenter\architecture\ArchitectureRules.class
+com\itsupport\commandcenter\identity\application\AuthPropertiesTest.class
 com\itsupport\archfixture\bad\ticket\TicketHelper.class
 com\itsupport\commandcenter\db\PostgresMigrationIT.class
 com\itsupport\archfixture\good\ticket\application\TicketQueryService.class
@@ -40,6 +44,7 @@ com\itsupport\archfixture\good\ticket\api\dto\TicketResponse.class
 com\itsupport\commandcenter\identity\domain\RefreshTokenTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\easyvista\ReferenceLookup.class
 com\itsupport\commandcenter\identity\application\PasswordCommandServiceTest.class
+com\itsupport\commandcenter\identity\api\AuthApiIT$TestClockConfig.class
 com\itsupport\commandcenter\shared\persistence\JpaAuditingIT$TestClockConfig.class
 com\itsupport\archfixture\bad\audit\application\AuditRecorder.class
 com\itsupport\archfixture\bad\ticket\infrastructure\EasyVistaGateway.class
