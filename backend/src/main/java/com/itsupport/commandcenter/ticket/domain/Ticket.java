@@ -130,8 +130,29 @@ public class Ticket extends AuditedEntity {
         return ticket;
     }
 
+    /**
+     * Corrects the quick-registration fields (reference, subject, priority, received time).
+     *
+     * @throws ConflictException (409) when the ticket is archived
+     */
+    public void correct(EasyVistaReference reference, String subject, String priorityCode, Instant receivedAt) {
+        requireEditable();
+        this.easyvistaReference = Objects.requireNonNull(reference, "reference").value();
+        this.subject = requiredText(subject, SUBJECT_MAX, "subject");
+        this.priorityCode = priority(priorityCode);
+        this.receivedAt = Objects.requireNonNull(receivedAt, "receivedAt");
+    }
+
+    /** Archived tickets are read-only until unarchived. */
+    public void requireEditable() {
+        if (status == TicketStatus.ARCHIVED) {
+            throw new ConflictException("The ticket is archived. Unarchive it before changing it.");
+        }
+    }
+
     /** Replaces the free-text details; blank values are stored as null. */
     public void describe(String description, String errorMessage, String requesterName) {
+        requireEditable();
         this.description = optionalText(description, Integer.MAX_VALUE, "description");
         this.errorMessage = optionalText(errorMessage, Integer.MAX_VALUE, "error message");
         this.requesterName = optionalText(requesterName, REQUESTER_MAX, "requester name");
@@ -142,6 +163,7 @@ public class Ticket extends AuditedEntity {
      * by the catalog before calling this; here only the shape is checked.
      */
     public void classify(UUID categoryId, UUID subcategoryId) {
+        requireEditable();
         if (subcategoryId != null && categoryId == null) {
             throw new DomainRuleViolationException("A subcategory needs its category.");
         }
