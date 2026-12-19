@@ -1,20 +1,23 @@
-import { cn } from '@/lib/utils';
+import { createBrowserRouter, RouterProvider } from 'react-router';
+import { AppProviders } from '@/app/AppProviders';
+import { routes } from '@/app/routes';
 
-/** Placeholder shell until the layout and Kanban home screen are implemented. */
+const router = createBrowserRouter(routes);
+
+/** After a failed refresh: client-side navigation to sign-in, preserving the return URL. */
+function redirectToSignIn(): void {
+  const { pathname, search, hash } = router.state.location;
+  if (pathname === '/login') return;
+  void router.navigate(`/login?returnTo=${encodeURIComponent(`${pathname}${search}${hash}`)}`, {
+    replace: true,
+  });
+}
+
+/** Application root: providers + data router. */
 export function App() {
   return (
-    <main className={cn('flex min-h-screen items-center justify-center bg-background p-6')}>
-      <section
-        aria-labelledby="app-title"
-        className="w-full max-w-lg rounded-lg border bg-card p-8 text-card-foreground"
-      >
-        <h1 id="app-title" className="text-2xl font-semibold">
-          IT Support Command Center
-        </h1>
-        <p className="mt-2 text-muted-foreground">
-          Frontend skeleton is running. Feature screens will be added in later tasks.
-        </p>
-      </section>
-    </main>
+    <AppProviders onUnauthorized={redirectToSignIn}>
+      <RouterProvider router={router} />
+    </AppProviders>
   );
 }
