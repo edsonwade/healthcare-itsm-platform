@@ -7,6 +7,7 @@ com\itsupport\archfixture\bad\ticket\application\TicketQueryService.class
 com\itsupport\commandcenter\shared\error\ErrorProbeController.class
 com\itsupport\commandcenter\identity\api\AuthApiIT$Account.class
 com\itsupport\commandcenter\shared\persistence\AuditedTestTag.class
+com\itsupport\commandcenter\analytics\api\DashboardApiIT$TestClockConfig.class
 com\itsupport\commandcenter\db\MigrationPairingTest.class
 com\itsupport\archfixture\bad\ticket\domain\TicketRepository.class
 com\itsupport\archfixture\good\shared\ReferenceFormat.class
@@ -15,6 +16,7 @@ com\itsupport\archfixture\bad\billing\domain\Invoice.class
 com\itsupport\commandcenter\identity\domain\AppUserTest.class
 com\itsupport\commandcenter\audit\domain\AuditLogTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\TicketPushAdapter.class
+com\itsupport\commandcenter\analytics\api\DashboardApiIT.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$2.class
 com\itsupport\commandcenter\shared\error\ErrorProbeController$ProbeRequest.class
 com\itsupport\commandcenter\shared\error\GlobalExceptionHandlerTest.class
@@ -75,3 +77,4 @@ com\itsupport\archfixture\good\ticket\application\TicketCommandService.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$1.class
 com\itsupport\commandcenter\audit\SecurityAuditIT$Account.class
 com\itsupport\archfixture\good\ticket\api\TicketController.class
+com\itsupport\commandcenter\analytics\application\DashboardCalculatorTest.class
