@@ -6,13 +6,14 @@ import { cn } from '@/lib/utils';
 import { ThemeToggle } from '@/app/theme/ThemeToggle';
 import { NAV_ITEMS, QUICK_REGISTER_PATH } from './navigation';
 import { useQuickRegisterShortcut } from './useQuickRegisterShortcut';
+import { UserMenu } from './UserMenu';
 
 const focusRing =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 /**
  * App shell: collapsible sidebar navigation, top bar (global search, Quick register, theme
- * toggle) and the routed page. The user menu is added with authentication (TASK-016).
+ * toggle, user menu) and the routed page.
  */
 export function AppShell() {
   // Collapsed by default below 768 px (FRONTEND_ARCHITECTURE.md 9).
@@ -127,6 +128,7 @@ export function AppShell() {
             Quick register
           </Button>
           <ThemeToggle />
+          <UserMenu />
         </header>
 
         <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 px-3 pb-6 outline-none">
