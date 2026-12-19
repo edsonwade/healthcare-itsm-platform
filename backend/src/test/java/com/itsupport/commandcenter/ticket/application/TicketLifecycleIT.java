@@ -88,7 +88,7 @@ class TicketLifecycleIT {
         Instant received = Instant.now().minus(1, ChronoUnit.HOURS).truncatedTo(ChronoUnit.MICROS);
         TicketView ticket = register(received);
         UUID id = ticket.id();
-        assertThat(ticket.status()).isEqualTo(TicketStatus.NEW);
+        assertThat(ticket.status()).isEqualTo("NEW");
         assertThat(ticket.version()).isZero();
         assertThat(historyRows(id)).hasSize(1);
 
@@ -99,7 +99,7 @@ class TicketLifecycleIT {
         for (TicketStatus target : path) {
             ticket = commands.changeStatus(new ChangeTicketStatusCommand(id, ticket.version(), target,
                     "to " + target, "note " + target));
-            assertThat(ticket.status()).isEqualTo(target);
+            assertThat(ticket.status()).isEqualTo(target.name());
 
             List<Map<String, Object>> rows = historyRows(id);
             Map<String, Object> last = rows.get(rows.size() - 1);
@@ -133,9 +133,8 @@ class TicketLifecycleIT {
 
         assertThat(queries.statusHistory(id))
                 .extracting(TicketStatusHistoryView::newStatus)
-                .containsExactly(TicketStatus.NEW, TicketStatus.TO_DO, TicketStatus.IN_PROGRESS, TicketStatus.WAITING,
-                        TicketStatus.RESOLVED, TicketStatus.REOPENED, TicketStatus.IN_PROGRESS, TicketStatus.RESOLVED,
-                        TicketStatus.ARCHIVED, TicketStatus.RESOLVED);
+                .containsExactly("NEW", "TO_DO", "IN_PROGRESS", "WAITING", "RESOLVED", "REOPENED", "IN_PROGRESS",
+                        "RESOLVED", "ARCHIVED", "RESOLVED");
         assertThat(events.stream(TicketCreated.class)).hasSize(1);
         assertThat(events.stream(TicketStatusChanged.class))
                 .extracting(TicketStatusChanged::to)
@@ -191,7 +190,7 @@ class TicketLifecycleIT {
                 .isInstanceOf(DomainRuleViolationException.class);
 
         assertThat(historyRows(id)).hasSize(2);
-        assertThat(queries.ticket(id).status()).isEqualTo(TicketStatus.RESOLVED);
+        assertThat(queries.ticket(id).status()).isEqualTo("RESOLVED");
     }
 
     @Test
@@ -224,14 +223,14 @@ class TicketLifecycleIT {
         UUID hardware = category(null, "Hardware");
 
         TicketView ticket = commands.register(new RegisterTicketCommand("EV-" + suffix, "VPN down", "P2",
-                Instant.now(), " details ", null, "Ana", network, vpn));
+                Instant.now(), " details ", null, "Ana", network, vpn, null));
         tickets.add(ticket.id());
         assertThat(ticket.categoryId()).isEqualTo(network);
         assertThat(ticket.subcategoryId()).isEqualTo(vpn);
         assertThat(ticket.description()).isEqualTo("details");
 
         assertThatThrownBy(() -> commands.register(new RegisterTicketCommand("EV2-" + suffix, "s", "P2",
-                Instant.now(), null, null, null, hardware, vpn)))
+                Instant.now(), null, null, null, hardware, vpn, null)))
                 .isInstanceOf(DomainRuleViolationException.class)
                 .hasMessage("The subcategory does not belong to the category.");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM tickets WHERE easyvista_reference = ?", Long.class,
@@ -266,7 +265,7 @@ class TicketLifecycleIT {
                 .isInstanceOf(AccessDeniedException.class);
 
         assertThat(historyRows(id)).hasSize(1);
-        assertThat(queries.ticket(id).status()).isEqualTo(TicketStatus.NEW);
+        assertThat(queries.ticket(id).status()).isEqualTo("NEW");
     }
 
     // ---------------------------------------------------------------- helpers

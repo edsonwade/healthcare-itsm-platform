@@ -1,8 +1,12 @@
 package com.itsupport.commandcenter.ticket.application;
 
 import com.itsupport.commandcenter.ticket.domain.Ticket;
+import com.itsupport.commandcenter.ticket.domain.TicketComment;
 import com.itsupport.commandcenter.ticket.domain.TicketLifecycle;
+import com.itsupport.commandcenter.ticket.domain.TicketStatus;
 import com.itsupport.commandcenter.ticket.domain.TicketStatusHistory;
+import java.util.List;
+import java.util.UUID;
 
 /** Static mappers from ticket entities to views; entities never leave the application layer. */
 final class TicketViews {
@@ -10,7 +14,27 @@ final class TicketViews {
     private TicketViews() {
     }
 
-    static TicketView ticket(Ticket ticket) {
+    static TicketSummaryView summary(Ticket ticket, boolean favorite) {
+        return new TicketSummaryView(ticket.getId(), ticket.getEasyVistaReference().value(), ticket.getSubject(),
+                ticket.getPriorityCode(), name(ticket.getStatus()), ticket.getCategoryId(), ticket.getSubcategoryId(),
+                ticket.getReceivedAt(), ticket.getUpdatedAt(), favorite, version(ticket.getVersion()));
+    }
+
+    static TicketCommentView comment(TicketComment comment) {
+        return new TicketCommentView(comment.getId(), comment.getTicketId(), comment.getBody(),
+                comment.getCreatedAt(), comment.getCreatedBy(), comment.getUpdatedAt(), comment.getUpdatedBy(),
+                version(comment.getVersion()));
+    }
+
+    private static long version(Long version) {
+        return version == null ? 0L : version;
+    }
+
+    private static String name(TicketStatus status) {
+        return status == null ? null : status.name();
+    }
+
+    static TicketView ticket(Ticket ticket, List<UUID> tagIds, boolean favorite) {
         return new TicketView(
                 ticket.getId(),
                 ticket.getEasyVistaReference().value(),
@@ -21,24 +45,26 @@ final class TicketViews {
                 ticket.getCategoryId(),
                 ticket.getSubcategoryId(),
                 ticket.getPriorityCode(),
-                ticket.getStatus(),
-                TicketLifecycle.allowedTargets(ticket.getStatus()),
+                name(ticket.getStatus()),
+                TicketLifecycle.allowedTargets(ticket.getStatus()).stream().sorted().map(TicketStatus::name).toList(),
                 ticket.getAnalystId(),
                 ticket.getReceivedAt(),
                 ticket.getFirstResponseAt(),
                 ticket.getInvestigationAt(),
                 ticket.getResolvedAt(),
                 ticket.getArchivedAt(),
-                ticket.getStatusBeforeArchive(),
+                name(ticket.getStatusBeforeArchive()),
+                List.copyOf(tagIds),
+                favorite,
                 ticket.getCreatedAt(),
                 ticket.getCreatedBy(),
                 ticket.getUpdatedAt(),
                 ticket.getUpdatedBy(),
-                ticket.getVersion() == null ? 0L : ticket.getVersion());
+                version(ticket.getVersion()));
     }
 
     static TicketStatusHistoryView history(TicketStatusHistory row) {
-        return new TicketStatusHistoryView(row.getId(), row.getTicketId(), row.getPreviousStatus(),
-                row.getNewStatus(), row.getChangedAt(), row.getChangedBy(), row.getReason(), row.getChangeNote());
+        return new TicketStatusHistoryView(row.getId(), row.getTicketId(), name(row.getPreviousStatus()),
+                name(row.getNewStatus()), row.getChangedAt(), row.getChangedBy(), row.getReason(), row.getChangeNote());
     }
 }

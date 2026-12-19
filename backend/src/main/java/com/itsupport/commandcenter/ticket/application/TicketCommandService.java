@@ -1,25 +1,35 @@
 package com.itsupport.commandcenter.ticket.application;
 
 import com.itsupport.commandcenter.catalog.application.CatalogQueryService;
+import com.itsupport.commandcenter.catalog.application.TagView;
 import com.itsupport.commandcenter.shared.error.ConflictException;
+import com.itsupport.commandcenter.shared.error.DomainRuleViolationException;
 import com.itsupport.commandcenter.shared.error.NotFoundException;
 import com.itsupport.commandcenter.shared.id.UuidGenerator;
 import com.itsupport.commandcenter.ticket.application.command.ArchiveTicketCommand;
 import com.itsupport.commandcenter.ticket.application.command.ChangeTicketStatusCommand;
 import com.itsupport.commandcenter.ticket.application.command.RegisterTicketCommand;
+import com.itsupport.commandcenter.ticket.application.command.UpdateTicketCommand;
 import com.itsupport.commandcenter.ticket.domain.EasyVistaReference;
+import com.itsupport.commandcenter.ticket.domain.FavoriteRepository;
 import com.itsupport.commandcenter.ticket.domain.StatusChange;
 import com.itsupport.commandcenter.ticket.domain.Ticket;
 import com.itsupport.commandcenter.ticket.domain.TicketRepository;
 import com.itsupport.commandcenter.ticket.domain.TicketStatus;
 import com.itsupport.commandcenter.ticket.domain.TicketStatusHistory;
+import com.itsupport.commandcenter.ticket.domain.TicketTag;
+import com.itsupport.commandcenter.ticket.domain.TicketTagRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.data.domain.AuditorAware;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,22 +48,25 @@ import org.springframework.transaction.annotation.Transactional;
 @PreAuthorize("hasAnyRole('OWNER', 'ANALYST')")
 public class TicketCommandService {
 
-    private static final String SYSTEM_ACTOR = "system";
-
     private final TicketRepository tickets;
+    private final TicketTagRepository ticketTags;
+    private final FavoriteRepository favorites;
     private final CatalogQueryService catalog;
     private final UuidGenerator ids;
     private final Clock clock;
-    private final AuditorAware<String> auditor;
+    private final CurrentActor actor;
     private final ApplicationEventPublisher events;
 
-    public TicketCommandService(TicketRepository tickets, CatalogQueryService catalog, UuidGenerator ids,
-            Clock clock, AuditorAware<String> auditor, ApplicationEventPublisher events) {
+    public TicketCommandService(TicketRepository tickets, TicketTagRepository ticketTags, FavoriteRepository favorites,
+            CatalogQueryService catalog, UuidGenerator ids, Clock clock, CurrentActor actor,
+            ApplicationEventPublisher events) {
         this.tickets = tickets;
+        this.ticketTags = ticketTags;
+        this.favorites = favorites;
         this.catalog = catalog;
         this.ids = ids;
         this.clock = clock;
-        this.auditor = auditor;
+        this.actor = actor;
         this.events = events;
     }
 
@@ -68,15 +81,42 @@ public class TicketCommandService {
             throw new ConflictException("A ticket with EasyVista reference '" + reference + "' already exists.");
         }
         catalog.requireValidClassification(command.categoryId(), command.subcategoryId());
+        Set<UUID> tagIds = requireKnownTags(command.tagIds());
         StatusChange registration = change(null, null);
         Ticket ticket = Ticket.register(ids.next(), reference, command.subject(), command.priorityCode(),
                 command.receivedAt(), registration);
         ticket.describe(command.description(), command.errorMessage(), command.requesterName());
         ticket.classify(command.categoryId(), command.subcategoryId());
         Ticket saved = tickets.saveAndFlush(ticket);
+        replaceTags(saved.getId(), tagIds);
         events.publishEvent(new TicketCreated(saved.getId(), reference.value(), saved.getPriorityCode(),
                 saved.getReceivedAt(), registration.at()));
-        return TicketViews.ticket(saved);
+        return view(saved);
+    }
+
+    /**
+     * Replaces the editable fields and the tags. The version goes up when a ticket field changes;
+     * tags live in their own table, so a tags-only edit does not raise it.
+     *
+     * @throws ConflictException (409) for a stale version, an archived ticket or a reference
+     *         already used by another ticket
+     */
+    public TicketView update(UpdateTicketCommand command) {
+        Ticket ticket = load(command.ticketId(), command.expectedVersion());
+        ticket.requireEditable();
+        EasyVistaReference reference = new EasyVistaReference(command.easyVistaReference());
+        if (tickets.existsByEasyvistaReferenceAndIdNot(reference.value(), ticket.getId())) {
+            throw new ConflictException("A ticket with EasyVista reference '" + reference + "' already exists.");
+        }
+        catalog.requireValidClassification(command.categoryId(), command.subcategoryId());
+        Set<UUID> tagIds = requireKnownTags(command.tagIds());
+        ticket.correct(reference, command.subject(), command.priorityCode(), command.receivedAt());
+        ticket.describe(command.description(), command.errorMessage(), command.requesterName());
+        ticket.classify(command.categoryId(), command.subcategoryId());
+        replaceTags(ticket.getId(), tagIds);
+        tickets.flush();
+        events.publishEvent(new TicketUpdated(ticket.getId(), now()));
+        return view(ticket);
     }
 
     /**
@@ -113,22 +153,70 @@ public class TicketCommandService {
 
     private Ticket load(UUID id, long expectedVersion) {
         Ticket ticket = tickets.findById(id).orElseThrow(() -> NotFoundException.of("Ticket", id));
+        requireVersion(ticket, expectedVersion);
+        return ticket;
+    }
+
+    private static void requireVersion(Ticket ticket, long expectedVersion) {
         if (!Objects.equals(ticket.getVersion(), expectedVersion)) {
             throw new ConflictException("The ticket was changed by someone else. Reload it and try again.");
         }
-        return ticket;
     }
 
     private TicketView saved(Ticket ticket, TicketStatus from, TicketStatusHistory row) {
         tickets.flush();
         events.publishEvent(new TicketStatusChanged(ticket.getId(), row.getId(), from, row.getNewStatus(),
                 row.getReason(), row.getChangedAt()));
-        return TicketViews.ticket(ticket);
+        return view(ticket);
+    }
+
+    /** The distinct tag ids, each an existing catalog tag (422 otherwise). */
+    private Set<UUID> requireKnownTags(List<UUID> requested) {
+        if (requested == null || requested.isEmpty()) {
+            return Set.of();
+        }
+        Set<UUID> wanted = new LinkedHashSet<>(requested);
+        if (wanted.contains(null)) {
+            throw new DomainRuleViolationException("A tag id is missing.");
+        }
+        Set<UUID> known = catalog.tags().stream().map(TagView::id).collect(Collectors.toSet());
+        if (!known.containsAll(wanted)) {
+            throw new DomainRuleViolationException("One or more tags do not exist.");
+        }
+        return wanted;
+    }
+
+    private void replaceTags(UUID ticketId, Set<UUID> wanted) {
+        List<TicketTag> current = ticketTags.findAllByIdTicketId(ticketId);
+        Set<UUID> kept = new HashSet<>();
+        for (TicketTag tag : current) {
+            if (wanted.contains(tag.getTagId())) {
+                kept.add(tag.getTagId());
+            } else {
+                ticketTags.delete(tag);
+            }
+        }
+        for (UUID tagId : wanted) {
+            if (!kept.contains(tagId)) {
+                ticketTags.save(new TicketTag(ticketId, tagId));
+            }
+        }
+    }
+
+    private TicketView view(Ticket ticket) {
+        List<UUID> tagIds = ticketTags.findAllByIdTicketId(ticket.getId()).stream().map(TicketTag::getTagId)
+                .sorted().toList();
+        boolean favorite = actor.userId()
+                .map(user -> favorites.existsByAppUserIdAndTicketId(user, ticket.getId()))
+                .orElse(false);
+        return TicketViews.ticket(ticket, tagIds, favorite);
+    }
+
+    private Instant now() {
+        return Instant.now(clock).truncatedTo(ChronoUnit.MICROS);
     }
 
     private StatusChange change(String reason, String note) {
-        Instant now = Instant.now(clock).truncatedTo(ChronoUnit.MICROS);
-        String actor = auditor.getCurrentAuditor().orElse(SYSTEM_ACTOR);
-        return new StatusChange(ids.next(), now, actor, reason, note);
+        return new StatusChange(ids.next(), now(), actor.name(), reason, note);
     }
 }

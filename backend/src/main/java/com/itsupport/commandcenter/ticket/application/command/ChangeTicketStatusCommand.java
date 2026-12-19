@@ -9,4 +9,15 @@ import java.util.UUID;
  */
 public record ChangeTicketStatusCommand(UUID ticketId, long expectedVersion, TicketStatus target, String reason,
         String note) {
+
+    /**
+     * For callers that hold the status as its name (the web layer).
+     *
+     * @throws IllegalArgumentException when {@code targetName} is not a {@link TicketStatus} name
+     */
+    public static ChangeTicketStatusCommand of(UUID ticketId, long expectedVersion, String targetName, String reason,
+            String note) {
+        return new ChangeTicketStatusCommand(ticketId, expectedVersion, TicketStatus.valueOf(targetName), reason,
+                note);
+    }
 }

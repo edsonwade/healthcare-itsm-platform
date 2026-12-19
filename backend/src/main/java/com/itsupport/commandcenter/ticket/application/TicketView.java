@@ -1,11 +1,14 @@
 package com.itsupport.commandcenter.ticket.application;
 
-import com.itsupport.commandcenter.ticket.domain.TicketStatus;
 import java.time.Instant;
-import java.util.Set;
+import java.util.List;
 import java.util.UUID;
 
-/** A ticket as the application exposes it; {@code allowedTargets} drives the UI's status menu. */
+/**
+ * A ticket as the application exposes it; statuses are {@code TicketStatus} names.
+ * {@code allowedTargets} (lifecycle order) drives the UI's status menu and {@code favorite} is for
+ * the signed-in user.
+ */
 public record TicketView(
         UUID id,
         String easyVistaReference,
@@ -16,15 +19,17 @@ public record TicketView(
         UUID categoryId,
         UUID subcategoryId,
         String priorityCode,
-        TicketStatus status,
-        Set<TicketStatus> allowedTargets,
+        String status,
+        List<String> allowedTargets,
         UUID analystId,
         Instant receivedAt,
         Instant firstResponseAt,
         Instant investigationAt,
         Instant resolvedAt,
         Instant archivedAt,
-        TicketStatus statusBeforeArchive,
+        String statusBeforeArchive,
+        List<UUID> tagIds,
+        boolean favorite,
         Instant createdAt,
         String createdBy,
         Instant updatedAt,

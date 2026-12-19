@@ -276,10 +276,10 @@ class AuthApiIT {
         String analyst = loginToken(account(Role.ANALYST, false));
         String owner = loginToken(account(Role.OWNER, false));
 
-        // Reads pass security for every role (404: no such resource yet, but authorization passed).
+        // Reads pass security for every role (the ticket list exists since TASK-021).
         for (String token : List.of(viewer, analyst, owner)) {
             mockMvc.perform(get("/api/v1/tickets").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                    .andExpect(status().isNotFound());
+                    .andExpect(status().isOk());
             mockMvc.perform(get(AUTH + "/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                     .andExpect(status().isOk());
         }
@@ -288,9 +288,9 @@ class AuthApiIT {
                 .andExpect(jsonPath("$.type").value("urn:itsupport:problem:forbidden"))
                 .andExpect(jsonPath("$.detail").value("You are not allowed to do this."));
         for (String token : List.of(analyst, owner)) {
-            // 404/405 from MVC (no such endpoint yet): the request got past authorization.
+            // No body: MVC refuses the request (4xx), but only after it got past authorization.
             mockMvc.perform(post("/api/v1/tickets").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                    .andExpect(result -> assertThat(result.getResponse().getStatus()).isIn(404, 405));
+                    .andExpect(result -> assertThat(result.getResponse().getStatus()).isIn(400, 415));
         }
         // Outside /api/** even an owner is denied.
         mockMvc.perform(get("/actuator/health").header(HttpHeaders.AUTHORIZATION, "Bearer " + owner))
@@ -328,7 +328,7 @@ class AuthApiIT {
         String fresh = accessToken(changed);
 
         mockMvc.perform(get("/api/v1/tickets").header(HttpHeaders.AUTHORIZATION, "Bearer " + fresh))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk());
         // The token issued before the change (stale tv) and the old refresh family are dead.
         mockMvc.perform(get(AUTH + "/me").header(HttpHeaders.AUTHORIZATION, bearer))
                 .andExpect(status().isUnauthorized())

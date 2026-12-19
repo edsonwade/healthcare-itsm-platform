@@ -1,11 +1,12 @@
 package com.itsupport.commandcenter.ticket.application.command;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
  * Registers a ticket. Quick mode needs only the first four fields (APPLICATION_ARCHITECTURE.md §4);
- * the rest are optional.
+ * the rest are optional ({@code tagIds} null or empty for none).
  */
 public record RegisterTicketCommand(
         String easyVistaReference,
@@ -16,12 +17,13 @@ public record RegisterTicketCommand(
         String errorMessage,
         String requesterName,
         UUID categoryId,
-        UUID subcategoryId) {
+        UUID subcategoryId,
+        List<UUID> tagIds) {
 
     /** Quick registration: reference, subject, priority and received time only. */
     public static RegisterTicketCommand quick(String easyVistaReference, String subject, String priorityCode,
             Instant receivedAt) {
         return new RegisterTicketCommand(easyVistaReference, subject, priorityCode, receivedAt,
-                null, null, null, null, null);
+                null, null, null, null, null, List.of());
     }
 }
