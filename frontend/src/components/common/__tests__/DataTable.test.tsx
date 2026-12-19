@@ -67,7 +67,9 @@ describe('DataTable', () => {
       'day',
     );
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.getByRole('columnheader', { name: 'Reference' })).not.toHaveAttribute('aria-sort');
+    expect(screen.getByRole('columnheader', { name: 'Reference' })).not.toHaveAttribute(
+      'aria-sort',
+    );
   });
 
   it('shows the loading skeleton while loading', () => {

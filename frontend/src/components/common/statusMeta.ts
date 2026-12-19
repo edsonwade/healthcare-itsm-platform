@@ -30,13 +30,7 @@ export type PriorityCode = 'P1' | 'P2' | 'P3' | 'P4' | 'P5';
 
 /** Ticket lifecycle states (APPLICATION_ARCHITECTURE.md). */
 export type TicketStatus =
-  | 'NEW'
-  | 'TO_DO'
-  | 'IN_PROGRESS'
-  | 'WAITING'
-  | 'RESOLVED'
-  | 'REOPENED'
-  | 'ARCHIVED';
+  'NEW' | 'TO_DO' | 'IN_PROGRESS' | 'WAITING' | 'RESOLVED' | 'REOPENED' | 'ARCHIVED';
 
 /** SLA states produced by the backend SlaStateEvaluator (SLA_ARCHITECTURE.md). */
 export type SlaState =
@@ -92,7 +86,11 @@ export const TICKET_STATUS_META: Record<TicketStatus, VisualMeta> = {
   WAITING: { label: 'Waiting', icon: Hourglass, className: neutral },
   RESOLVED: { label: 'Resolved', icon: CircleCheck, className: neutral },
   REOPENED: { label: 'Reopened', icon: RotateCcw, className: neutral },
-  ARCHIVED: { label: 'Archived', icon: Archive, className: 'border-border bg-muted text-muted-foreground' },
+  ARCHIVED: {
+    label: 'Archived',
+    icon: Archive,
+    className: 'border-border bg-muted text-muted-foreground',
+  },
 };
 
 export const SLA_STATE_META: Record<SlaState, VisualMeta> = {
