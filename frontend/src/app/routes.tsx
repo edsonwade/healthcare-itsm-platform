@@ -68,7 +68,13 @@ function shellChildren(): RouteObject[] {
   return [
     { index: true, element: <Navigate to="/kanban" replace /> },
     page('kanban', 'Kanban'),
-    page('dashboard', 'Dashboard'),
+    {
+      path: 'dashboard',
+      handle: { title: 'Dashboard' },
+      lazy: async () => ({
+        Component: (await import('@/features/dashboard/pages/DashboardPage')).DashboardPage,
+      }),
+    },
     page('tickets', 'Tickets'),
     page('tickets/new', 'Register ticket'),
     page('tickets/reopened', 'Reopened tickets'),
