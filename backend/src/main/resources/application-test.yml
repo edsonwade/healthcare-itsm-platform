@@ -5,6 +5,9 @@ app:
     allowed-origin: https://spa.test.invalid
     jwt:
       ephemeral-key-allowed: true
+  # Throw-away folder; attachment ITs point their own context at a fresh temp folder.
+  attachments:
+    root: ${java.io.tmpdir}/pitscc-test-attachments
 logging:
   level:
     root: WARN
