@@ -7,6 +7,27 @@ spring:
     default: local
   main:
     banner-mode: "off"
+  # Connection values come only from environment variables; no defaults for credentials.
+  # The JDBC URL selects the vendor (PostgreSQL or Oracle, ADR-003).
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  # Flyway owns the schema (ADR-005); {vendor} resolves to postgresql or oracle.
+  flyway:
+    locations: classpath:db/migration/{vendor}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  data:
+    web:
+      pageable:
+        max-page-size: 200
 
 server:
   port: ${SERVER_PORT:8080}
@@ -15,6 +36,39 @@ server:
     include-message: never
     include-binding-errors: never
     include-exception: false
+
+# Authentication (ADR-019). Nothing here is secret: the ES256 signing key is read only from the
+# file named by APP_SECURITY_JWT_PRIVATE_KEY_FILE (env var / Docker secret); start-up fails without it
+# outside the local profile. APP_SECURITY_ALLOWED_ORIGIN is the SPA origin (scheme://host[:port]).
+app:
+  security:
+    allowed-origin: ${APP_SECURITY_ALLOWED_ORIGIN}
+    refresh-cookie-secure: true
+    public-api-docs: false
+    purge-cron: "0 17 * * * *"
+    jwt:
+      issuer: pitscc
+      audience: pitscc-api
+      access-ttl: 10m
+      refresh-ttl: 8h
+      refresh-idle-ttl: 30m
+      clock-skew: 30s
+      private-key-file: ${APP_SECURITY_JWT_PRIVATE_KEY_FILE:}
+      ephemeral-key-allowed: false
+    lockout:
+      max-attempts: 5
+      duration: 15m
+
+# OpenAPI (Springdoc): JSON at /api/docs, UI at /api/docs/ui. Off by default; the local profile
+# turns it on (and makes it public). Elsewhere it stays off.
+springdoc:
+  api-docs:
+    enabled: false
+    path: /api/docs
+  swagger-ui:
+    enabled: false
+    path: /api/docs/ui
+  paths-to-match: /api/**
 
 # Health endpoint exposed at /api/v1/health through Spring Boot Actuator.
 management:

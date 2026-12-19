@@ -21,6 +21,14 @@
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <!-- Oracle ITs are skipped unless the oracle-it profile is active. -->
+        <oracle.it>false</oracle.it>
+        <!-- springdoc 2.8.x supports Spring Boot 3.5. -->
+        <springdoc.version>2.8.9</springdoc.version>
+        <!-- ArchUnit (ADR-014) is not in the Boot BOM; 1.4.x reads Java 21 class files. -->
+        <archunit.version>1.4.1</archunit.version>
+        <!-- Bouncy Castle (ADR-019) is not in the Boot BOM; Spring Security's Argon2PasswordEncoder needs it. -->
+        <bouncycastle.version>1.81</bouncycastle.version>
     </properties>
 
     <dependencies>
@@ -32,10 +40,101 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+        <!-- Bean Validation on request DTOs (BACKEND_ARCHITECTURE.md §6). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <!-- Springdoc OpenAPI at /api/docs (APPLICATION_ARCHITECTURE.md §5); not in the Boot BOM. -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
+        </dependency>
+
+        <!-- Authentication (ADR-019): stateless filter chain and ES256 JWT resource server
+             (Nimbus JOSE encoder/decoder). spring-security-crypto (password encoders) comes with them.
+             Argon2id needs Bouncy Castle, which also derives the public key from the signing key. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <version>${bouncycastle.version}</version>
+        </dependency>
+
+        <!-- Persistence (ADR-002 JPA, ADR-003 PostgreSQL + Oracle, ADR-005 Flyway).
+             Versions come from the Spring Boot BOM. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-oracle</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.oracle.database.jdbc</groupId>
+            <artifactId>ojdbc11</artifactId>
+            <scope>runtime</scope>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Architecture rules: layers, module allow-list, no EasyVista (ADR-014). -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>${archunit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Integration tests on real databases (ADR-013 Testcontainers). -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>oracle-free</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -77,6 +176,50 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+            <!-- CommandCenterApplicationTests starts the full context, which now needs a database:
+                 it uses a PostgreSQL Testcontainer, so Surefire needs the same Docker API version. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <api.version>1.44</api.version>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+            <!-- *IT classes run in the verify phase. PostgreSQL ITs always run (Docker required);
+                 Oracle ITs only with -Poracle-it (ADR-013). -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <!-- Docker Engine 29 rejects the API 1.32 that Testcontainers 1.21 sends by
+                             default; 1.44 is supported since Docker Engine 25. -->
+                        <api.version>1.44</api.version>
+                        <!-- OracleMigrationIT runs only when this is true (profile oracle-it). -->
+                        <oracle.it>${oracle.it}</oracle.it>
+                    </systemPropertyVariables>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <!-- Oracle compatibility run: ./mvnw verify -Poracle-it -->
+            <id>oracle-it</id>
+            <properties>
+                <oracle.it>true</oracle.it>
+            </properties>
+        </profile>
+    </profiles>
 </project>

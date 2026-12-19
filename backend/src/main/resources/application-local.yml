@@ -1,4 +1,18 @@
 # Local development profile (developer machine).
+# Plain-HTTP Vite dev server: the refresh cookie cannot be Secure here. Without a key file a
+# throw-away signing key is generated (tokens stop working after a restart).
+app:
+  security:
+    allowed-origin: ${APP_SECURITY_ALLOWED_ORIGIN:http://localhost:5173}
+    refresh-cookie-secure: false
+    public-api-docs: true
+    jwt:
+      ephemeral-key-allowed: true
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
 logging:
   level:
     com.itsupport.commandcenter: DEBUG

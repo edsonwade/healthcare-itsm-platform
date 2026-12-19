@@ -32,6 +32,15 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    # Maven Central sometimes refuses or drops requests from runners (seen as "Non-resolvable parent
+    # POM ... (absent)"). Maven 3.9 reads MAVEN_ARGS on every call: the resolver retries a failed
+    # transfer (including HTTP 429/503) 5 times, 5 s apart, with explicit connect/request timeouts.
+    env:
+      MAVEN_ARGS: >-
+        -Daether.connector.http.retryHandler.count=5
+        -Daether.connector.http.retryHandler.interval=5000
+        -Daether.connector.connectTimeout=30000
+        -Daether.connector.requestTimeout=120000
     steps:
       - name: Checkout (SHA-256 repository)
         working-directory: .
@@ -50,10 +59,58 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-          cache: maven
-          cache-dependency-path: backend/pom.xml
+
+      # Local Maven repository. setup-java's built-in cache has no restore key, so every pom.xml
+      # change started from an empty repository and downloaded everything from Maven Central.
+      # The restore key reuses the latest cache of any pom.xml; only new artifacts are downloaded.
+      - name: Cache Maven repository
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-repo-${{ runner.os }}-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-repo-${{ runner.os }}-
+
+      # Keep the Maven distribution downloaded by the wrapper between runs.
+      - name: Cache Maven Wrapper distribution
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: mvnw-${{ runner.os }}-${{ hashFiles('backend/.mvn/wrapper/maven-wrapper.properties') }}
 
       # mvnw was generated on Windows and may lack the executable bit, so it is run through sh.
+      # mvnw downloads Maven with "wget --quiet", which hides the reason of a failure:
+      # MVNW_VERBOSE prints the real wget/curl error, and a failed download is retried.
+      - name: Download Maven (wrapper, with retries)
+        env:
+          MVNW_VERBOSE: "true"
+        run: |
+          for attempt in 1 2 3; do
+            if sh ./mvnw -v; then
+              exit 0
+            fi
+            echo "::warning::Maven download failed (attempt ${attempt}/3)"
+            sleep $((attempt * 15))
+          done
+          echo "::error::Maven could not be downloaded by the wrapper after 3 attempts"
+          exit 1
+
+      # Downloads the parent POM, plugins and all compile/test dependencies (and compiles) before
+      # the real build, retrying the whole step on a repository failure. -U makes Maven ask the
+      # repository again for an artifact a previous attempt recorded as missing.
+      # Nothing is skipped: the next step runs the full verify (enforcer, unit and integration tests).
+      - name: Resolve dependencies (with retries)
+        run: |
+          for attempt in 1 2 3; do
+            if sh ./mvnw -B -ntp -U test-compile; then
+              exit 0
+            fi
+            echo "::warning::Dependency resolution failed (attempt ${attempt}/3)"
+            sleep $((attempt * 20))
+          done
+          echo "::error::Dependencies could not be resolved from Maven Central after 3 attempts"
+          exit 1
+
       - name: Build and test (enforcer, unit tests, package)
         run: sh ./mvnw -B -ntp verify
 

@@ -1,0 +1,10 @@
+# Applies to frontend.Dockerfile (context: frontend/). Keep the context small and secret-free.
+node_modules/
+dist/
+coverage/
+.vite/
+.idea/
+.vscode/
+.env
+.env.*
+*.log

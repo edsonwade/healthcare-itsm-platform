@@ -1,0 +1,8 @@
+# Applies to backend.Dockerfile (context: backend/). Keep the context small and secret-free.
+target/
+.idea/
+*.iml
+.vscode/
+.env
+.env.*
+*.log

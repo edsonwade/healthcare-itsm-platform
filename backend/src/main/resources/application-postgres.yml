@@ -1,5 +1,5 @@
 # PostgreSQL vendor profile (primary database, ADR-003).
-# Inactive until the persistence starter and JDBC driver are added by PLAN-002.
+# The base application.yml already reads the same variables; this profile only states the vendor.
 # Connection values come only from environment variables; no defaults for credentials.
 spring:
   datasource:

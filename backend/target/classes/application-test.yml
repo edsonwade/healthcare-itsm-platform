@@ -1,4 +1,10 @@
-# Automated test profile.
+# Automated test profile. The JWT signing key is generated at runtime (ADR-019: tests never use a
+# stored key); tests that check key-file loading write a freshly generated key to a temp file.
+app:
+  security:
+    allowed-origin: https://spa.test.invalid
+    jwt:
+      ephemeral-key-allowed: true
 logging:
   level:
     root: WARN
