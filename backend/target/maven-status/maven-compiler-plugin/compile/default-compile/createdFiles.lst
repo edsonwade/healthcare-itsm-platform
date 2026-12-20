@@ -13,6 +13,7 @@ com\itsupport\commandcenter\ticket\api\TicketController.class
 com\itsupport\commandcenter\ticket\domain\AttachmentType$Signature$4.class
 com\itsupport\commandcenter\ticket\domain\TicketRepository.class
 com\itsupport\commandcenter\analytics\application\DashboardReadPort$Criteria.class
+com\itsupport\commandcenter\sla\domain\CalendarHoliday.class
 com\itsupport\commandcenter\config\PasswordEncoderConfig.class
 com\itsupport\commandcenter\identity\domain\RevokeReason.class
 com\itsupport\commandcenter\catalog\api\dto\CreateTagRequest.class
@@ -47,6 +48,7 @@ com\itsupport\commandcenter\catalog\application\CatalogQueryService.class
 com\itsupport\commandcenter\catalog\domain\Tag.class
 com\itsupport\commandcenter\analytics\api\dto\DashboardResponse$Resolution.class
 com\itsupport\commandcenter\identity\domain\RevokedAccessToken.class
+com\itsupport\commandcenter\sla\domain\Holiday.class
 com\itsupport\commandcenter\shared\error\DomainRuleViolationException.class
 com\itsupport\commandcenter\ticket\api\dto\RegisterTicketRequest.class
 com\itsupport\commandcenter\ticket\infrastructure\FileSystemAttachmentStorageAdapter.class
@@ -76,6 +78,7 @@ com\itsupport\commandcenter\ticket\application\TicketSummaryView.class
 com\itsupport\commandcenter\analytics\api\dto\DashboardResponse$MonthlyActivity.class
 com\itsupport\commandcenter\ticket\api\dto\TicketResponses$TicketResponse.class
 com\itsupport\commandcenter\ticket\application\AttachmentTooLargeException.class
+com\itsupport\commandcenter\sla\domain\BusinessCalendar.class
 com\itsupport\commandcenter\ticket\api\TicketCommentController.class
 com\itsupport\commandcenter\ticket\domain\TicketTag.class
 com\itsupport\commandcenter\analytics\application\DashboardView$Filters.class
@@ -91,6 +94,7 @@ com\itsupport\commandcenter\shared\persistence\AuditedEntity.class
 com\itsupport\commandcenter\shared\persistence\BaseEntity.class
 com\itsupport\commandcenter\analytics\application\DashboardReadPort.class
 com\itsupport\commandcenter\analytics\api\dto\DashboardResponse$Tickets.class
+com\itsupport\commandcenter\sla\domain\BusinessTimeCalculator.class
 com\itsupport\commandcenter\ticket\api\dto\TicketResponses$TicketSummaryResponse.class
 com\itsupport\commandcenter\shared\web\PageResponse.class
 com\itsupport\commandcenter\ticket\application\TicketCommentCommandService.class
@@ -116,6 +120,7 @@ com\itsupport\commandcenter\ticket\application\command\ArchiveTicketCommand.clas
 com\itsupport\commandcenter\identity\domain\TokenHashing.class
 com\itsupport\commandcenter\catalog\api\PriorityController.class
 com\itsupport\commandcenter\ticket\api\dto\CommentRequests$EditCommentRequest.class
+com\itsupport\commandcenter\sla\domain\CalendarWorkingHours.class
 com\itsupport\commandcenter\identity\application\command\ChangePasswordCommand.class
 com\itsupport\commandcenter\identity\domain\RefreshToken.class
 com\itsupport\commandcenter\catalog\api\CategoryController.class
@@ -133,7 +138,9 @@ com\itsupport\commandcenter\ticket\application\TicketAttachmentCommandService.cl
 com\itsupport\commandcenter\ticket\domain\Ticket.class
 com\itsupport\commandcenter\identity\domain\RevokedAccessTokenRepository.class
 com\itsupport\commandcenter\ticket\api\dto\StatusTransitionRequest.class
+com\itsupport\commandcenter\sla\domain\BusinessTimeCalculator$Span.class
 com\itsupport\commandcenter\catalog\api\dto\UpdateTagRequest.class
+com\itsupport\commandcenter\sla\domain\BusinessCalendarRepository.class
 com\itsupport\commandcenter\analytics\application\DashboardView$CommonProblem.class
 com\itsupport\commandcenter\ticket\api\dto\CommentRequests$AddCommentRequest.class
 com\itsupport\commandcenter\ticket\domain\Favorite.class
@@ -156,6 +163,7 @@ com\itsupport\commandcenter\ticket\application\TicketView.class
 com\itsupport\commandcenter\ticket\application\command\UpdateTicketCommand.class
 com\itsupport\commandcenter\identity\application\AuthProperties.class
 com\itsupport\commandcenter\ticket\application\port\AttachmentStoragePort$StoredFile.class
+com\itsupport\commandcenter\sla\domain\SlaCalendar.class
 com\itsupport\commandcenter\realtime\application\TicketEventRelay.class
 com\itsupport\commandcenter\audit\domain\AuditLogRepository.class
 com\itsupport\commandcenter\identity\application\SecurityEvent.class
@@ -191,6 +199,7 @@ com\itsupport\commandcenter\ticket\application\command\ChangeTicketStatusCommand
 com\itsupport\commandcenter\analytics\application\DashboardCalculator.class
 com\itsupport\commandcenter\ticket\application\TicketUpdated.class
 com\itsupport\commandcenter\ticket\domain\AttachmentType$Signature$2.class
+com\itsupport\commandcenter\sla\domain\WorkingInterval.class
 com\itsupport\commandcenter\audit\infrastructure\RequestClientAddressAdapter.class
 com\itsupport\commandcenter\identity\application\OwnerBootstrapService$Outcome.class
 com\itsupport\commandcenter\identity\application\AuthCommandService.class
