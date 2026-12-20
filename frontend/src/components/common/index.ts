@@ -4,6 +4,7 @@ export { ErrorState, type ErrorStateProps } from './ErrorState';
 export { LoadingSkeleton, type LoadingSkeletonProps } from './LoadingSkeleton';
 export { PageHeader, type PageHeaderProps } from './PageHeader';
 export { PriorityBadge, type PriorityBadgeProps } from './PriorityBadge';
+export { SlaCountdown, type SlaCountdownProps, type SlaTimingMode } from './SlaCountdown';
 export { SlaStateBadge, type SlaStateBadgeProps } from './SlaStateBadge';
 export { StatusBadge, type StatusBadgeProps } from './StatusBadge';
 export {

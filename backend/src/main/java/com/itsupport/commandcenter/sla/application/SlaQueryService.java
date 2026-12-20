@@ -72,7 +72,7 @@ public class SlaQueryService {
         Instant now = clock.instant();
         List<SlaTracking> cycles = trackings.findByTicketIdOrderByCycleStartedAtAsc(ticketId);
         if (cycles.isEmpty()) {
-            return new TicketSlaView(ticketId, now, null, null, List.of());
+            return new TicketSlaView(ticketId, now, null, null, false, List.of());
         }
         List<SlaTrackingView> previous = new ArrayList<>();
         for (SlaTracking cycle : cycles.subList(0, cycles.size() - 1)) {
@@ -81,11 +81,11 @@ public class SlaQueryService {
         SlaTracking latest = cycles.get(cycles.size() - 1);
         SlaClocks.Context context = clocks.of(latest);
         SlaEvaluation evaluation = latest.snapshot(now, context.terms(), context.clock());
-        Instant transition = latest.isOpen() && !evaluation.paused()
-                ? context.clock().nextWorkingTransition(now)
-                : null;
+        boolean ticking = latest.isOpen() && !evaluation.paused();
+        Instant transition = ticking ? context.clock().nextWorkingTransition(now) : null;
+        boolean running = ticking && context.clock().isCounting(now);
         return new TicketSlaView(ticketId, now, SlaTrackingView.of(latest, evaluation, context.timingMode()), transition,
-                List.copyOf(previous));
+                running, List.copyOf(previous));
     }
 
     /** Ids of the cycles still open, for the evaluation scheduler. */

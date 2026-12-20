@@ -110,6 +110,22 @@ function shellChildren(): RouteObject[] {
     page('knowledge/:id', 'Article'),
     page('search', 'Search'),
     page('analytics', 'Analytics'),
+    // SLA settings (TASK-028); the rest of /settings is still a placeholder.
+    { path: 'settings/sla', element: <Navigate to="/settings/sla/policies" replace /> },
+    {
+      path: 'settings/sla/policies',
+      handle: { title: 'SLA policies' },
+      lazy: async () => ({
+        Component: (await import('@/features/sla/pages/SlaPoliciesPage')).SlaPoliciesPage,
+      }),
+    },
+    {
+      path: 'settings/sla/calendars',
+      handle: { title: 'Business calendars' },
+      lazy: async () => ({
+        Component: (await import('@/features/sla/pages/SlaCalendarsPage')).SlaCalendarsPage,
+      }),
+    },
     page('settings/*', 'Settings'),
     page('import', 'Import / export'),
     {
