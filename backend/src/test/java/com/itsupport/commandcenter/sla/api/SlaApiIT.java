@@ -279,6 +279,7 @@ class SlaApiIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ticketId").value(ticket.id().toString()))
                 .andExpect(jsonPath("$.current").value(nullValue()))
+                .andExpect(jsonPath("$.clockRunning").value(false))
                 .andExpect(jsonPath("$.previousCycles", hasSize(0)))
                 .andExpect(jsonPath("$.serverTime").isNotEmpty());
 
@@ -309,6 +310,7 @@ class SlaApiIT {
                 .andExpect(jsonPath("$.current.state").value("WITHIN_SLA"))
                 .andExpect(jsonPath("$.current.timingMode").value("BUSINESS"))
                 .andExpect(jsonPath("$.current.paused").value(false))
+                .andExpect(jsonPath("$.clockRunning").value(true))
                 .andExpect(jsonPath("$.previousCycles", hasSize(1)))
                 .andExpect(jsonPath("$.previousCycles[0].cycleId").value(firstCycle.toString()))
                 .andExpect(jsonPath("$.previousCycles[0].state").value("RESOLVED_WITHIN_SLA")));

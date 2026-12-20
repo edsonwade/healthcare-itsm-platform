@@ -69,6 +69,24 @@ class SlaDeadlineCalculatorTest {
     }
 
     @Test
+    void shouldSayWhetherTheClockCountsNow() {
+        SlaDeadlineCalculator clock = SlaDeadlineCalculator.forPolicy(terms(SlaTimingMode.BUSINESS, HOUR), office());
+
+        // Inside a window (its first and last second included): counting.
+        assertThat(clock.isCounting(lisbon("2026-12-21T09:00"))).isTrue();
+        assertThat(clock.isCounting(lisbon("2026-12-21T12:59:59"))).isTrue();
+        // Window end, lunch, evening, weekend, holiday: not counting.
+        assertThat(clock.isCounting(lisbon("2026-12-21T13:00"))).isFalse();
+        assertThat(clock.isCounting(lisbon("2026-12-21T13:30"))).isFalse();
+        assertThat(clock.isCounting(lisbon("2026-12-21T19:00"))).isFalse();
+        assertThat(clock.isCounting(lisbon("2026-12-19T10:00"))).isFalse();
+        assertThat(clock.isCounting(lisbon("2026-12-08T10:00"))).isFalse();
+        // CALENDAR always counts.
+        assertThat(SlaDeadlineCalculator.calendarTime().isCounting(lisbon("2026-12-19T03:00"))).isTrue();
+        assertThatThrownBy(() -> clock.isCounting(null)).isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
     void shouldEndAWholeDayWindowAtMidnightAndGiveNoTransitionWithoutWorkingTime() {
         SlaPolicyTerms business = terms(SlaTimingMode.BUSINESS, HOUR);
         SlaDeadlineCalculator allDay = SlaDeadlineCalculator.forPolicy(business,

@@ -85,6 +85,16 @@ public final class SlaDeadlineCalculator {
         return BUSINESS_TIME.addBusinessSeconds(now, 1, calendar).minusSeconds(1);
     }
 
+    /**
+     * Whether this clock counts the second that starts at {@code now}: always for CALENDAR; for
+     * BUSINESS only inside a working window. Tells a client whether {@link #nextWorkingTransition}
+     * is where its countdown stops (counting now) or resumes (not counting now).
+     */
+    public boolean isCounting(Instant now) {
+        Objects.requireNonNull(now, "now");
+        return mode == SlaTimingMode.CALENDAR || elapsedSeconds(now, now.plusSeconds(1)) > 0;
+    }
+
     /** The instant at which {@code seconds} counted seconds have elapsed since {@code start}. */
     public Instant addSeconds(Instant start, long seconds) {
         Objects.requireNonNull(start, "start");
