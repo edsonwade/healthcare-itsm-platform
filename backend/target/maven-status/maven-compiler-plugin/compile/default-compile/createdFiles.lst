@@ -79,6 +79,7 @@ com\itsupport\commandcenter\ticket\application\AttachmentTooLargeException.class
 com\itsupport\commandcenter\ticket\api\TicketCommentController.class
 com\itsupport\commandcenter\ticket\domain\TicketTag.class
 com\itsupport\commandcenter\analytics\application\DashboardView$Filters.class
+com\itsupport\commandcenter\realtime\api\dto\ServerEventResponse.class
 com\itsupport\commandcenter\ticket\api\dto\AttachmentResponse.class
 com\itsupport\commandcenter\identity\application\CurrentUserView.class
 com\itsupport\commandcenter\ticket\domain\TicketAttachment.class
@@ -96,6 +97,7 @@ com\itsupport\commandcenter\ticket\application\TicketCommentCommandService.class
 com\itsupport\commandcenter\ticket\api\dto\ArchiveRequest.class
 com\itsupport\commandcenter\shared\error\GlobalExceptionHandler.class
 com\itsupport\commandcenter\identity\domain\AppUserRepository.class
+com\itsupport\commandcenter\realtime\application\ServerEventHub.class
 com\itsupport\commandcenter\identity\application\OwnerBootstrapService.class
 com\itsupport\commandcenter\ticket\application\FavoriteCommandService.class
 com\itsupport\commandcenter\audit\application\ClientAddressPort.class
@@ -154,6 +156,7 @@ com\itsupport\commandcenter\ticket\application\TicketView.class
 com\itsupport\commandcenter\ticket\application\command\UpdateTicketCommand.class
 com\itsupport\commandcenter\identity\application\AuthProperties.class
 com\itsupport\commandcenter\ticket\application\port\AttachmentStoragePort$StoredFile.class
+com\itsupport\commandcenter\realtime\application\TicketEventRelay.class
 com\itsupport\commandcenter\audit\domain\AuditLogRepository.class
 com\itsupport\commandcenter\identity\application\SecurityEvent.class
 com\itsupport\commandcenter\catalog\domain\CategoryRepository.class
@@ -169,6 +172,8 @@ com\itsupport\commandcenter\ticket\application\query\TicketSearchQuery.class
 com\itsupport\commandcenter\identity\domain\PasswordPolicy.class
 com\itsupport\commandcenter\ticket\domain\EasyVistaReference.class
 com\itsupport\commandcenter\config\SchedulingConfig.class
+com\itsupport\commandcenter\realtime\api\StreamController.class
+com\itsupport\commandcenter\realtime\application\ServerEvent.class
 com\itsupport\commandcenter\catalog\domain\PriorityRepository.class
 com\itsupport\commandcenter\identity\application\AuthProperties$Lockout.class
 com\itsupport\commandcenter\ticket\domain\TicketStatusHistoryRepository.class
@@ -202,11 +207,13 @@ com\itsupport\commandcenter\identity\api\AuthController.class
 com\itsupport\commandcenter\ticket\domain\AttachmentType$Signature$3.class
 com\itsupport\commandcenter\identity\api\AuthController$RefreshFailedException.class
 com\itsupport\commandcenter\identity\domain\RefreshTokenRepository.class
+com\itsupport\commandcenter\realtime\api\SseEventSink.class
 com\itsupport\commandcenter\ticket\application\command\CommentCommands$EditCommentCommand.class
 com\itsupport\commandcenter\catalog\application\CatalogViews.class
 com\itsupport\commandcenter\config\security\ProblemSecurityHandlers.class
 com\itsupport\commandcenter\identity\application\AccessTokenValidationService.class
 com\itsupport\commandcenter\identity\application\SecurityEvent$Type.class
+com\itsupport\commandcenter\realtime\application\ServerEventSink.class
 com\itsupport\commandcenter\catalog\api\dto\CategoryResponse.class
 com\itsupport\commandcenter\config\OpenApiConfig.class
 com\itsupport\commandcenter\identity\api\dto\ChangePasswordRequest.class
