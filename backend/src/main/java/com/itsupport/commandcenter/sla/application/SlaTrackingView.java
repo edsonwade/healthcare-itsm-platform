@@ -19,9 +19,9 @@ public record SlaTrackingView(UUID id, UUID cycleId, UUID ticketId, UUID policyI
 
     static SlaTrackingView of(SlaTracking tracking, SlaEvaluation evaluation, String timingMode) {
         return new SlaTrackingView(tracking.getId(), tracking.getCycleId(), tracking.getTicketId(),
-                tracking.getPolicyId(), tracking.getState().name(), timingMode, tracking.getCycleStartedAt(),
+                tracking.getPolicyId(), evaluation.state().name(), timingMode, tracking.getCycleStartedAt(),
                 tracking.getDeadlineAt(), tracking.getResponseDeadlineAt(), tracking.getFirstResponseAt(),
-                tracking.getInvestigationStartedAt(), tracking.getResolvedAt(), tracking.getConsumedSeconds(),
+                tracking.getInvestigationStartedAt(), tracking.getResolvedAt(), evaluation.consumedSeconds(),
                 evaluation.remainingSeconds(), evaluation.consumedPct(), evaluation.paused(),
                 tracking.getWaitingSeconds(), tracking.getBreachedAt(), tracking.getLastEvaluatedAt());
     }

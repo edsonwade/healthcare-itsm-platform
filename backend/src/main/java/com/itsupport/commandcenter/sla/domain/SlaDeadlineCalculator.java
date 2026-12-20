@@ -2,6 +2,9 @@ package com.itsupport.commandcenter.sla.domain;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZonedDateTime;
 import java.util.Objects;
 
 /**
@@ -50,6 +53,36 @@ public final class SlaDeadlineCalculator {
         return mode == SlaTimingMode.BUSINESS
                 ? BUSINESS_TIME.businessSecondsBetween(from, to, calendar)
                 : Duration.between(from, to).getSeconds();
+    }
+
+    /**
+     * The next instant after {@code now} at which a BUSINESS clock starts or stops counting
+     * (SLA_ARCHITECTURE.md §6 {@code nextWorkingTransitionAt}), so a client knows when to stop or
+     * resume ticking without the calendar. Inside working time it is the end of the current window
+     * (the end of the day for a window that runs to 24:00, even when the next day starts at
+     * 00:00); outside it is the start of the next working window. {@code null} for a CALENDAR clock,
+     * which never stops, and for a calendar without working time.
+     */
+    public Instant nextWorkingTransition(Instant now) {
+        Objects.requireNonNull(now, "now");
+        if (mode != SlaTimingMode.BUSINESS || !calendar.hasWorkingTime()) {
+            return null;
+        }
+        ZonedDateTime local = now.atZone(calendar.zone());
+        int second = local.toLocalTime().toSecondOfDay();
+        LocalDate day = local.toLocalDate();
+        if (!calendar.isHoliday(day)) {
+            for (WorkingInterval interval : calendar.intervalsOn(day.getDayOfWeek())) {
+                if (interval.startSecond() <= second && second < interval.endSecond()) {
+                    return interval.endSecond() == WorkingInterval.SECONDS_PER_DAY
+                            ? day.plusDays(1).atStartOfDay(calendar.zone()).toInstant()
+                            : day.atTime(LocalTime.ofSecondOfDay(interval.endSecond())).atZone(calendar.zone())
+                                    .toInstant();
+                }
+            }
+        }
+        // Not working now: the first counted second begins where the next working window starts.
+        return BUSINESS_TIME.addBusinessSeconds(now, 1, calendar).minusSeconds(1);
     }
 
     /** The instant at which {@code seconds} counted seconds have elapsed since {@code start}. */

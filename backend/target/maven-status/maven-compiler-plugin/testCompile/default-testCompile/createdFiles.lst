@@ -2,6 +2,7 @@ com\itsupport\commandcenter\db\OracleMigrationIT.class
 com\itsupport\commandcenter\ticket\domain\TicketLifecycleTest.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$3.class
 com\itsupport\commandcenter\realtime\api\StreamApiIT$Frame.class
+com\itsupport\commandcenter\sla\application\SlaEvaluationJobTest.class
 com\itsupport\commandcenter\shared\error\ErrorProbeController.class
 com\itsupport\commandcenter\analytics\api\DashboardApiIT$TestClockConfig.class
 com\itsupport\commandcenter\realtime\api\StreamApiIT.class
@@ -58,6 +59,7 @@ com\itsupport\commandcenter\audit\SecurityAuditIT$Account.class
 com\itsupport\archfixture\good\ticket\api\TicketController.class
 com\itsupport\commandcenter\identity\domain\IdentityPersistenceIT.class
 com\itsupport\commandcenter\ticket\domain\EasyVistaReferenceTest.class
+com\itsupport\commandcenter\sla\application\SlaEvaluationJobIT$TestClockConfig.class
 com\itsupport\commandcenter\sla\domain\BusinessTimeInversePropertyTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\TicketExportAdapter.class
 com\itsupport\archfixture\good\ticket\domain\Ticket.class
@@ -79,6 +81,7 @@ com\itsupport\commandcenter\realtime\application\TicketEventRelayTest$1.class
 com\itsupport\commandcenter\shared\id\UuidGeneratorTest.class
 com\itsupport\archfixture\bad\config\FixtureSettings.class
 com\itsupport\commandcenter\identity\domain\TokenHashingTest.class
+com\itsupport\commandcenter\sla\application\SlaEvaluationJobIT.class
 com\itsupport\archfixture\good\ticket\application\TicketStatusChanged.class
 com\itsupport\commandcenter\identity\api\AuthApiIT.class
 com\itsupport\commandcenter\config\PasswordEncoderConfigTest.class
@@ -86,6 +89,7 @@ com\itsupport\commandcenter\config\security\JwtSigningKeysTest.class
 com\itsupport\commandcenter\support\MutableClock.class
 com\itsupport\commandcenter\sla\domain\SlaCalendarPersistenceIT$TestClockConfig.class
 com\itsupport\commandcenter\realtime\application\ServerEventHubTest$RecordingSink.class
+com\itsupport\commandcenter\sla\api\SlaApiIT.class
 com\itsupport\commandcenter\sla\domain\BusinessCalendarTest.class
 com\itsupport\commandcenter\identity\domain\IdentityPersistenceIT$TestClockConfig.class
 com\itsupport\commandcenter\CommandCenterApplicationTests.class

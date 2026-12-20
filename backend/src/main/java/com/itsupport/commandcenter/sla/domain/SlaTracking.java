@@ -172,6 +172,22 @@ public class SlaTracking extends AuditedEntity {
      * @param terms the terms of {@link #getPolicyId()}; {@code null} when the cycle has no policy
      */
     public SlaEvaluation evaluate(Instant now, SlaPolicyTerms terms, SlaDeadlineCalculator clock) {
+        SlaEvaluation evaluation = snapshot(now, terms, clock);
+        Instant end = resolvedAt != null ? resolvedAt : now;
+        consumedSeconds = evaluation.consumedSeconds();
+        state = evaluation.state();
+        if (breachedAt == null && (state == SlaState.BREACHED || state == SlaState.RESOLVED_OUTSIDE_SLA)) {
+            breachedAt = deadlineAt != null && deadlineAt.isBefore(end) ? deadlineAt : end;
+        }
+        lastEvaluatedAt = now;
+        return evaluation;
+    }
+
+    /**
+     * The SLA at {@code now} without changing anything: what {@link #evaluate} would store. Used to
+     * answer reads with live values between scheduler runs.
+     */
+    public SlaEvaluation snapshot(Instant now, SlaPolicyTerms terms, SlaDeadlineCalculator clock) {
         Objects.requireNonNull(now, "now");
         Objects.requireNonNull(clock, "clock");
         if ((terms == null) != (policyId == null)) {
@@ -182,14 +198,7 @@ public class SlaTracking extends AuditedEntity {
         long waiting = waitingSeconds + (pausedSince == null ? 0 : Math.max(0, clock.elapsedSeconds(pausedSince, end)));
         long consumed = pausesClock(terms) ? Math.max(0, elapsed - waiting) : elapsed;
         boolean paused = pausedSince != null && pausesClock(terms);
-        SlaEvaluation evaluation = SlaStateEvaluator.evaluate(terms, consumed, resolvedAt != null, paused, state);
-        consumedSeconds = evaluation.consumedSeconds();
-        state = evaluation.state();
-        if (breachedAt == null && (state == SlaState.BREACHED || state == SlaState.RESOLVED_OUTSIDE_SLA)) {
-            breachedAt = deadlineAt != null && deadlineAt.isBefore(end) ? deadlineAt : end;
-        }
-        lastEvaluatedAt = now;
-        return evaluation;
+        return SlaStateEvaluator.evaluate(terms, consumed, resolvedAt != null, paused, state);
     }
 
     public boolean isOpen() {
