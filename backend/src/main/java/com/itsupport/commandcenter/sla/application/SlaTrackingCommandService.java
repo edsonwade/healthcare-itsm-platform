@@ -11,9 +11,7 @@ import com.itsupport.commandcenter.sla.domain.SlaEvaluation;
 import com.itsupport.commandcenter.sla.domain.SlaPolicy;
 import com.itsupport.commandcenter.sla.domain.SlaPolicyRepository;
 import com.itsupport.commandcenter.sla.domain.SlaPolicySelector;
-import com.itsupport.commandcenter.sla.domain.SlaPolicyTerms;
 import com.itsupport.commandcenter.sla.domain.SlaState;
-import com.itsupport.commandcenter.sla.domain.SlaTimingMode;
 import com.itsupport.commandcenter.sla.domain.SlaTracking;
 import com.itsupport.commandcenter.sla.domain.SlaTrackingRepository;
 import java.time.Clock;
@@ -21,6 +19,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,17 +50,22 @@ public class SlaTrackingCommandService {
     private final SlaPolicyRepository policies;
     private final BusinessCalendarRepository calendars;
     private final CatalogQueryService catalog;
+    private final SlaClocks clocks;
     private final UuidGenerator ids;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public SlaTrackingCommandService(SlaTrackingRepository trackings, SlaPolicyRepository policies,
-            BusinessCalendarRepository calendars, CatalogQueryService catalog, UuidGenerator ids, Clock clock) {
+            BusinessCalendarRepository calendars, CatalogQueryService catalog, SlaClocks clocks, UuidGenerator ids,
+            Clock clock, ApplicationEventPublisher events) {
         this.trackings = trackings;
         this.policies = policies;
         this.calendars = calendars;
         this.catalog = catalog;
+        this.clocks = clocks;
         this.ids = ids;
         this.clock = clock;
+        this.events = events;
     }
 
     /**
@@ -83,7 +87,8 @@ public class SlaTrackingCommandService {
             policy = SlaPolicySelector.select(policies.findByPriorityIdAndActiveTrue(priorityId), startedAt,
                     defaultCalendar);
         }
-        SlaDeadlineCalculator slaClock = policy.map(p -> clockOf(p.terms())).orElseGet(SlaDeadlineCalculator::calendarTime);
+        SlaDeadlineCalculator slaClock = policy.map(p -> clocks.clockOf(p.terms()))
+                .orElseGet(SlaDeadlineCalculator::calendarTime);
         SlaTracking tracking = SlaTracking.start(ids.next(), cycleId, ticketId, startedAt, policy.orElse(null), slaClock);
         trackings.save(tracking);
         return view(tracking, tracking.evaluate(startedAt, policy.map(SlaPolicy::terms).orElse(null), slaClock),
@@ -105,7 +110,8 @@ public class SlaTrackingCommandService {
             return Optional.empty();
         }
         SlaTracking tracking = open.get();
-        Context context = context(tracking);
+        SlaState before = tracking.getState();
+        SlaClocks.Context context = clocks.of(tracking);
         if (NEW.equals(from)) {
             tracking.recordFirstResponse(at);
         }
@@ -121,42 +127,33 @@ public class SlaTrackingCommandService {
         SlaEvaluation evaluation = RESOLVED.equals(to)
                 ? tracking.resolve(at, context.terms(), context.clock())
                 : tracking.evaluate(at, context.terms(), context.clock());
+        publishIfChanged(tracking, before, at);
         return Optional.of(view(tracking, evaluation, context.timingMode()));
     }
 
-    /** Recomputes the state of a cycle now; a resolved cycle keeps its final values. */
+    /**
+     * Recomputes the state of a cycle now (the scheduler); a resolved cycle keeps its final values.
+     * Publishes {@link SlaStateChanged} only when the stored state changes.
+     */
     public SlaStateChange evaluate(UUID trackingId) {
         SlaTracking tracking = trackings.findById(trackingId)
                 .orElseThrow(() -> NotFoundException.of("SLA tracking", trackingId));
         SlaState before = tracking.getState();
-        Context context = context(tracking);
-        SlaEvaluation evaluation = tracking.evaluate(clock.instant(), context.terms(), context.clock());
+        SlaClocks.Context context = clocks.of(tracking);
+        Instant now = clock.instant();
+        SlaEvaluation evaluation = tracking.evaluate(now, context.terms(), context.clock());
+        publishIfChanged(tracking, before, now);
         return new SlaStateChange(before.name(), view(tracking, evaluation, context.timingMode()));
     }
 
-    private Context context(SlaTracking tracking) {
-        if (tracking.getPolicyId() == null) {
-            return new Context(null, SlaDeadlineCalculator.calendarTime(), null);
+    private void publishIfChanged(SlaTracking tracking, SlaState before, Instant at) {
+        if (before != tracking.getState()) {
+            events.publishEvent(new SlaStateChanged(tracking.getTicketId(), tracking.getId(), tracking.getCycleId(),
+                    before.name(), tracking.getState().name(), at));
         }
-        SlaPolicy policy = policies.findById(tracking.getPolicyId())
-                .orElseThrow(() -> NotFoundException.of("SLA policy", tracking.getPolicyId()));
-        SlaPolicyTerms terms = policy.terms();
-        return new Context(terms, clockOf(terms), terms.timingMode().name());
-    }
-
-    private SlaDeadlineCalculator clockOf(SlaPolicyTerms terms) {
-        if (terms.timingMode() != SlaTimingMode.BUSINESS) {
-            return SlaDeadlineCalculator.forPolicy(terms, null);
-        }
-        BusinessCalendar calendar = calendars.findById(terms.calendarId())
-                .orElseThrow(() -> NotFoundException.of("Business calendar", terms.calendarId()));
-        return SlaDeadlineCalculator.forPolicy(terms, calendar.toSlaCalendar());
     }
 
     private static SlaTrackingView view(SlaTracking tracking, SlaEvaluation evaluation, String timingMode) {
         return SlaTrackingView.of(tracking, evaluation, timingMode);
-    }
-
-    private record Context(SlaPolicyTerms terms, SlaDeadlineCalculator clock, String timingMode) {
     }
 }

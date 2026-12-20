@@ -253,6 +253,22 @@ class SlaTrackingTest {
         assertThat(first.getState()).isEqualTo(SlaState.RESOLVED_OUTSIDE_SLA);
     }
 
+    @Test
+    void shouldGiveALiveSnapshotWithoutChangingTheStoredValues() {
+        SlaPolicy policy = policy(SlaTimingMode.CALENDAR, 1000, null, true);
+        SlaTracking tracking = start(policy, T0, calendarClock);
+
+        SlaEvaluation live = tracking.snapshot(T0.plusSeconds(1200), policy.terms(), calendarClock);
+
+        assertThat(live.state()).isEqualTo(SlaState.BREACHED);
+        assertThat(live.consumedSeconds()).isEqualTo(1200);
+        assertThat(tracking.getState()).isEqualTo(SlaState.WITHIN_SLA);
+        assertThat(tracking.getConsumedSeconds()).isZero();
+        assertThat(tracking.getBreachedAt()).isNull();
+        assertThat(tracking.getLastEvaluatedAt()).isEqualTo(T0);
+        assertThatThrownBy(() -> tracking.snapshot(T0, null, calendarClock)).isInstanceOf(IllegalArgumentException.class);
+    }
+
     // ---------------------------------------------------------------- milestones and guards
 
     @Test

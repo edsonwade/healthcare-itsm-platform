@@ -54,6 +54,37 @@ class SlaDeadlineCalculatorTest {
     }
 
     @Test
+    void shouldGiveTheNextWorkingTransitionOfABusinessClock() {
+        SlaDeadlineCalculator clock = SlaDeadlineCalculator.forPolicy(terms(SlaTimingMode.BUSINESS, HOUR), office());
+
+        // Inside a window: its end.
+        assertThat(clock.nextWorkingTransition(lisbon("2026-12-21T10:00"))).isEqualTo(lisbon("2026-12-21T13:00"));
+        assertThat(clock.nextWorkingTransition(lisbon("2026-12-21T12:59:59.500"))).isEqualTo(lisbon("2026-12-21T13:00"));
+        assertThat(clock.nextWorkingTransition(lisbon("2026-12-21T14:00"))).isEqualTo(lisbon("2026-12-21T18:00"));
+        // Outside: the next window start (lunch, evening, weekend, holiday).
+        assertThat(clock.nextWorkingTransition(lisbon("2026-12-21T13:30"))).isEqualTo(lisbon("2026-12-21T14:00"));
+        assertThat(clock.nextWorkingTransition(lisbon("2026-12-18T18:00"))).isEqualTo(lisbon("2026-12-21T09:00"));
+        assertThat(clock.nextWorkingTransition(lisbon("2026-12-07T19:00"))).isEqualTo(lisbon("2026-12-09T09:00"));
+        assertThat(clock.nextWorkingTransition(lisbon("2026-12-08T10:00"))).isEqualTo(lisbon("2026-12-09T09:00"));
+    }
+
+    @Test
+    void shouldEndAWholeDayWindowAtMidnightAndGiveNoTransitionWithoutWorkingTime() {
+        SlaPolicyTerms business = terms(SlaTimingMode.BUSINESS, HOUR);
+        SlaDeadlineCalculator allDay = SlaDeadlineCalculator.forPolicy(business,
+                BusinessTimeCalculatorTest.allDay(java.time.ZoneOffset.UTC));
+        assertThat(allDay.nextWorkingTransition(Instant.parse("2026-12-21T10:00:00Z")))
+                .isEqualTo(Instant.parse("2026-12-22T00:00:00Z"));
+
+        SlaDeadlineCalculator noWork = SlaDeadlineCalculator.forPolicy(business,
+                SlaCalendar.of(java.time.ZoneOffset.UTC, List.of(), List.of()));
+        assertThat(noWork.nextWorkingTransition(Instant.EPOCH)).isNull();
+        assertThat(SlaDeadlineCalculator.calendarTime().nextWorkingTransition(Instant.EPOCH)).isNull();
+        assertThatThrownBy(() -> SlaDeadlineCalculator.calendarTime().nextWorkingTransition(null))
+                .isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
     void shouldRejectMissingCalendarAndNegativeSeconds() {
         assertThatThrownBy(() -> SlaDeadlineCalculator.forPolicy(terms(SlaTimingMode.BUSINESS, HOUR), null))
                 .isInstanceOf(NullPointerException.class).hasMessageContaining("business calendar");
