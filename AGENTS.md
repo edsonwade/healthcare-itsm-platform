@@ -34,6 +34,13 @@ Governance source of truth: `.project-governance/` (start with `.project-governa
     set to `completed`, which is always the last write. If any check fails or cannot run (Docker
     down, hook block), the task stays `in_progress` or `blocked` and the report says so plainly,
     with no commit message presented as final. Checklist: `TASK_EXECUTION_RULES.md` §3.
+12. **Every changed area validated as CI does — enforced by the hooks** (GOV-009): backend change →
+    full `mvnw -B verify` (pom.xml → `mvnw -B -U verify`); frontend change → `npm run format:check`,
+    `lint`, `typecheck`, `test`, `build` (package files → also `npm ci`); `.github/**` change → all
+    of them; hook/config change → `Test-Hooks.ps1` + `Invoke-GovernanceValidation.ps1`. Each must
+    run after the last change in its area, unfiltered, and be recorded with exit 0, or the hooks
+    refuse `completed`. A CI failure reported by the owner means the task is not done. Table:
+    `TASK_EXECUTION_RULES.md` §3.2.
 
 ## Where things are
 
