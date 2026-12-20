@@ -29,6 +29,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -258,7 +259,9 @@ class StreamApiIT {
     void shouldCloseTheStreamWhenTheAccessTokenExpires() throws Exception {
         AppUser user = user(Role.ANALYST);
         Instant now = clock.instant();
-        Instant expiresAt = now.plus(Duration.ofSeconds(3));
+        // JWT 'exp' is a NumericDate in whole seconds: a sub-second expiry would be cut to the second
+        // before, and the stream would rightly close up to 999 ms "early". Use the instant the token carries.
+        Instant expiresAt = now.plus(Duration.ofSeconds(3)).truncatedTo(ChronoUnit.SECONDS);
         SseStream stream = open(issue(user, false, now, expiresAt));
         assertThat(stream.status()).isEqualTo(200);
         assertThat(stream.awaitLine(":connected"::equals)).isPresent();
