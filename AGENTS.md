@@ -25,6 +25,15 @@ Governance source of truth: `.project-governance/` (start with `.project-governa
     validations run with results, what is not verified, and what the next task will do. The agent
     never runs Git (rule 5); the owner reviews the message and commits. Template:
     `.project-governance/agents/TASK_EXECUTION_RULES.md` §6.
+11. **Verified closing — nothing is finished until everything passed** (GOV-007): never say a task
+    is done, never write its final report or commit message, until every check passed on the
+    final code: the full required validation (e.g. the whole `mvnw verify` / `npm run test`, not
+    only the new tests) with exit code 0 after the last change; every acceptance criterion met
+    with evidence; `tests_executed` holding only exit-0 runs (earlier failed runs go to `evidence`
+    with their cause, never deleted); registry status updated **before** `active-task.json` is
+    set to `completed`, which is always the last write. If any check fails or cannot run (Docker
+    down, hook block), the task stays `in_progress` or `blocked` and the report says so plainly,
+    with no commit message presented as final. Checklist: `TASK_EXECUTION_RULES.md` §3.
 
 ## Where things are
 
@@ -45,8 +54,9 @@ Governance source of truth: `.project-governance/` (start with `.project-governa
 ## Execution loop
 
 Owner authorizes task → read task, plan, skills → write `.project-governance/state/active-task.json`
-→ implement within `allowed_paths` → run required validation → record evidence → mark completed
-→ update registry status → report → commit message in the chat (owner commits) → STOP.
+→ implement within `allowed_paths` → run the full required validation on the final code (exit 0)
+→ record evidence → update registry status → mark `active-task.json` completed (last write)
+→ closing checklist passes (rule 11) → report → commit message in the chat (owner commits) → STOP.
 
 ## Enforcement
 
