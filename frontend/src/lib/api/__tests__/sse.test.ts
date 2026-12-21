@@ -1,5 +1,5 @@
 import { http as rest, HttpResponse } from 'msw';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSseParser, openEventStream, type ServerEvent } from '@/lib/api/sse';
 import { clearAccessToken, getAccessToken, setAccessToken } from '@/lib/auth/tokenStore';
 import { api, server } from '@/test/msw/server';
@@ -91,6 +91,22 @@ describe('openEventStream', () => {
     expect(request?.url).not.toContain('secret-token');
     expect(events.map((e) => e.data)).toEqual(['1', '2']);
     expect(end.lastEventId).toBe('42');
+  });
+
+  it('keeps the stream out of the HTTP cache, so a second tab is not held back', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    server.use(rest.get(api('/stream'), () => streamResponse(['data: ok\n\n'])));
+    setAccessToken('secret-token');
+    try {
+      await openEventStream({
+        path: '/stream',
+        signal: new AbortController().signal,
+        onEvent: () => undefined,
+      });
+      expect(fetchSpy.mock.calls[0]?.[1]).toMatchObject({ cache: 'no-store' });
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 
   it('refreshes once and reopens with the new token on 401', async () => {

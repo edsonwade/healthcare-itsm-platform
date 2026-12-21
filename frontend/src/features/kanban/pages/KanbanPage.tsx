@@ -20,6 +20,14 @@ import { TransitionDialog } from '../components/TransitionDialog';
 import { BOARD_STATUSES, moveControlId, needsReason } from '../lifecycle';
 import { hasActiveKanbanFilters, kanbanFiltersToParams, parseKanbanFilters } from '../schemas';
 import type { BoardStatus, KanbanFilters, MoveTicket } from '../types';
+import { useKanbanLiveUpdates } from '../useKanbanLiveUpdates';
+
+const LIVE_LABEL: Record<string, string> = {
+  open: 'Live',
+  connecting: 'Connecting…',
+  reconnecting: 'Reconnecting…',
+  stopped: 'Live updates off',
+};
 
 const errorText = (error: unknown): string =>
   isApiError(error) ? (error.detail ?? error.title) : 'Try again.';
@@ -31,6 +39,7 @@ export function KanbanPage() {
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => parseKanbanFilters(params), [params]);
   const board = useBoard(filters);
+  const live = useKanbanLiveUpdates();
   const canWrite = useCanWrite();
   const timeZone = useUserTimeZone();
   const [pendingMove, setPendingMove] = useState<PendingMove | null>(null);
@@ -82,7 +91,25 @@ export function KanbanPage() {
 
   return (
     <div className="flex flex-col gap-4 pt-3">
-      <PageHeader title="Kanban" description="Every ticket you track, by status." />
+      <PageHeader
+        title="Kanban"
+        description="Every ticket you track, by status."
+        actions={
+          LIVE_LABEL[live] !== undefined ? (
+            <span
+              role="status"
+              data-live={live}
+              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
+            >
+              <span
+                aria-hidden="true"
+                className={`size-2 rounded-full ${live === 'open' ? 'bg-emerald-500' : 'bg-amber-500'}`}
+              />
+              {LIVE_LABEL[live]}
+            </span>
+          ) : undefined
+        }
+      />
       <KanbanFiltersBar filters={filters} onChange={changeFilters} />
 
       {moveError !== null ? (
