@@ -122,6 +122,7 @@ class StreamApiIT {
             jdbc.update("DELETE FROM favorites WHERE ticket_id = ?", ticket);
             jdbc.update("DELETE FROM ticket_comments WHERE ticket_id = ?", ticket);
             jdbc.update("DELETE FROM ticket_tags WHERE ticket_id = ?", ticket);
+            jdbc.update("DELETE FROM ticket_time_entries WHERE ticket_id = ?", ticket);
             jdbc.update("DELETE FROM ticket_status_history WHERE ticket_id = ?", ticket);
             jdbc.update("DELETE FROM tickets WHERE id = ?", ticket);
         }

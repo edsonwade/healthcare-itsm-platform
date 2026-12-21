@@ -6,6 +6,7 @@ com\itsupport\commandcenter\sla\application\SlaEvaluationJobTest.class
 com\itsupport\commandcenter\shared\error\ErrorProbeController.class
 com\itsupport\commandcenter\analytics\api\DashboardApiIT$TestClockConfig.class
 com\itsupport\commandcenter\realtime\api\StreamApiIT.class
+com\itsupport\commandcenter\investigation\api\InvestigationApiIT$SignedIn.class
 com\itsupport\archfixture\bad\ticket\domain\TicketRepository.class
 com\itsupport\archfixture\bad\billing\domain\Invoice.class
 com\itsupport\archfixture\bad\ticket\infrastructure\TicketPushAdapter.class
@@ -14,6 +15,7 @@ com\itsupport\commandcenter\shared\error\GlobalExceptionHandlerTest.class
 com\itsupport\archfixture\bad\resolution\application\ResolutionCommandService.class
 com\itsupport\archfixture\bad\shared\SharedTicketLookup.class
 com\itsupport\archfixture\good\ticket\domain\EasyVistaReference.class
+com\itsupport\commandcenter\investigation\api\InvestigationApiIT.class
 com\itsupport\archfixture\bad\ticket\domain\TicketWithHttpStatus.class
 com\itsupport\commandcenter\catalog\api\CatalogApiIT.class
 com\itsupport\commandcenter\sla\application\SlaTrackingIT.class
@@ -55,6 +57,7 @@ com\itsupport\commandcenter\realtime\application\ServerEventHubTest.class
 com\itsupport\commandcenter\ticket\application\TicketLifecycleIT.class
 com\itsupport\archfixture\bad\ticket\api\TicketController.class
 com\itsupport\commandcenter\catalog\domain\TagTest.class
+com\itsupport\commandcenter\investigation\domain\InvestigationSessionTest.class
 com\itsupport\commandcenter\audit\SecurityAuditIT$Account.class
 com\itsupport\archfixture\good\ticket\api\TicketController.class
 com\itsupport\commandcenter\identity\domain\IdentityPersistenceIT.class
@@ -74,6 +77,8 @@ com\itsupport\commandcenter\shared\web\PageResponseTest.class
 com\itsupport\commandcenter\identity\domain\AppUserTest.class
 com\itsupport\commandcenter\audit\domain\AuditLogTest.class
 com\itsupport\commandcenter\sla\domain\SlaStateEvaluatorTest.class
+com\itsupport\commandcenter\investigation\domain\TicketTimeEntryTest.class
+com\itsupport\commandcenter\investigation\domain\InvestigationTest.class
 com\itsupport\commandcenter\ticket\domain\AttachmentTypeTest.class
 com\itsupport\commandcenter\analytics\api\DashboardApiIT.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$2.class
@@ -91,6 +96,7 @@ com\itsupport\commandcenter\sla\domain\SlaCalendarPersistenceIT$TestClockConfig.
 com\itsupport\commandcenter\realtime\application\ServerEventHubTest$RecordingSink.class
 com\itsupport\commandcenter\sla\api\SlaApiIT.class
 com\itsupport\commandcenter\sla\domain\BusinessCalendarTest.class
+com\itsupport\commandcenter\investigation\api\InvestigationApiIT$TestClockConfig.class
 com\itsupport\commandcenter\identity\domain\IdentityPersistenceIT$TestClockConfig.class
 com\itsupport\commandcenter\CommandCenterApplicationTests.class
 com\itsupport\commandcenter\identity\application\AuthPropertiesTest.class
