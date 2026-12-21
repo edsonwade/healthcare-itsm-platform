@@ -110,7 +110,7 @@ public class BusinessCalendar extends AuditedEntity {
     }
 
     public boolean removeWorkingHours(UUID workingHoursId) {
-        return workingHours.removeIf(hours -> hours.getId().equals(workingHoursId));
+        return workingHours.removeIf(hours -> Objects.requireNonNull(hours.getId()).equals(Objects.requireNonNull(workingHoursId)));
     }
 
     /** Adds a holiday; rejected when the calendar already has one on that date. */
@@ -127,7 +127,7 @@ public class BusinessCalendar extends AuditedEntity {
     }
 
     public boolean removeHoliday(UUID holidayId) {
-        return holidays.removeIf(holiday -> holiday.getId().equals(holidayId));
+        return holidays.removeIf(holiday -> Objects.requireNonNull(holiday.getId()).equals(Objects.requireNonNull(holidayId)));
     }
 
     /** The engine's view of this calendar. */
