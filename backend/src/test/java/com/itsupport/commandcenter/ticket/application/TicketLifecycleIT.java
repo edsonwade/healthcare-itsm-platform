@@ -73,6 +73,7 @@ class TicketLifecycleIT {
     void cleanUp() {
         SecurityContextHolder.clearContext();
         for (UUID id : tickets) {
+            jdbc.update("DELETE FROM ticket_time_entries WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_status_history WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM tickets WHERE id = ?", id);
         }

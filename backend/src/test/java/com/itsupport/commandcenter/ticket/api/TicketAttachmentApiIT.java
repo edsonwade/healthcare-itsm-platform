@@ -122,6 +122,7 @@ class TicketAttachmentApiIT {
                 }
                 case "tickets" -> {
                     jdbc.update("DELETE FROM ticket_attachments WHERE ticket_id = ?", id);
+                    jdbc.update("DELETE FROM ticket_time_entries WHERE ticket_id = ?", id);
                     jdbc.update("DELETE FROM ticket_status_history WHERE ticket_id = ?", id);
                 }
                 default -> { }
