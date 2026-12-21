@@ -1,7 +1,7 @@
 import { setupServer } from 'msw/node';
 import { signedInHandlers } from './authHandlers';
 import { dashboardHandler } from './dashboardHandlers';
-import { noSlaHandler } from './kanbanHandlers';
+import { idleStreamHandler, noSlaHandler } from './kanbanHandlers';
 import { ticketHandlers } from './ticketHandlers';
 
 /**
@@ -17,6 +17,7 @@ export const server = setupServer(
   dashboardHandler(),
   ...ticketHandlers(),
   noSlaHandler(),
+  idleStreamHandler(),
 );
 
 /** Absolute URL of an API path as the http client builds it (jsdom origin). */
