@@ -41,6 +41,11 @@ Governance source of truth: `.project-governance/` (start with `.project-governa
     run after the last change in its area, unfiltered, and be recorded with exit 0, or the hooks
     refuse `completed`. A CI failure reported by the owner means the task is not done. Table:
     `TASK_EXECUTION_RULES.md` §3.2.
+13. **Google Chrome is prohibited on this machine** (GOV-013, owner order): never install, launch,
+    require or drive Chrome, never use the Claude in Chrome tools, never suggest installing it.
+    Browser work uses Firefox or Brave: Playwright E2E runs on the `firefox` project
+    (`npx playwright install firefox`, inside `frontend/`), never `channel: 'chrome'`; Brave in
+    automation only with owner approval. Manual checks: Firefox or Brave.
 
 ## Where things are
 

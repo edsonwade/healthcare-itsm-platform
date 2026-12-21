@@ -120,7 +120,14 @@ export async function openEventStream(options: OpenStreamOptions): Promise<Strea
     };
     if (token !== null) headers.Authorization = `Bearer ${token}`;
     if (lastEventId !== undefined) headers['Last-Event-ID'] = lastEventId;
-    return fetch(url, { headers, credentials: 'same-origin', signal: options.signal });
+    // no-store: Firefox holds a second GET of a cacheable URL until the first one ends, and a
+    // stream never ends, so a second tab would wait forever (found by the TASK-030 E2E test).
+    return fetch(url, {
+      headers,
+      credentials: 'same-origin',
+      cache: 'no-store',
+      signal: options.signal,
+    });
   };
 
   let response = await connect(getAccessToken());

@@ -70,6 +70,47 @@ export const noSlaHandler = () =>
     HttpResponse.json(ticketSla(String(params.id), null)),
   );
 
+const eventStream = (body: ReadableStream<Uint8Array>) =>
+  new HttpResponse(body, { headers: { 'Content-Type': 'text/event-stream' } });
+
+/** `GET /stream` that stays open and sends nothing: the board's live updates connect quietly. */
+export const idleStreamHandler = () =>
+  rest.get(apiUrl('/stream'), () => eventStream(new ReadableStream<Uint8Array>()));
+
+/** `GET /stream` driven by the test (TASK-030): `send` pushes one event to every open stream. */
+export function streamApi() {
+  const open = new Set<ReadableStreamDefaultController<Uint8Array>>();
+  const encoder = new TextEncoder();
+  let nextId = 1;
+  const handler = rest.get(apiUrl('/stream'), () => {
+    let controller: ReadableStreamDefaultController<Uint8Array> | undefined;
+    return eventStream(
+      new ReadableStream<Uint8Array>({
+        start(c) {
+          controller = c;
+          open.add(c);
+        },
+        cancel() {
+          if (controller !== undefined) open.delete(controller);
+        },
+      }),
+    );
+  });
+  const send = (type: string, data: Record<string, unknown>) => {
+    const chunk = encoder.encode(
+      `id: ${nextId++}\nevent: ${type}\ndata: ${JSON.stringify(data)}\n\n`,
+    );
+    open.forEach((controller) => controller.enqueue(chunk));
+  };
+  return {
+    handler,
+    send,
+    get openStreams() {
+      return open.size;
+    },
+  };
+}
+
 export type RecordedMove = { ticketId: string; body: StatusTransitionRequest };
 
 export function kanbanApi(
