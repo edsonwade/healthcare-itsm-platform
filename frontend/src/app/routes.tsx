@@ -67,7 +67,14 @@ export const routes: RouteObject[] = [
 function shellChildren(): RouteObject[] {
   return [
     { index: true, element: <Navigate to="/kanban" replace /> },
-    page('kanban', 'Kanban'),
+    // Kanban, the home screen (TASK-029).
+    {
+      path: 'kanban',
+      handle: { title: 'Kanban' },
+      lazy: async () => ({
+        Component: (await import('@/features/kanban/pages/KanbanPage')).KanbanPage,
+      }),
+    },
     {
       path: 'dashboard',
       handle: { title: 'Dashboard' },
