@@ -124,9 +124,14 @@ public class TicketCommandService {
      *
      * @throws NotFoundException (404) for an unknown ticket
      * @throws ConflictException (409) for a stale version, the same state or a forbidden move
+     * @throws DomainRuleViolationException (422) when resolving without a summary (the reason): the
+     *         resolution module records it as the resolution summary (TASK-033)
      */
     public TicketView changeStatus(ChangeTicketStatusCommand command) {
         Objects.requireNonNull(command.target(), "target");
+        if (command.target() == TicketStatus.RESOLVED && (command.reason() == null || command.reason().isBlank())) {
+            throw new DomainRuleViolationException("A resolution summary (reason) is required to resolve a ticket.");
+        }
         Ticket ticket = load(command.ticketId(), command.expectedVersion());
         TicketStatus from = ticket.getStatus();
         TicketStatusHistory row = ticket.changeStatus(command.target(), change(command.reason(), command.note()));

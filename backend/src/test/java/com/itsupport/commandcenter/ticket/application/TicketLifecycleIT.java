@@ -74,6 +74,8 @@ class TicketLifecycleIT {
         SecurityContextHolder.clearContext();
         for (UUID id : tickets) {
             jdbc.update("DELETE FROM ticket_time_entries WHERE ticket_id = ?", id);
+            jdbc.update("DELETE FROM ticket_resolutions WHERE ticket_id = ?", id);
+            jdbc.update("DELETE FROM ticket_resolution_cycles WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_status_history WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM tickets WHERE id = ?", id);
         }
@@ -181,10 +183,16 @@ class TicketLifecycleIT {
     @Test
     void shouldRequireAReasonToReopen() {
         TicketView ticket = register(Instant.now().minus(1, ChronoUnit.HOURS));
-        ticket = commands.changeStatus(new ChangeTicketStatusCommand(ticket.id(), ticket.version(),
-                TicketStatus.RESOLVED, null, null));
-        long version = ticket.version();
         UUID id = ticket.id();
+        long registered = ticket.version();
+        // Resolving needs a summary too (TASK-033): refused without one, nothing written.
+        assertThatThrownBy(() -> commands.changeStatus(
+                new ChangeTicketStatusCommand(id, registered, TicketStatus.RESOLVED, null, null)))
+                .isInstanceOf(DomainRuleViolationException.class);
+        assertThat(historyRows(id)).hasSize(1);
+        ticket = commands.changeStatus(new ChangeTicketStatusCommand(id, ticket.version(),
+                TicketStatus.RESOLVED, "Fixed", null));
+        long version = ticket.version();
 
         assertThatThrownBy(() -> commands.changeStatus(
                 new ChangeTicketStatusCommand(id, version, TicketStatus.REOPENED, " ", null)))

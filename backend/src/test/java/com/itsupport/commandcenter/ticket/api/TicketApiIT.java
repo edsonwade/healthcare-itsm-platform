@@ -103,6 +103,8 @@ class TicketApiIT {
                     jdbc.update("DELETE FROM ticket_comments WHERE ticket_id = ?", id);
                     jdbc.update("DELETE FROM ticket_tags WHERE ticket_id = ?", id);
                     jdbc.update("DELETE FROM ticket_time_entries WHERE ticket_id = ?", id);
+                    jdbc.update("DELETE FROM ticket_resolutions WHERE ticket_id = ?", id);
+                    jdbc.update("DELETE FROM ticket_resolution_cycles WHERE ticket_id = ?", id);
                     jdbc.update("DELETE FROM ticket_status_history WHERE ticket_id = ?", id);
                 }
                 case "tags" -> jdbc.update("DELETE FROM ticket_tags WHERE tag_id = ?", id);
@@ -248,8 +250,13 @@ class TicketApiIT {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field", hasItem("target")));
 
+        // Resolving needs a summary (TASK-033).
         mockMvc.perform(json(post(transitions), analyst, json(Map.of("target", "RESOLVED", "note", "Fixed DNS",
                         "version", 0))))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("A resolution summary (reason) is required to resolve a ticket."));
+        mockMvc.perform(json(post(transitions), analyst, json(Map.of("target", "RESOLVED", "reason", "Flushed DNS",
+                        "note", "Fixed DNS", "version", 0))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("RESOLVED"))
                 .andExpect(jsonPath("$.allowedTargets", contains("REOPENED", "ARCHIVED")))
