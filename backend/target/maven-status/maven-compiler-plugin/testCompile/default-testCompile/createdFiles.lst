@@ -24,6 +24,7 @@ com\itsupport\commandcenter\sla\domain\SlaPolicyTest.class
 com\itsupport\commandcenter\config\OpenApiIT.class
 com\itsupport\commandcenter\sla\domain\BusinessTimeCalculatorTest$DaylightSavingTime.class
 com\itsupport\commandcenter\architecture\ArchitectureRules.class
+com\itsupport\commandcenter\resolution\domain\ResolutionTest.class
 com\itsupport\commandcenter\ticket\api\TicketAttachmentApiIT.class
 com\itsupport\archfixture\good\ticket\application\TicketQueryService.class
 com\itsupport\commandcenter\shared\persistence\AppendOnlyTestRecordRepository.class
@@ -51,6 +52,7 @@ com\itsupport\commandcenter\ticket\infrastructure\FileSystemAttachmentStorageAda
 com\itsupport\archfixture\bad\identity\application\AnalystDirectory.class
 com\itsupport\archfixture\good\ticket\domain\TicketRepository.class
 com\itsupport\archfixture\good\config\FixtureWiring.class
+com\itsupport\commandcenter\resolution\api\ResolutionApiIT$SignedIn.class
 com\itsupport\commandcenter\sla\domain\SlaPolicySelectorTest.class
 com\itsupport\commandcenter\shared\persistence\AppendOnlyTestRecord.class
 com\itsupport\commandcenter\realtime\application\ServerEventHubTest.class
@@ -68,6 +70,7 @@ com\itsupport\archfixture\bad\ticket\infrastructure\TicketExportAdapter.class
 com\itsupport\archfixture\good\ticket\domain\Ticket.class
 com\itsupport\archfixture\bad\ticket\application\TicketQueryService.class
 com\itsupport\commandcenter\identity\api\AuthApiIT$Account.class
+com\itsupport\commandcenter\resolution\api\ResolutionApiIT.class
 com\itsupport\commandcenter\shared\persistence\AuditedTestTag.class
 com\itsupport\commandcenter\db\MigrationPairingTest.class
 com\itsupport\commandcenter\sla\domain\BusinessTimeCalculatorTest.class
@@ -86,6 +89,7 @@ com\itsupport\commandcenter\realtime\application\TicketEventRelayTest$1.class
 com\itsupport\commandcenter\shared\id\UuidGeneratorTest.class
 com\itsupport\archfixture\bad\config\FixtureSettings.class
 com\itsupport\commandcenter\identity\domain\TokenHashingTest.class
+com\itsupport\commandcenter\resolution\api\ResolutionApiIT$TestClockConfig.class
 com\itsupport\commandcenter\sla\application\SlaEvaluationJobIT.class
 com\itsupport\archfixture\good\ticket\application\TicketStatusChanged.class
 com\itsupport\commandcenter\identity\api\AuthApiIT.class
@@ -113,6 +117,7 @@ com\itsupport\archfixture\good\sla\application\SlaQueryService.class
 com\itsupport\commandcenter\audit\application\SecurityEventAuditListenerTest.class
 com\itsupport\commandcenter\ticket\domain\TicketCommentTest.class
 com\itsupport\archfixture\good\audit\application\TicketAuditListener.class
+com\itsupport\commandcenter\resolution\domain\ResolutionCycleTest.class
 com\itsupport\archfixture\bad\ticket\domain\Ticket.class
 com\itsupport\commandcenter\shared\persistence\JpaAuditingIT.class
 com\itsupport\archfixture\bad\config\PricingService.class

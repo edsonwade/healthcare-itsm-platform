@@ -109,6 +109,7 @@ class SlaApiIT {
         for (UUID id : ticketIds) {
             jdbc.update("DELETE FROM sla_tracking WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_time_entries WHERE ticket_id = ?", id);
+            jdbc.update("DELETE FROM ticket_resolutions WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_resolution_cycles WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_status_history WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM tickets WHERE id = ?", id);
@@ -293,12 +294,13 @@ class SlaApiIT {
                 Timestamp.from(Instant.now().minus(1, ChronoUnit.DAYS)), policyId);
 
         Instant firstStart = Instant.now().minus(2, ChronoUnit.HOURS).truncatedTo(ChronoUnit.MICROS);
-        UUID firstCycle = cycle(ticket.id(), 1, firstStart, null);
+        // Cycle 1 was opened by registration; resolving closes it (TASK-033).
+        UUID firstCycle = jdbc.queryForObject("SELECT id FROM ticket_resolution_cycles WHERE ticket_id = ?"
+                + " AND closed_at IS NULL", UUID.class, ticket.id());
         asOwner(() -> trackings.startCycle(ticket.id(), firstCycle, "P1", firstStart));
         TicketView resolved = asOwner(() -> tickets.changeStatus(new ChangeTicketStatusCommand(ticket.id(),
                 ticket.version(), TicketStatus.RESOLVED, "fixed", null)));
-        jdbc.update("UPDATE ticket_resolution_cycles SET closed_at = ? WHERE id = ?", Timestamp.from(Instant.now()),
-                firstCycle);
+        // Reopening opens the next cycle only with TASK-035: the test opens cycle 2 itself.
         asOwner(() -> tickets.changeStatus(new ChangeTicketStatusCommand(ticket.id(), resolved.version(),
                 TicketStatus.REOPENED, "came back", null)));
         Instant secondStart = Instant.now().minus(1, ChronoUnit.HOURS).truncatedTo(ChronoUnit.MICROS);

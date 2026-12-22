@@ -97,6 +97,7 @@ class SlaEvaluationJobIT {
         for (UUID id : ticketIds) {
             jdbc.update("DELETE FROM sla_tracking WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_time_entries WHERE ticket_id = ?", id);
+            jdbc.update("DELETE FROM ticket_resolutions WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_resolution_cycles WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_status_history WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM tickets WHERE id = ?", id);
@@ -168,13 +169,10 @@ class SlaEvaluationJobIT {
         return events.stream(SlaStateChanged.class).filter(e -> e.trackingId().equals(trackingId)).toList();
     }
 
-    private UUID cycle(UUID ticketId, Instant openedAt) {
-        UUID id = UUID.randomUUID();
-        Timestamp at = Timestamp.from(openedAt);
-        jdbc.update("INSERT INTO ticket_resolution_cycles (id, ticket_id, cycle_number, opened_at, created_at,"
-                + " created_by, updated_at, updated_by, version) VALUES (?, ?, 1, ?, ?, 'test', ?, 'test', 0)",
-                id, ticketId, at, at, at);
-        return id;
+    /** The ticket's open cycle, which registration opened (TASK-033); the test starts its SLA clock. */
+    private UUID cycle(UUID ticketId, Instant clockStart) {
+        return jdbc.queryForObject("SELECT id FROM ticket_resolution_cycles WHERE ticket_id = ? AND closed_at IS NULL",
+                UUID.class, ticketId);
     }
 
     private Map<String, Object> row(UUID cycleId) {
