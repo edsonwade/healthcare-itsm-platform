@@ -78,6 +78,7 @@ class SlaTrackingIT {
         for (UUID id : ticketIds) {
             jdbc.update("DELETE FROM sla_tracking WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_time_entries WHERE ticket_id = ?", id);
+            jdbc.update("DELETE FROM ticket_resolutions WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_resolution_cycles WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_status_history WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM tickets WHERE id = ?", id);
@@ -170,11 +171,8 @@ class SlaTrackingIT {
         assertThat(row.get("policy_id")).isNull();
         assertThat(row.get("deadline_at")).isNull();
 
-        UUID otherCycle = UUID.randomUUID();
         TicketView noPriority = register(UNCONFIGURED);
-        jdbc.update("INSERT INTO ticket_resolution_cycles (id, ticket_id, cycle_number, opened_at, created_at,"
-                + " created_by, updated_at, updated_by, version) VALUES (?, ?, 1, ?, ?, 'test', ?, 'test', 0)",
-                otherCycle, noPriority.id(), Timestamp.from(start), Timestamp.from(start), Timestamp.from(start));
+        UUID otherCycle = cycle(noPriority.id(), start);
         assertThat(trackings.startCycle(noPriority.id(), otherCycle, null, start).state()).isEqualTo("NOT_CONFIGURED");
     }
 
@@ -277,13 +275,13 @@ class SlaTrackingIT {
                 null));
     }
 
-    private UUID cycle(UUID ticketId, Instant openedAt) {
-        UUID id = UUID.randomUUID();
-        Timestamp at = Timestamp.from(openedAt);
-        jdbc.update("INSERT INTO ticket_resolution_cycles (id, ticket_id, cycle_number, opened_at, created_at,"
-                + " created_by, updated_at, updated_by, version) VALUES (?, ?, 1, ?, ?, 'test', ?, 'test', 0)",
-                id, ticketId, at, at, at);
-        return id;
+    /**
+     * The ticket's open cycle: registration opens cycle 1 (TASK-033). The SLA clock is started by the
+     * test at {@code clockStart}, which is independent of the cycle's opening instant.
+     */
+    private UUID cycle(UUID ticketId, Instant clockStart) {
+        return jdbc.queryForObject("SELECT id FROM ticket_resolution_cycles WHERE ticket_id = ? AND closed_at IS NULL",
+                UUID.class, ticketId);
     }
 
     private static Instant now() {

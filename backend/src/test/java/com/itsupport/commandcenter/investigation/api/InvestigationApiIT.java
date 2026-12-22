@@ -127,6 +127,7 @@ class InvestigationApiIT {
             jdbc.update("DELETE FROM ticket_investigations WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_time_entries WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM sla_tracking WHERE ticket_id = ?", id);
+            jdbc.update("DELETE FROM ticket_resolutions WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_resolution_cycles WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_status_history WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM tickets WHERE id = ?", id);
@@ -149,9 +150,7 @@ class InvestigationApiIT {
         TicketView ticket = register();
         String body = investigation("Outlook keeps asking for the password");
 
-        // No resolution cycle yet: the investigation has no cycle to belong to.
-        mockMvc.perform(json(post(investigations(ticket.id())), analyst, body)).andExpect(status().isConflict());
-
+        // Registration opened cycle 1 (TASK-033): the investigation belongs to it.
         UUID cycle = cycle(ticket.id());
         UUID analystRow = linkAnalyst(analyst.userId());
         mockMvc.perform(json(post(investigations(ticket.id())), viewer, body)).andExpect(status().isForbidden());
@@ -336,7 +335,8 @@ class InvestigationApiIT {
                 .andExpect(jsonPath("$[0].status").value("NEW"))
                 .andExpect(jsonPath("$[0].enteredAt").value(NOW.toString()))
                 .andExpect(jsonPath("$[0].open").value(true))
-                .andExpect(jsonPath("$[0].cycleId").value(nullValue()));
+                // Registration opens cycle 1 before the first stage (TASK-033).
+                .andExpect(jsonPath("$[0].cycleId").value(cycle(ticket.id()).toString()));
         UUID cycle = cycle(ticket.id());
 
         // Access tokens live 10 minutes: the clock stays within that.
@@ -413,13 +413,10 @@ class InvestigationApiIT {
                 "test", null)));
     }
 
+    /** The ticket's open cycle, which registration opened (TASK-033). */
     private UUID cycle(UUID ticketId) {
-        UUID id = UUID.randomUUID();
-        Timestamp at = Timestamp.from(NOW);
-        jdbc.update("INSERT INTO ticket_resolution_cycles (id, ticket_id, cycle_number, opened_at,"
-                + " created_at, created_by, updated_at, updated_by, version)"
-                + " VALUES (?, ?, 1, ?, ?, 'test', ?, 'test', 0)", id, ticketId, at, at, at);
-        return id;
+        return jdbc.queryForObject("SELECT id FROM ticket_resolution_cycles WHERE ticket_id = ? AND closed_at IS NULL",
+                UUID.class, ticketId);
     }
 
     private UUID linkAnalyst(UUID appUserId) {
