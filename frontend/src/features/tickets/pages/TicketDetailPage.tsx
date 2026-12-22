@@ -2,6 +2,7 @@ import { ArrowLeft, Pencil } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { ErrorState, LoadingSkeleton, PriorityBadge, StatusBadge } from '@/components/common';
+import { InvestigationsTab } from '@/features/investigations/components/InvestigationsTab';
 import { isApiError } from '@/lib/api/apiError';
 import {
   categoryNames,
@@ -21,7 +22,7 @@ import { FavoriteButton } from '../components/FavoriteButton';
 import { secondaryLinkClass, textLinkClass } from '../components/linkStyles';
 import { Tabs, type TabItem } from '../components/Tabs';
 
-const TAB_KEYS = ['overview', 'history', 'comments', 'attachments'] as const;
+const TAB_KEYS = ['overview', 'history', 'investigations', 'comments', 'attachments'] as const;
 type TabKey = (typeof TAB_KEYS)[number];
 const isTabKey = (value: string | null): value is TabKey =>
   value !== null && (TAB_KEYS as readonly string[]).includes(value);
@@ -96,6 +97,18 @@ export function TicketDetailPage() {
       key: 'history',
       label: 'Status history',
       content: <StatusHistoryTab ticketId={current.id} timeZone={timeZone} />,
+    },
+    {
+      key: 'investigations',
+      label: 'Investigations',
+      content: (
+        <InvestigationsTab
+          ticketId={current.id}
+          timeZone={timeZone}
+          canWrite={canWrite}
+          archived={archived}
+        />
+      ),
     },
     {
       key: 'comments',
