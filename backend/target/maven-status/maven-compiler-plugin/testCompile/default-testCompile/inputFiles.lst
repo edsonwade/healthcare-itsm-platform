@@ -34,12 +34,17 @@ C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\AbstractPerformanceIT.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\api\DashboardApiIT.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\application\DashboardCalculatorTest.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\application\PerformanceAccessTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\application\PerformanceCalculatorTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\application\PerformanceQueryServiceTest.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\application\PerformanceSnapshotJobTest.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\application\PerformanceTrendQueryServiceTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\domain\PerformancePeriodTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\domain\PerformanceTrendTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\domain\ScoreCalculatorTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\domain\ScoreWeightsTest.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\domain\SnapshotPeriodTypeTest.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\infrastructure\PerformanceSnapshotSchedulerTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\PerformanceOracleIT.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\analytics\PerformancePostgresIT.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\architecture\ArchitectureRules.java

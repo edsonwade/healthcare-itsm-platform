@@ -8,18 +8,23 @@ import jakarta.persistence.Tuple;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.hibernate.query.NativeQuery;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Read-only SQL behind the performance figures, in syntax PostgreSQL and Oracle share (ADR-005).
  * Hibernate binds and reads the UUIDs, which the two store differently. Every value is a bound
  * parameter; the filters only add constant fragments.
+ *
+ * <p>Transactional because an unwrapped query used outside a transaction would keep its connection.
  */
 @Repository
+@Transactional(readOnly = true)
 class PerformanceReadAdapter implements PerformanceReadPort {
 
     private static final String IN_FORCE =
@@ -129,12 +134,32 @@ class PerformanceReadAdapter implements PerformanceReadPort {
                         row.get("sla_state", String.class), row.get("total", Long.class))).toList();
     }
 
+    @Override
+    public List<UUID> analystIds() {
+        return ids(statement("SELECT id FROM analysts ORDER BY id"));
+    }
+
+    @Override
+    public Optional<UUID> analystOfUser(UUID userId) {
+        return ids(statement("SELECT id FROM analysts WHERE app_user_id = :userId")
+                .setParameter("userId", userId, UUID.class)).stream().findFirst();
+    }
+
+    private static List<UUID> ids(NativeQuery<Tuple> query) {
+        return query.addScalar("id", UUID.class).getResultList().stream().map(row -> row.get("id", UUID.class))
+                .toList();
+    }
+
     private static String within(String column) {
         return " AND " + column + " >= :fromAt AND " + column + " < :toAt";
     }
 
-    /** @param from {@code null} (with {@code to}) for a statement without a period */
     @SuppressWarnings("unchecked")
+    private NativeQuery<Tuple> statement(String sql) {
+        return entityManager.createNativeQuery(sql, Tuple.class).unwrap(NativeQuery.class);
+    }
+
+    /** @param from {@code null} (with {@code to}) for a statement without a period */
     private NativeQuery<Tuple> query(String select, TicketFilter filter, Instant from, Instant to, String groupBy) {
         StringBuilder sql = new StringBuilder(select);
         if (!filter.priorities().isEmpty()) {
@@ -152,8 +177,7 @@ class PerformanceReadAdapter implements PerformanceReadPort {
             sql.append(" AND COALESCE(t.status_before_archive, t.status) ")
                     .append(filter.resolutionStatus() == ResolutionStatus.RESOLVED ? "=" : "<>").append(" 'RESOLVED'");
         }
-        NativeQuery<Tuple> query = entityManager.createNativeQuery(sql.append(groupBy).toString(), Tuple.class)
-                .unwrap(NativeQuery.class);
+        NativeQuery<Tuple> query = statement(sql.append(groupBy).toString());
         if (from != null) {
             query.setParameter("fromAt", from, Instant.class).setParameter("toAt", to, Instant.class);
         }

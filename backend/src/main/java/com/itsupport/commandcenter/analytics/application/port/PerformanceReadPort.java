@@ -4,6 +4,7 @@ import com.itsupport.commandcenter.analytics.application.query.PerformanceQuery.
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -55,4 +56,10 @@ public interface PerformanceReadPort {
 
     /** Tickets neither resolved nor archived now. */
     List<OpenTickets> openTickets(TicketFilter filter);
+
+    /** Every analyst, inactive ones too: they may have worked in a period that is not stored yet. */
+    List<UUID> analystIds();
+
+    /** The analyst linked to a user account. */
+    Optional<UUID> analystOfUser(UUID userId);
 }
