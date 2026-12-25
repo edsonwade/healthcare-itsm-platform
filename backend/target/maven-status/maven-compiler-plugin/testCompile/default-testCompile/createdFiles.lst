@@ -26,6 +26,7 @@ com\itsupport\commandcenter\investigation\api\InvestigationApiIT.class
 com\itsupport\archfixture\bad\ticket\domain\TicketWithHttpStatus.class
 com\itsupport\commandcenter\catalog\api\CatalogApiIT.class
 com\itsupport\commandcenter\sla\application\SlaTrackingIT.class
+com\itsupport\commandcenter\analytics\application\PerformanceSnapshotJobTest.class
 com\itsupport\commandcenter\knowledge\domain\KnowledgeArticleTest.class
 com\itsupport\commandcenter\realtime\api\StreamApiIT$SseStream.class
 com\itsupport\commandcenter\sla\domain\SlaPolicyTest.class
@@ -34,12 +35,14 @@ com\itsupport\commandcenter\config\OpenApiIT.class
 com\itsupport\commandcenter\sla\domain\BusinessTimeCalculatorTest$DaylightSavingTime.class
 com\itsupport\commandcenter\architecture\ArchitectureRules.class
 com\itsupport\commandcenter\resolution\domain\ResolutionTest.class
+com\itsupport\commandcenter\analytics\application\PerformanceTrendQueryServiceTest.class
 com\itsupport\commandcenter\ticket\api\TicketAttachmentApiIT.class
 com\itsupport\archfixture\good\ticket\application\TicketQueryService.class
 com\itsupport\commandcenter\shared\persistence\AppendOnlyTestRecordRepository.class
 com\itsupport\archfixture\bad\catalog\application\CategoryService.class
 com\itsupport\commandcenter\identity\application\OwnerBootstrapServiceTest.class
 com\itsupport\commandcenter\knowledge\infrastructure\OracleTextQueryTest.class
+com\itsupport\commandcenter\analytics\domain\SnapshotPeriodTypeTest.class
 com\itsupport\archfixture\good\ticket\api\dto\TicketResponse.class
 com\itsupport\commandcenter\analytics\domain\PerformanceTrendTest.class
 com\itsupport\commandcenter\sla\domain\SlaCalendarTest.class
@@ -52,6 +55,7 @@ com\itsupport\commandcenter\knowledge\AbstractKnowledgeIT.class
 com\itsupport\archfixture\bad\audit\application\AuditRecorder.class
 com\itsupport\commandcenter\catalog\domain\CategoryTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\EasyVistaGateway.class
+com\itsupport\commandcenter\analytics\infrastructure\PerformanceSnapshotSchedulerTest.class
 com\itsupport\commandcenter\identity\application\OwnerBootstrapIT.class
 com\itsupport\commandcenter\sla\domain\BusinessTimeCalculatorTest$AddBusinessSeconds.class
 com\itsupport\archfixture\bad\ticket\api\dto\TicketResponse.class
@@ -141,8 +145,10 @@ com\itsupport\commandcenter\support\PostgresTestDatabase.class
 com\itsupport\archfixture\good\sla\application\SlaQueryService.class
 com\itsupport\commandcenter\audit\application\SecurityEventAuditListenerTest.class
 com\itsupport\commandcenter\ticket\domain\TicketCommentTest.class
+com\itsupport\commandcenter\analytics\infrastructure\PerformanceSnapshotSchedulerTest$Scheduling.class
 com\itsupport\archfixture\good\audit\application\TicketAuditListener.class
 com\itsupport\commandcenter\resolution\domain\ResolutionCycleTest.class
+com\itsupport\commandcenter\analytics\application\PerformanceAccessTest.class
 com\itsupport\archfixture\bad\ticket\domain\Ticket.class
 com\itsupport\commandcenter\shared\persistence\JpaAuditingIT.class
 com\itsupport\archfixture\bad\config\PricingService.class

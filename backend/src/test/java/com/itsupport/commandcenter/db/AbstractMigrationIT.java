@@ -10,6 +10,7 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Types;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -49,7 +50,7 @@ abstract class AbstractMigrationIT {
     static final List<String> FULL_TEXT_INDEXES =
             List.of("ix_tickets_search", "ix_investigations_search", "ix_resolutions_search", "ix_ka_search");
 
-    static final int LATEST_VERSION = 10;
+    static final int LATEST_VERSION = 11;
 
     /** Words of a ticket, an investigation and a resolution stored before V10. */
     private static final String TICKET_WORD_BEFORE_V10 = randomWord();
@@ -893,6 +894,29 @@ abstract class AbstractMigrationIT {
             assertThatThrownBy(() ->
                             insertSnapshot(connection, analyst, config, "WEEK", later, later.plusDays(7), "100.01"))
                     .as("score above 100")
+                    .isInstanceOf(SQLException.class);
+        }
+    }
+
+    /** V11: a component without data is stored empty; the overall score is not optional. */
+    @Test
+    void snapshotsMayLackComponentsButNotTheScore() throws SQLException {
+        try (Connection connection = connect(); Statement statement = connection.createStatement()) {
+            UUID config = insertScoreConfig(
+                    connection, weights("0.2000", "0.2000", "0.2000", "0.2000", "0.2000"), false);
+            UUID analyst = UUID.randomUUID();
+            insertAnalyst(connection, analyst, null);
+            // A year no other test writes to.
+            LocalDate start = LocalDate.of(2019, 1, 1);
+            insertSnapshot(connection, analyst, config, "MONTH", start, start.plusMonths(1), "80.00");
+            String thisRow = " WHERE period_start = DATE '2019-01-01'";
+
+            assertThat(statement.executeUpdate("UPDATE performance_snapshots SET sla_component = NULL,"
+                    + " resolution_component = NULL, quality_component = NULL, effectiveness_component = NULL,"
+                    + " workload_component = NULL" + thisRow)).isEqualTo(1);
+            assertThatThrownBy(() -> statement.executeUpdate(
+                            "UPDATE performance_snapshots SET overall_score = NULL" + thisRow))
+                    .as("no overall score")
                     .isInstanceOf(SQLException.class);
         }
     }
