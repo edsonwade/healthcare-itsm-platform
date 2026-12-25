@@ -10,6 +10,7 @@ com\itsupport\commandcenter\search\SearchPerformanceIT.class
 com\itsupport\commandcenter\analytics\PerformanceOracleIT.class
 com\itsupport\commandcenter\knowledge\KnowledgeOracleIT.class
 com\itsupport\commandcenter\shared\error\ErrorProbeController.class
+com\itsupport\commandcenter\audit\application\TicketsExportedAuditListenerTest.class
 com\itsupport\commandcenter\analytics\api\DashboardApiIT$TestClockConfig.class
 com\itsupport\commandcenter\realtime\api\StreamApiIT.class
 com\itsupport\commandcenter\investigation\api\InvestigationApiIT$SignedIn.class
@@ -94,6 +95,7 @@ com\itsupport\archfixture\good\ticket\domain\Ticket.class
 com\itsupport\archfixture\bad\ticket\application\TicketQueryService.class
 com\itsupport\commandcenter\analytics\domain\PerformancePeriodTest.class
 com\itsupport\commandcenter\identity\api\AuthApiIT$Account.class
+com\itsupport\commandcenter\importexport\domain\SpreadsheetTextTest.class
 com\itsupport\commandcenter\resolution\api\ResolutionApiIT.class
 com\itsupport\commandcenter\shared\persistence\AuditedTestTag.class
 com\itsupport\commandcenter\search\domain\SimilarityTermsTest.class
@@ -163,6 +165,7 @@ com\itsupport\archfixture\bad\config\PricingService.class
 com\itsupport\commandcenter\identity\domain\PasswordPolicyTest.class
 com\itsupport\commandcenter\catalog\application\CatalogQueryServiceTest.class
 com\itsupport\commandcenter\shared\persistence\AuditedTestTagRepository.class
+com\itsupport\commandcenter\importexport\infrastructure\ExportFileWritersTest.class
 com\itsupport\commandcenter\importexport\AbstractImportIT.class
 com\itsupport\commandcenter\knowledge\api\KnowledgeArticleApiIT.class
 com\itsupport\commandcenter\architecture\ArchitectureRulesTest.class

@@ -27,7 +27,7 @@ export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export type HttpOptions = {
   method?: HttpMethod;
-  /** Serialized as JSON. */
+  /** Serialized as JSON; a FormData (file upload) is sent as multipart. */
   body?: unknown;
   headers?: Record<string, string>;
   signal?: AbortSignal;
@@ -120,12 +120,16 @@ export function refreshAccessToken(): Promise<string | null> {
 
 function buildInit(options: HttpOptions, token: string | null): RequestInit {
   const headers: Record<string, string> = { Accept: 'application/json', ...options.headers };
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  // For a form the browser writes the Content-Type itself: only it knows the part boundary.
+  const isForm = options.body instanceof FormData;
+  if (options.body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   if (token !== null) headers.Authorization = `Bearer ${token}`;
   return {
     method: options.method ?? 'GET',
     headers,
-    ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
+    ...(options.body !== undefined
+      ? { body: isForm ? (options.body as FormData) : JSON.stringify(options.body) }
+      : {}),
     ...(options.signal !== undefined ? { signal: options.signal } : {}),
   };
 }
@@ -139,8 +143,8 @@ async function readBody<T>(response: Response): Promise<T> {
   return (await response.json()) as T;
 }
 
-/** Calls `API_BASE + path`; resolves with the parsed JSON body or throws ApiError. */
-export async function http<T>(path: string, options: HttpOptions = {}): Promise<T> {
+/** Sends the request with the token rules above; resolves with a 2xx response or throws ApiError. */
+async function request(path: string, options: HttpOptions): Promise<Response> {
   const url = apiUrl(path);
   const useAuth = options.auth ?? true;
 
@@ -157,5 +161,26 @@ export async function http<T>(path: string, options: HttpOptions = {}): Promise<
   }
 
   if (!response.ok) throw await parseApiError(response);
-  return readBody<T>(response);
+  return response;
+}
+
+/** Calls `API_BASE + path`; resolves with the parsed JSON body or throws ApiError. */
+export async function http<T>(path: string, options: HttpOptions = {}): Promise<T> {
+  return readBody<T>(await request(path, options));
+}
+
+export type DownloadedFile = {
+  /** From Content-Disposition; null when the server gave none. */
+  fileName: string | null;
+  content: Blob;
+};
+
+/** Same as `http`, for endpoints that answer with a file. */
+export async function httpFile(path: string, options: HttpOptions = {}): Promise<DownloadedFile> {
+  const response = await request(path, { ...options, headers: { Accept: '*/*' } });
+  const disposition = response.headers.get('content-disposition') ?? '';
+  return {
+    fileName: /filename="([^"]+)"/.exec(disposition)?.[1] ?? null,
+    content: await response.blob(),
+  };
 }

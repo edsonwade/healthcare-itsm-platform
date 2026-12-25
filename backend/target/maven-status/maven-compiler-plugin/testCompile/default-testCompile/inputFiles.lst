@@ -51,6 +51,7 @@ C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\architecture\ArchitectureRulesTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\architecture\ArchitectureTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\audit\application\SecurityEventAuditListenerTest.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\audit\application\TicketsExportedAuditListenerTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\audit\domain\AuditLogTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\audit\SecurityAuditIT.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\catalog\api\CatalogApiIT.java
@@ -79,8 +80,10 @@ C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\importexport\application\ImportConfirmServiceTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\importexport\application\ImportRowsTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\importexport\domain\ImportColumnTest.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\importexport\domain\SpreadsheetTextTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\importexport\ImportOracleIT.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\importexport\ImportPostgresIT.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\importexport\infrastructure\ExportFileWritersTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\importexport\infrastructure\ImportFileReadersTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\investigation\api\InvestigationApiIT.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\investigation\domain\InvestigationSessionTest.java

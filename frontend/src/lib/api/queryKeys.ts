@@ -16,5 +16,12 @@ export const queryKeys = {
     calendars: () => [...queryKeys.sla.all, 'calendars'] as const,
     ticket: (ticketId: string) => [...queryKeys.sla.all, 'ticket', ticketId] as const,
   },
+  /** File imports (TASK-046): one import with its counts, and its rows by filter and page. */
+  imports: {
+    all: ['imports'] as const,
+    job: (id: string) => [...queryKeys.imports.all, id] as const,
+    rows: (id: string, filter: string, page: number) =>
+      [...queryKeys.imports.job(id), 'rows', { filter, page }] as const,
+  },
   priorities: ['catalog', 'priorities'] as const,
 } as const;

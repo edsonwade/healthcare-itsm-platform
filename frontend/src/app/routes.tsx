@@ -182,7 +182,15 @@ function shellChildren(): RouteObject[] {
       }),
     },
     page('settings/*', 'Settings'),
-    page('import', 'Import / export'),
+    // Import wizard and export dialog (TASK-046).
+    {
+      path: 'import',
+      handle: { title: 'Import / export' },
+      lazy: async () => ({
+        Component: (await import('@/features/importexport/pages/ImportExportPage'))
+          .ImportExportPage,
+      }),
+    },
     {
       path: '*',
       lazy: async () => ({ Component: (await import('./pages/NotFoundPage')).NotFoundPage }),

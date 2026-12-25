@@ -163,6 +163,46 @@ class ImportPostgresIT extends AbstractImportIT {
                 .isEqualTo("CSV import: 1001 new, 0 reopened, 0 changed, 0 skipped, 0 failed.");
     }
 
+    // ---------------------------------------------------------------- export (TASK-046)
+
+    @Test
+    void shouldExportWhatTheFiltersAskForAndAuditEachExport() throws Exception {
+        confirm(upload("a.csv", csv(row("1", "Assignado", "VPN"), row("2", "Em Progresso", "Rato"))), "SKIP");
+        String all = exported("&q=" + prefix);
+        assertThat(all).contains(prefix + "1;", prefix + "2;");
+        assertThat(exported("&status=IN_PROGRESS&priority=P3&q=" + prefix)).contains(prefix + "2;")
+                .doesNotContain(prefix + "1;");
+        assertThat(exported("&priority=P1&q=" + prefix)).doesNotContain(prefix);
+
+        List<String> audit = jdbc.queryForList("SELECT summary FROM audit_logs WHERE actor_id = ?"
+                + " AND action = 'TICKETS_EXPORTED' AND outcome = 'SUCCESS'", String.class, owner.userId());
+        assertThat(audit).containsExactlyInAnyOrder("CSV export: 2 tickets, filtered.",
+                "CSV export: 1 tickets, filtered.", "CSV export: 0 tickets, filtered.");
+    }
+
+    @Test
+    void shouldExportForTheOwnerOnlyAndRefuseInvalidRequests() throws Exception {
+        String valid = "?format=csv&timeZone=UTC";
+        for (Role role : List.of(Role.ANALYST, Role.VIEWER)) {
+            export(valid, signIn(role)).andExpect(status().isForbidden());
+        }
+        export(valid, null).andExpect(status().isUnauthorized());
+        export("?format=pdf&timeZone=UTC", owner).andExpect(status().isBadRequest());
+        export("?format=csv", owner).andExpect(status().isBadRequest());
+        export(valid + "&status=GONE", owner).andExpect(status().isBadRequest());
+        export(valid + "&priority=P9", owner).andExpect(status().isBadRequest());
+        export("?format=csv&timeZone=Mars/Base", owner).andExpect(status().isUnprocessableEntity());
+        for (UUID user : userIds) {
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM audit_logs WHERE actor_id = ?"
+                    + " AND action = 'TICKETS_EXPORTED'", Long.class, user)).isZero();
+        }
+    }
+
+    private String exported(String filters) throws Exception {
+        return export("?format=csv&timeZone=UTC" + filters, owner).andExpect(status().isOk()).andReturn()
+                .getResponse().getContentAsString(StandardCharsets.UTF_8);
+    }
+
     private long ticketCount() {
         Long count = jdbc.queryForObject("SELECT COUNT(*) FROM tickets WHERE easyvista_reference LIKE ?", Long.class,
                 prefix + "%");

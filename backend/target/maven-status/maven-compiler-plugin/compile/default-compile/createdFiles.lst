@@ -18,6 +18,7 @@ com\itsupport\commandcenter\importexport\application\ImportViews$ImportRowView.c
 com\itsupport\commandcenter\catalog\api\dto\CreateTagRequest.class
 com\itsupport\commandcenter\identity\api\dto\LoginRequest.class
 com\itsupport\commandcenter\importexport\application\ImportRowCodec.class
+com\itsupport\commandcenter\importexport\application\ExportFile.class
 com\itsupport\commandcenter\knowledge\domain\ArticleStatus.class
 com\itsupport\commandcenter\ticket\application\TicketSpecifications.class
 com\itsupport\commandcenter\analytics\application\ScoreConfigCommandService.class
@@ -86,6 +87,7 @@ com\itsupport\commandcenter\investigation\application\InvestigationSessionStoppe
 com\itsupport\commandcenter\resolution\api\dto\ReopeningDtos$PreviousCycleResponse.class
 com\itsupport\commandcenter\investigation\api\dto\InvestigationResponses$InvestigationResponse.class
 com\itsupport\commandcenter\identity\domain\AnalystRepository.class
+com\itsupport\commandcenter\importexport\domain\ExportFileType.class
 com\itsupport\commandcenter\sla\application\port\ResolutionCyclePort$OpenCycle.class
 com\itsupport\commandcenter\audit\application\SecurityEventAuditListener$Description.class
 com\itsupport\commandcenter\ticket\application\TicketSummaryView.class
@@ -127,6 +129,7 @@ com\itsupport\commandcenter\analytics\domain\SnapshotPeriodType.class
 com\itsupport\commandcenter\audit\application\TicketsImportedAuditListener.class
 com\itsupport\commandcenter\realtime\application\ServerEventHub.class
 com\itsupport\commandcenter\analytics\application\command\PublishScoreConfigCommand.class
+com\itsupport\commandcenter\importexport\infrastructure\CsvExportFileWriter.class
 com\itsupport\commandcenter\search\api\SearchController.class
 com\itsupport\commandcenter\ticket\application\FavoriteCommandService.class
 com\itsupport\commandcenter\audit\application\ClientAddressPort.class
@@ -163,6 +166,7 @@ com\itsupport\commandcenter\knowledge\infrastructure\ArticleSearchPostgresAdapte
 com\itsupport\commandcenter\knowledge\infrastructure\ArticleSearchOracleAdapter.class
 com\itsupport\commandcenter\resolution\application\ReopenedTicketViews$ReopenedTicketView.class
 com\itsupport\commandcenter\analytics\domain\ScoreWeights.class
+com\itsupport\commandcenter\importexport\api\ExportController.class
 com\itsupport\commandcenter\importexport\domain\ImportDates.class
 com\itsupport\commandcenter\ticket\api\dto\CommentRequests.class
 com\itsupport\commandcenter\ticket\api\dto\UpdateTicketRequest.class
@@ -179,6 +183,7 @@ com\itsupport\commandcenter\resolution\application\ResolutionCycleCommandService
 com\itsupport\commandcenter\investigation\api\dto\InvestigationRequests$CompleteInvestigationRequest.class
 com\itsupport\commandcenter\importexport\application\ImportViews$ImportJobView.class
 com\itsupport\commandcenter\analytics\application\DashboardView$CommonProblem.class
+com\itsupport\commandcenter\audit\application\TicketsExportedAuditListener.class
 com\itsupport\commandcenter\catalog\api\dto\UpdateCategoryRequest.class
 com\itsupport\commandcenter\ticket\api\dto\TicketResponses$CommentResponse.class
 com\itsupport\commandcenter\ticket\application\TicketImportPlan.class
@@ -233,6 +238,7 @@ com\itsupport\commandcenter\sla\domain\SlaTimingMode.class
 com\itsupport\commandcenter\catalog\domain\PriorityRepository.class
 com\itsupport\commandcenter\ticket\application\TicketImportService$1.class
 com\itsupport\commandcenter\importexport\domain\DuplicateStrategy.class
+com\itsupport\commandcenter\importexport\application\ExportTicketsService.class
 com\itsupport\commandcenter\analytics\domain\ScoreInputs$SlaTally.class
 com\itsupport\commandcenter\analytics\application\PerformanceView$ScorePart.class
 com\itsupport\commandcenter\knowledge\infrastructure\NativeArticleSearch.class
@@ -253,6 +259,7 @@ com\itsupport\commandcenter\identity\application\AuthCommandService.class
 com\itsupport\commandcenter\sla\application\SlaEvaluationJob.class
 com\itsupport\commandcenter\importexport\domain\ImportJobRow.class
 com\itsupport\commandcenter\sla\api\dto\PublishSlaPolicyRequest.class
+com\itsupport\commandcenter\importexport\application\port\ExportFileWriter$Row.class
 com\itsupport\commandcenter\search\api\dto\SearchHitResponse.class
 com\itsupport\commandcenter\resolution\application\ResolutionViews$ResolutionView.class
 com\itsupport\commandcenter\resolution\application\ResolutionViews$CycleView.class
@@ -304,6 +311,7 @@ com\itsupport\commandcenter\knowledge\infrastructure\OracleTextQuery.class
 com\itsupport\commandcenter\catalog\api\dto\PriorityResponse.class
 com\itsupport\commandcenter\sla\domain\SlaEvaluation.class
 com\itsupport\commandcenter\ticket\domain\TicketCommentRepository.class
+com\itsupport\commandcenter\importexport\application\TicketsExported.class
 com\itsupport\commandcenter\ticket\application\TicketAttachmentQueryService.class
 com\itsupport\commandcenter\search\api\dto\SimilarTicketResponse$MatchResponse.class
 com\itsupport\commandcenter\analytics\application\ScoreConfigQueryService.class
@@ -339,11 +347,13 @@ com\itsupport\commandcenter\analytics\application\ScoreConfigView.class
 com\itsupport\commandcenter\investigation\application\command\InvestigationCommands$UpdateInvestigationCommand.class
 com\itsupport\commandcenter\ticket\domain\AttachmentType$Signature.class
 com\itsupport\commandcenter\importexport\domain\ImportRowStatus.class
+com\itsupport\commandcenter\importexport\application\port\ExportFileWriter.class
 com\itsupport\commandcenter\search\api\dto\SearchHitResponse$TicketResponse.class
 com\itsupport\commandcenter\knowledge\domain\KnowledgeArticle.class
 com\itsupport\commandcenter\resolution\infrastructure\JpaResolutionContextAdapter.class
 com\itsupport\commandcenter\analytics\application\port\PerformanceReadPort$OpenTickets.class
 com\itsupport\commandcenter\config\security\JwtConfig.class
+com\itsupport\commandcenter\importexport\domain\SpreadsheetText.class
 com\itsupport\commandcenter\investigation\domain\InvestigationStatus.class
 com\itsupport\commandcenter\knowledge\domain\KnowledgeArticleTicketRepository.class
 com\itsupport\commandcenter\ticket\application\TicketImportService$Result.class
@@ -361,6 +371,7 @@ com\itsupport\commandcenter\knowledge\domain\KnowledgeArticleTicket$Key.class
 com\itsupport\commandcenter\shared\id\UuidGenerator.class
 com\itsupport\commandcenter\ticket\application\command\UploadAttachmentCommand.class
 com\itsupport\commandcenter\ticket\application\CurrentActor.class
+com\itsupport\commandcenter\ticket\application\TicketExportService.class
 com\itsupport\commandcenter\analytics\api\dto\DashboardResponse$MonthlyActivity.class
 com\itsupport\commandcenter\knowledge\api\dto\ArticleDtos$ArticleVersionRequest.class
 com\itsupport\commandcenter\ticket\api\dto\TicketResponses$TicketResponse.class
@@ -484,6 +495,7 @@ com\itsupport\commandcenter\analytics\infrastructure\PerformanceReadAdapter.clas
 com\itsupport\commandcenter\investigation\application\command\InvestigationCommands$CompleteInvestigationCommand.class
 com\itsupport\commandcenter\identity\application\PasswordCommandService.class
 com\itsupport\commandcenter\identity\application\AuthTokens.class
+com\itsupport\commandcenter\importexport\infrastructure\XlsxExportFileWriter.class
 com\itsupport\commandcenter\knowledge\api\dto\ArticleDtos$RelatedTicketResponse.class
 com\itsupport\commandcenter\ticket\application\query\TicketSearchQuery.class
 com\itsupport\commandcenter\resolution\application\ResolutionViews.class
@@ -502,6 +514,7 @@ com\itsupport\commandcenter\ticket\application\TicketAttachmentAdded.class
 com\itsupport\commandcenter\analytics\application\DashboardReadPort$ScoreSnapshotRow.class
 com\itsupport\commandcenter\identity\api\dto\CurrentUserResponse.class
 com\itsupport\commandcenter\ticket\domain\AttachmentType$Signature$5.class
+com\itsupport\commandcenter\ticket\application\TicketExportRow.class
 com\itsupport\commandcenter\identity\application\command\LogoutCommand$AccessTokenRef.class
 com\itsupport\commandcenter\investigation\application\command\InvestigationCommands$RecordInvestigationCommand.class
 com\itsupport\commandcenter\analytics\api\dto\DashboardResponse$PerformanceScore.class
