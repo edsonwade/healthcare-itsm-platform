@@ -1,5 +1,5 @@
 import { http as rest, HttpResponse } from 'msw';
-import type { Resolution, ResolutionCycle } from '@/features/resolutions/types';
+import type { ReopenedTicket, Resolution, ResolutionCycle } from '@/features/resolutions/types';
 import type { Ticket } from '@/features/tickets/types';
 import { problem, ticketFixture, TICKET_ID } from './ticketHandlers';
 
@@ -61,6 +61,65 @@ export const openCycleFixture = (overrides: Partial<ResolutionCycle> = {}): Reso
     resolutions: [],
     ...overrides,
   });
+
+/** A ticket reopened once, its first cycle resolved within SLA (TASK-035 `ReopenedTicketResponse`). */
+export const reopenedTicketFixture = (overrides: Partial<ReopenedTicket> = {}): ReopenedTicket => ({
+  ticketId: TICKET_ID,
+  easyVistaReference: 'EV-1001',
+  priorityCode: 'P2',
+  status: 'IN_PROGRESS',
+  originalProblem: {
+    subject: 'VPN drops every hour',
+    description: 'The VPN client disconnects.',
+    errorMessage: 'ERR_TUNNEL_CLOSED',
+  },
+  reopenCount: 1,
+  reopenReason: 'It dropped again.',
+  reopenedAt: '2026-12-16T08:00:00Z',
+  currentCycleId: CYCLE_ID_2,
+  previousCycle: {
+    id: CYCLE_ID,
+    cycleNumber: 1,
+    openedAt: '2026-12-15T09:30:00Z',
+    closedAt: '2026-12-15T12:35:00Z',
+    resolution: {
+      id: RESOLUTION_ID,
+      summary: 'Raised the rekey timer.',
+      rootCause: 'Rekey interval too short.',
+      solution: 'New gateway profile.',
+      resolvedAt: '2026-12-15T12:35:00Z',
+      resolvedBy: 'owner',
+      calendarSeconds: 11_100,
+    },
+    sla: {
+      state: 'RESOLVED_WITHIN_SLA',
+      targetSeconds: 14_400,
+      deadlineAt: '2026-12-15T13:30:00Z',
+      consumedSeconds: 9_000,
+      waitingSeconds: 2_100,
+      breachedAt: null,
+    },
+  },
+  previousInvestigation: {
+    id: '00000000-0000-4000-8000-0000000002e1',
+    title: 'Gateway logs',
+    status: 'COMPLETED',
+    findings: 'The tunnel closes on rekey.',
+    rootCause: 'Rekey timer.',
+    startedAt: '2026-12-15T10:00:00Z',
+    completedAt: '2026-12-15T11:00:00Z',
+  },
+  currentInvestigation: {
+    id: '00000000-0000-4000-8000-0000000002e2',
+    title: 'Client version check',
+    status: 'OPEN',
+    findings: null,
+    rootCause: null,
+    startedAt: '2026-12-16T08:30:00Z',
+    completedAt: null,
+  },
+  ...overrides,
+});
 
 export type ResolutionState = {
   ticket: Ticket;

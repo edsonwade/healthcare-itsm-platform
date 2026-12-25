@@ -1,10 +1,9 @@
 import { CircleCheck, CircleDot } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { SlaStateBadge } from '@/components/common';
 import { useTicker } from '@/features/investigations/timing';
-import { formatDateTime, formatDuration } from '@/lib/time';
 import { cycleDuration } from '../timing';
 import type { Resolution, ResolutionCycle } from '../types';
+import { Duration, Term, When } from './details';
 
 /** Durations show minutes, so an open cycle needs no faster refresh. */
 const TICK_MS = 30_000;
@@ -35,23 +34,6 @@ export function ResolutionTimeline({ cycles, receivedAt, timeZone }: ResolutionT
       ))}
     </ol>
   );
-}
-
-function Term({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className="text-sm text-foreground">{children}</dd>
-    </div>
-  );
-}
-
-function When({ iso, timeZone }: { iso: string; timeZone: string }) {
-  return <time dateTime={iso}>{formatDateTime(iso, timeZone)}</time>;
-}
-
-function Duration({ seconds }: { seconds: number }) {
-  return <span className="font-mono tabular-nums">{formatDuration(seconds)}</span>;
 }
 
 type CycleCardProps = { cycle: ResolutionCycle; durationSeconds: number; timeZone: string };

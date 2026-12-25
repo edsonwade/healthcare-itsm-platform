@@ -139,13 +139,6 @@ describe('TicketListPage', () => {
     expect(await screen.findByRole('table', { name: 'Tickets' })).toBeInTheDocument();
   });
 
-  it('redirects /tickets/reopened to the list filtered by status', async () => {
-    const { router } = renderApp('/tickets/reopened');
-    await screen.findByRole('heading', { level: 1, name: 'Tickets' });
-    expect(currentUrl(router)).toBe('/tickets?status=REOPENED');
-    expect(screen.getByRole('checkbox', { name: 'Reopened' })).toBeChecked();
-  });
-
   it('hides the register action from a read-only role', async () => {
     server.use(...signedInHandlers({ ...testUser, role: 'VIEWER' }));
     renderApp('/tickets');

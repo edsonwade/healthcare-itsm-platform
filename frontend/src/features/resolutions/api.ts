@@ -1,18 +1,35 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { StatusTransitionRequest } from '@/features/kanban/types';
 import { ticketKeys } from '@/features/tickets/api';
-import type { Ticket } from '@/features/tickets/types';
+import type { PageResponse, Ticket } from '@/features/tickets/types';
 import { http } from '@/lib/api/http';
 import { queryKeys } from '@/lib/api/queryKeys';
-import type { ResolutionCycle } from './types';
+import type { ReopenedTicket, ResolutionCycle } from './types';
 
 /**
- * Resolution keys sit under the ticket detail, so everything that already refreshes a ticket (a
- * Kanban move included) refreshes its cycles too.
+ * Resolution keys sit under the ticket detail and the reopened page under the ticket lists, so
+ * everything that already refreshes those (a Kanban move included) refreshes these too.
  */
 export const resolutionKeys = {
   cycles: (ticketId: string) => [...ticketKeys.detail(ticketId), 'resolution-cycles'] as const,
+  reopened: (page: number) => [...ticketKeys.lists(), 'reopened', { page }] as const,
 };
+
+const REOPENED_PAGE_SIZE = 20;
+
+/** Tickets reopened at least once, latest reopening first. `page` is 1-based (the API is 0-based). */
+export function useReopenedTickets(page: number) {
+  return useQuery({
+    queryKey: resolutionKeys.reopened(page),
+    queryFn: ({ signal }) =>
+      http<PageResponse<ReopenedTicket>>(
+        `/tickets/reopened?page=${page - 1}&size=${REOPENED_PAGE_SIZE}`,
+        { signal },
+      ),
+    placeholderData: keepPreviousData,
+    refetchOnWindowFocus: true,
+  });
+}
 
 const ticketPath = (id: string) => `/tickets/${encodeURIComponent(id)}`;
 
