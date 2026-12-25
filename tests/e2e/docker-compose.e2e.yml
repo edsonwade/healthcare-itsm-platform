@@ -1,0 +1,25 @@
+# Override for the end-to-end run, applied on top of infrastructure/docker-compose.yml.
+# Relative paths resolve from the folder of that first file (infrastructure/).
+# Every value comes from tests/e2e/global-setup.ts, generated for one run only.
+#
+# It adds the settings the backend needs to start and to be signed in to, which the base
+# file does not pass yet, and keeps the database in memory so each run starts empty.
+
+services:
+  backend:
+    environment:
+      APP_SECURITY_ALLOWED_ORIGIN: http://localhost:${APP_HTTP_PORT}
+      APP_SECURITY_JWT_PRIVATE_KEY_FILE: /run/pitscc/jwt.pem
+      APP_ATTACHMENTS_ROOT: /var/lib/pitscc/attachments
+      APP_BOOTSTRAP_OWNER_USERNAME: ${E2E_OWNER_USERNAME}
+      APP_BOOTSTRAP_OWNER_PASSWORD: ${E2E_OWNER_PASSWORD}
+    volumes:
+      - ../tests/.runtime/jwt.pem:/run/pitscc/jwt.pem:ro
+
+  postgres:
+    environment:
+      # A subfolder, so that the postgres user owns it inside the tmpfs.
+      PGDATA: /var/lib/postgresql/data/e2e
+    volumes:
+      - type: tmpfs
+        target: /var/lib/postgresql/data
