@@ -4,6 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.itsupport.commandcenter.analytics.application.PerformanceQueryService;
+import com.itsupport.commandcenter.analytics.application.PerformanceSnapshotJob;
+import com.itsupport.commandcenter.analytics.application.PerformanceTrendQueryService;
+import com.itsupport.commandcenter.analytics.application.PerformanceTrendView;
+import com.itsupport.commandcenter.analytics.application.PerformanceTrendView.Directions;
+import com.itsupport.commandcenter.analytics.application.PerformanceTrendView.Point;
 import com.itsupport.commandcenter.analytics.application.PerformanceView;
 import com.itsupport.commandcenter.analytics.application.PerformanceView.PeriodCount;
 import com.itsupport.commandcenter.analytics.application.PerformanceView.PriorityCompliance;
@@ -16,6 +21,8 @@ import com.itsupport.commandcenter.analytics.application.ScoreConfigView;
 import com.itsupport.commandcenter.analytics.application.command.PublishScoreConfigCommand;
 import com.itsupport.commandcenter.analytics.application.query.PerformanceQuery;
 import com.itsupport.commandcenter.analytics.application.query.PerformanceQuery.ResolutionStatus;
+import com.itsupport.commandcenter.analytics.application.query.TrendQuery;
+import com.itsupport.commandcenter.analytics.application.query.TrendQuery.PeriodLength;
 import com.itsupport.commandcenter.catalog.application.CatalogCommandService;
 import com.itsupport.commandcenter.catalog.application.command.CreateCategoryCommand;
 import com.itsupport.commandcenter.identity.domain.Analyst;
@@ -58,7 +65,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 /**
- * TASK-042 on the full application and one vendor's database. The tickets go through the real
+ * TASK-042 and TASK-043 on the full application and one vendor's database. The tickets go through the real
  * services with a clock the test moves; each test has its own category and reads only that.
  */
 @SpringBootTest
@@ -83,6 +90,10 @@ abstract class AbstractPerformanceIT {
     @Autowired
     private ScoreConfigQueryService publishedWeights;
     @Autowired
+    private PerformanceSnapshotJob snapshotJob;
+    @Autowired
+    private PerformanceTrendQueryService trends;
+    @Autowired
     private TicketCommandService tickets;
     @Autowired
     private TicketQueryService ticketQueries;
@@ -104,6 +115,7 @@ abstract class AbstractPerformanceIT {
     final List<UUID> ticketIds = new ArrayList<>();
     final List<UUID> policyIds = new ArrayList<>();
     final List<UUID> configIds = new ArrayList<>();
+    final List<UUID> userIds = new ArrayList<>();
     UUID userId;
     UUID analystId;
     UUID categoryId;
@@ -111,9 +123,8 @@ abstract class AbstractPerformanceIT {
     @BeforeEach
     void signIn() {
         clock.set(START);
-        userId = UUID.randomUUID();
+        userId = newUser(Role.OWNER);
         String name = "perf-" + userId.toString().substring(0, 8);
-        users.saveAndFlush(AppUser.create(userId, name, "not-a-real-hash", name, Role.OWNER, "UTC", false));
         analystId = analysts.saveAndFlush(Analyst.create(UUID.randomUUID(), userId, name, null, null)).getId();
         signInAs("OWNER", name);
         categoryId = catalog.createCategory(new CreateCategoryCommand(null, name, null, 1)).id();
@@ -236,7 +247,80 @@ abstract class AbstractPerformanceIT {
         assertThat(publishedWeights.active()).contains(active);
     }
 
+    // ---------------------------------------------------------------- TASK-043: snapshots and trends
+
+    @Test
+    void shouldNeverRewritePastSnapshotsWhenTheWeightsChange() {
+        policy("P3", 3600);
+        ScoreConfigView first = publish("0.3", "0.2", "0.2", "0.2", "0.1");
+        seedMonths();
+
+        assertThat(snapshotJob.runOnce().failed()).isZero();
+        PerformanceTrendView before = trend(PeriodLength.MONTH, analystId);
+        PerformanceTrendView everyoneBefore = trend(PeriodLength.MONTH, null);
+
+        // October is the first month with work, so there is nothing to compare its volume with.
+        assertThat(before.points()).map(AbstractPerformanceIT::summary).containsExactly(
+                "2026-10-01 v" + first.configVersion() + " 100: 100 100 100 100 -",
+                "2026-11-01 v" + first.configVersion() + " 60: 0 50 100 100 100");
+        assertThat(before.points().getLast().to()).isEqualTo("2026-11-30");
+        assertThat(before.points().getLast().breaches()).isEqualTo(1);
+        assertThat(before.points().getLast().medianSeconds()).isEqualTo(7200);
+        assertThat(before.directions())
+                .isEqualTo(new Directions("FALLING", "FALLING", "FALLING", "RISING", "STABLE"));
+        assertThat(trend(PeriodLength.WEEK, analystId).points()).extracting(Point::from)
+                .containsExactly(LocalDate.parse("2026-10-05"), LocalDate.parse("2026-11-09"));
+        assertThat(everyoneBefore.points()).isNotEmpty();
+
+        // With these weights November would score 0 instead of 60.
+        ScoreConfigView second = publish("1", "0", "0", "0", "0");
+        UUID c = register("December", "P3", "2026-12-12T10:00:00Z");
+        resolve(c, "2026-12-12T10:30:00Z");
+        clock.set(Instant.parse("2027-01-05T10:00:00Z"));
+        assertThat(snapshotJob.runOnce().created()).isPositive();
+
+        List<Point> after = trend(PeriodLength.MONTH, analystId).points();
+        assertThat(after).hasSize(3).startsWith(before.points().toArray(Point[]::new));
+        assertThat(summary(after.getLast()))
+                .isEqualTo("2026-12-01 v" + second.configVersion() + " 100: 100 100 100 100 100");
+        assertThat(trend(PeriodLength.MONTH, null).points())
+                .startsWith(everyoneBefore.points().toArray(Point[]::new));
+
+        assertThat(snapshotJob.runOnce()).isEqualTo(new PerformanceSnapshotJob.Result(0, 0));
+    }
+
     // ---------------------------------------------------------------- fixture
+
+    /** October: resolved in time. November: resolved after 2 h, an hour late. Now: 5 December. */
+    void seedMonths() {
+        signInAs("OWNER", userId.toString());
+        UUID a = register("October", "P3", "2026-10-05T10:00:00Z");
+        resolve(a, "2026-10-05T10:30:00Z");
+        UUID b = register("November", "P3", "2026-11-10T10:00:00Z");
+        resolve(b, "2026-11-10T12:00:00Z");
+        clock.set(Instant.parse("2026-12-05T10:00:00Z"));
+    }
+
+    private PerformanceTrendView trend(PeriodLength length, UUID analyst) {
+        return trends.trends(new TrendQuery(userId, length, LocalDate.parse("2026-10-01"),
+                LocalDate.parse("2026-12-31"), analyst));
+    }
+
+    /** "month version score: SLA resolution quality effectiveness workload", "-" for none. */
+    private static String summary(Point point) {
+        PerformanceTrendView.Components c = point.components();
+        return point.from() + " v" + point.configVersion() + " " + plain(point.overallScore()) + ": " + plain(c.sla())
+                + " " + plain(c.resolution()) + " " + plain(c.quality()) + " " + plain(c.effectiveness()) + " "
+                + plain(c.workload());
+    }
+
+    UUID newUser(Role role) {
+        UUID id = UUID.randomUUID();
+        String name = "perf-" + id.toString().substring(0, 8);
+        users.saveAndFlush(AppUser.create(id, name, "not-a-real-hash", name, role, "UTC", false));
+        userIds.add(id);
+        return id;
+    }
 
     private void seed() {
         UUID a = register("Old", "P3", "2026-10-05T10:00:00Z");
@@ -281,12 +365,12 @@ abstract class AbstractPerformanceIT {
         reopening.reopen(new ReopenTicketCommand(ticket, ticketQueries.ticket(ticket).version(), "Back again", null));
     }
 
-    private void policy(String priority, long target) {
+    void policy(String priority, long target) {
         policyIds.add(policies.publish(new PublishSlaPolicyCommand(priority, null, "CALENDAR", null, target, false, 75,
                 90, List.of())).id());
     }
 
-    private ScoreConfigView publish(String sla, String resolution, String quality, String effectiveness,
+    ScoreConfigView publish(String sla, String resolution, String quality, String effectiveness,
             String workload) {
         ScoreConfigView config = weights.publish(new PublishScoreConfigCommand(new BigDecimal(sla),
                 new BigDecimal(resolution), new BigDecimal(quality), new BigDecimal(effectiveness),

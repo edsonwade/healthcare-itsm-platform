@@ -34,7 +34,8 @@ class PerformanceQueryServiceTest {
     private final PerformanceScoreConfigRepository configs = mock(PerformanceScoreConfigRepository.class);
     private final CurrentUserQueryService users = mock(CurrentUserQueryService.class);
     private final PerformanceQueryService service =
-            new PerformanceQueryService(reads, configs, users, Clock.fixed(NOW, ZoneOffset.UTC));
+            new PerformanceQueryService(new PerformanceMeter(reads), configs, users, new PerformanceAccess(reads),
+                    Clock.fixed(NOW, ZoneOffset.UTC));
 
     @BeforeEach
     void setUp() {
