@@ -157,7 +157,14 @@ function shellChildren(): RouteObject[] {
         Component: (await import('@/features/search/pages/AdvancedSearchPage')).AdvancedSearchPage,
       }),
     },
-    page('analytics', 'Analytics'),
+    // Performance & productivity (TASK-044).
+    {
+      path: 'analytics',
+      handle: { title: 'Analytics' },
+      lazy: async () => ({
+        Component: (await import('@/features/analytics/pages/PerformancePage')).PerformancePage,
+      }),
+    },
     // SLA settings (TASK-028); the rest of /settings is still a placeholder.
     { path: 'settings/sla', element: <Navigate to="/settings/sla/policies" replace /> },
     {
