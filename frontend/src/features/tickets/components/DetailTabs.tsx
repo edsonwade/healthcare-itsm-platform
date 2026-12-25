@@ -10,8 +10,8 @@ import { TextAreaField } from './fields';
 
 /*
  * Detail tab panels (FRONTEND_ARCHITECTURE.md: overview, status history, comments, attachments).
- * The investigations tab lives in features/investigations (TASK-032); resolutions and SLA tabs
- * arrive with their own modules.
+ * The investigations and resolutions tabs live in features/investigations (TASK-032) and
+ * features/resolutions (TASK-034); the SLA tab arrives with its own module.
  * Each panel has its own loading, empty and error state.
  */
 
