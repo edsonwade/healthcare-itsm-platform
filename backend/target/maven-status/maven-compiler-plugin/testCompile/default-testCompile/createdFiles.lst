@@ -6,6 +6,7 @@ com\itsupport\commandcenter\architecture\ArchitectureRules$3.class
 com\itsupport\commandcenter\realtime\api\StreamApiIT$Frame.class
 com\itsupport\commandcenter\sla\application\SlaEvaluationJobTest.class
 com\itsupport\commandcenter\search\SearchPerformanceIT.class
+com\itsupport\commandcenter\analytics\PerformanceOracleIT.class
 com\itsupport\commandcenter\knowledge\KnowledgeOracleIT.class
 com\itsupport\commandcenter\shared\error\ErrorProbeController.class
 com\itsupport\commandcenter\analytics\api\DashboardApiIT$TestClockConfig.class
@@ -28,6 +29,7 @@ com\itsupport\commandcenter\sla\application\SlaTrackingIT.class
 com\itsupport\commandcenter\knowledge\domain\KnowledgeArticleTest.class
 com\itsupport\commandcenter\realtime\api\StreamApiIT$SseStream.class
 com\itsupport\commandcenter\sla\domain\SlaPolicyTest.class
+com\itsupport\commandcenter\analytics\domain\ScoreWeightsTest.class
 com\itsupport\commandcenter\config\OpenApiIT.class
 com\itsupport\commandcenter\sla\domain\BusinessTimeCalculatorTest$DaylightSavingTime.class
 com\itsupport\commandcenter\architecture\ArchitectureRules.class
@@ -39,6 +41,7 @@ com\itsupport\archfixture\bad\catalog\application\CategoryService.class
 com\itsupport\commandcenter\identity\application\OwnerBootstrapServiceTest.class
 com\itsupport\commandcenter\knowledge\infrastructure\OracleTextQueryTest.class
 com\itsupport\archfixture\good\ticket\api\dto\TicketResponse.class
+com\itsupport\commandcenter\analytics\domain\PerformanceTrendTest.class
 com\itsupport\commandcenter\sla\domain\SlaCalendarTest.class
 com\itsupport\commandcenter\ticket\domain\AttachmentFileNameTest.class
 com\itsupport\commandcenter\identity\application\PasswordCommandServiceTest.class
@@ -54,6 +57,7 @@ com\itsupport\commandcenter\sla\domain\BusinessTimeCalculatorTest$AddBusinessSec
 com\itsupport\archfixture\bad\ticket\api\dto\TicketResponse.class
 com\itsupport\commandcenter\architecture\ArchitectureTest.class
 com\itsupport\archfixture\bad\ticket\application\TicketCommandService.class
+com\itsupport\commandcenter\analytics\application\PerformanceQueryServiceTest.class
 com\itsupport\commandcenter\db\AbstractMigrationIT.class
 com\itsupport\commandcenter\sla\domain\SlaCalendarPersistenceIT.class
 com\itsupport\commandcenter\ticket\domain\TicketTest.class
@@ -61,6 +65,7 @@ com\itsupport\commandcenter\ticket\infrastructure\FileSystemAttachmentStorageAda
 com\itsupport\archfixture\bad\identity\application\AnalystDirectory.class
 com\itsupport\archfixture\good\ticket\domain\TicketRepository.class
 com\itsupport\archfixture\good\config\FixtureWiring.class
+com\itsupport\commandcenter\analytics\application\PerformanceCalculatorTest.class
 com\itsupport\commandcenter\resolution\api\ResolutionApiIT$SignedIn.class
 com\itsupport\commandcenter\sla\domain\SlaPolicySelectorTest.class
 com\itsupport\commandcenter\shared\persistence\AppendOnlyTestRecord.class
@@ -78,11 +83,13 @@ com\itsupport\commandcenter\sla\domain\BusinessTimeInversePropertyTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\TicketExportAdapter.class
 com\itsupport\archfixture\good\ticket\domain\Ticket.class
 com\itsupport\archfixture\bad\ticket\application\TicketQueryService.class
+com\itsupport\commandcenter\analytics\domain\PerformancePeriodTest.class
 com\itsupport\commandcenter\identity\api\AuthApiIT$Account.class
 com\itsupport\commandcenter\resolution\api\ResolutionApiIT.class
 com\itsupport\commandcenter\shared\persistence\AuditedTestTag.class
 com\itsupport\commandcenter\search\domain\SimilarityTermsTest.class
 com\itsupport\commandcenter\search\SearchPostgresIT.class
+com\itsupport\commandcenter\analytics\AbstractPerformanceIT$TestClockConfig.class
 com\itsupport\commandcenter\db\MigrationPairingTest.class
 com\itsupport\commandcenter\sla\domain\BusinessTimeCalculatorTest.class
 com\itsupport\commandcenter\ticket\domain\TicketTest$1.class
@@ -99,9 +106,11 @@ com\itsupport\commandcenter\architecture\ArchitectureRules$2.class
 com\itsupport\commandcenter\realtime\application\TicketEventRelayTest$1.class
 com\itsupport\commandcenter\shared\id\UuidGeneratorTest.class
 com\itsupport\archfixture\bad\config\FixtureSettings.class
+com\itsupport\commandcenter\analytics\domain\ScoreCalculatorTest.class
 com\itsupport\commandcenter\identity\domain\TokenHashingTest.class
 com\itsupport\commandcenter\resolution\api\ResolutionApiIT$TestClockConfig.class
 com\itsupport\commandcenter\sla\application\SlaEvaluationJobIT.class
+com\itsupport\commandcenter\analytics\PerformancePostgresIT.class
 com\itsupport\archfixture\good\ticket\application\TicketStatusChanged.class
 com\itsupport\commandcenter\identity\api\AuthApiIT.class
 com\itsupport\commandcenter\config\PasswordEncoderConfigTest.class
@@ -113,6 +122,7 @@ com\itsupport\commandcenter\realtime\application\ServerEventHubTest$RecordingSin
 com\itsupport\commandcenter\sla\api\SlaApiIT.class
 com\itsupport\commandcenter\sla\domain\BusinessCalendarTest.class
 com\itsupport\commandcenter\investigation\api\InvestigationApiIT$TestClockConfig.class
+com\itsupport\commandcenter\analytics\AbstractPerformanceIT.class
 com\itsupport\commandcenter\identity\domain\IdentityPersistenceIT$TestClockConfig.class
 com\itsupport\commandcenter\knowledge\KnowledgePostgresIT.class
 com\itsupport\commandcenter\CommandCenterApplicationTests.class
