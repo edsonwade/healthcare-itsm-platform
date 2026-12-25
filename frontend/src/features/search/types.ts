@@ -1,5 +1,6 @@
 import type { PriorityCode, TicketStatus } from '@/components/common';
 import type { ArticleStatus } from '@/features/knowledge/types';
+import type { Resolution } from '@/features/resolutions/types';
 
 /* Search API shapes (backend SearchController under /api/v1). Instants are ISO-8601 strings. */
 
@@ -30,6 +31,37 @@ export type SearchHit = {
   ticket: SearchHitTicket | null;
   /** Null for anything but an article. */
   articleStatus: ArticleStatus | null;
+};
+
+/** One resolved ticket of `GET /tickets/{id}/similar` (backend `SimilarTicketResponse`). */
+export type SimilarTicket = {
+  ticketId: string;
+  easyVistaReference: string;
+  subject: string;
+  status: TicketStatus;
+  priorityCode: PriorityCode;
+  description: string | null;
+  errorMessage: string | null;
+  /** Why it is in the list. */
+  match: {
+    /** Words of the asked ticket's subject and error message found in this one. */
+    sharedWords: string[];
+    /** The subcategory both have, or else the category. */
+    sharedCategoryId: string | null;
+    sharedTagIds: string[];
+  };
+  /** The resolution in force of the last cycle. */
+  resolution: Pick<
+    Resolution,
+    | 'summary'
+    | 'rootCause'
+    | 'solution'
+    | 'resolvedAt'
+    | 'calendarSeconds'
+    | 'businessSeconds'
+    | 'slaOutcome'
+  >;
+  articles: { id: string; title: string; status: ArticleStatus }[];
 };
 
 /** As the API takes it; `''` is the server's order, most relevant first. */

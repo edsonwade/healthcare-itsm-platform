@@ -80,8 +80,11 @@ C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\resolution\domain\ResolutionTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\AbstractSearchIT.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\api\SearchApiIT.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\application\SimilarTicketsQueryServiceTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\domain\SearchExcerptTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\domain\SearchTextTest.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\domain\SimilarityScoreTest.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\domain\SimilarityTermsTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\SearchOracleIT.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\SearchPerformanceIT.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\SearchPostgresIT.java

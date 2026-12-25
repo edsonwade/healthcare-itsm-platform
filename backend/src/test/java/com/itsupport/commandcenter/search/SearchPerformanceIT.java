@@ -4,11 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.itsupport.commandcenter.search.application.SearchHitView;
 import com.itsupport.commandcenter.search.application.SearchQueryService;
+import com.itsupport.commandcenter.search.application.SimilarTicketsQueryService;
 import com.itsupport.commandcenter.search.application.query.AdvancedSearchQuery;
 import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
@@ -62,6 +64,8 @@ class SearchPerformanceIT {
 
     @Autowired
     private SearchQueryService queries;
+    @Autowired
+    private SimilarTicketsQueryService similar;
 
     @BeforeAll
     static void fixture(@Autowired JdbcTemplate jdbc) {
@@ -162,6 +166,22 @@ class SearchPerformanceIT {
         return queries.search(AdvancedSearchQuery.text(text), PageRequest.of(number, 20)).getContent();
     }
 
+    /**
+     * TASK-041: a ticket of the fixture asks for up to 6 + 8 words, usually with very common ones among
+     * them. Measured 0.2 to 0.35 s. No target is set for it; the limit is wide so that only a real
+     * regression, such as reading the text of every ticket, goes past it on a slower machine.
+     */
+    @Test
+    void shouldFindSimilarTicketsWithoutADelayThatIsFelt(@Autowired JdbcTemplate jdbc) {
+        for (int number : new int[] {9, 25_019, 49_999}) {
+            UUID ticket = jdbc.queryForObject("SELECT id FROM tickets WHERE easyvista_reference = ?", UUID.class,
+                    "EV-" + number);
+            assertThat(similar.similarTo(ticket, 5)).hasSize(5);
+            assertThat(median("similar to EV-" + number, 5, () -> similar.similarTo(ticket, 5)))
+                    .isLessThan(Duration.ofSeconds(2));
+        }
+    }
+
     @Test
     void shouldReadTheFullTextIndexes(@Autowired JdbcTemplate jdbc) {
         for (String[] table : new String[][] {{"tickets", "ix_tickets_search"},
@@ -178,13 +198,17 @@ class SearchPerformanceIT {
     private Duration median(String name, AdvancedSearchQuery query) {
         Page<SearchHitView> page = queries.search(query, PageRequest.of(0, 20));
         assertThat(page.getContent()).isNotEmpty();
+        return median(name, page.getTotalElements(), () -> queries.search(query, PageRequest.of(0, 20)));
+    }
+
+    private static Duration median(String name, long matches, Runnable search) {
         long[] nanos = LongStream.range(0, RUNS).map(run -> {
             long start = System.nanoTime();
-            queries.search(query, PageRequest.of(0, 20));
+            search.run();
             return System.nanoTime() - start;
         }).sorted().toArray();
         Duration median = Duration.ofNanos(nanos[RUNS / 2]);
-        LOG.info("Search timing, {}: {} matches, median {} ms, slowest {} ms", name, page.getTotalElements(),
+        LOG.info("Search timing, {}: {} matches, median {} ms, slowest {} ms", name, matches,
                 median.toMillis(), Duration.ofNanos(nanos[RUNS - 1]).toMillis());
         return median;
     }

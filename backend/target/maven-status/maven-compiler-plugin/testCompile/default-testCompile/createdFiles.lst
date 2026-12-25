@@ -1,4 +1,5 @@
 com\itsupport\commandcenter\db\OracleMigrationIT.class
+com\itsupport\commandcenter\search\domain\SimilarityScoreTest.class
 com\itsupport\commandcenter\search\domain\SearchTextTest.class
 com\itsupport\commandcenter\ticket\domain\TicketLifecycleTest.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$3.class
@@ -80,6 +81,7 @@ com\itsupport\archfixture\bad\ticket\application\TicketQueryService.class
 com\itsupport\commandcenter\identity\api\AuthApiIT$Account.class
 com\itsupport\commandcenter\resolution\api\ResolutionApiIT.class
 com\itsupport\commandcenter\shared\persistence\AuditedTestTag.class
+com\itsupport\commandcenter\search\domain\SimilarityTermsTest.class
 com\itsupport\commandcenter\search\SearchPostgresIT.class
 com\itsupport\commandcenter\db\MigrationPairingTest.class
 com\itsupport\commandcenter\sla\domain\BusinessTimeCalculatorTest.class
@@ -105,6 +107,7 @@ com\itsupport\commandcenter\identity\api\AuthApiIT.class
 com\itsupport\commandcenter\config\PasswordEncoderConfigTest.class
 com\itsupport\commandcenter\config\security\JwtSigningKeysTest.class
 com\itsupport\commandcenter\support\MutableClock.class
+com\itsupport\commandcenter\search\application\SimilarTicketsQueryServiceTest.class
 com\itsupport\commandcenter\sla\domain\SlaCalendarPersistenceIT$TestClockConfig.class
 com\itsupport\commandcenter\realtime\application\ServerEventHubTest$RecordingSink.class
 com\itsupport\commandcenter\sla\api\SlaApiIT.class
