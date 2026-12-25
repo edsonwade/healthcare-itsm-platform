@@ -97,8 +97,15 @@ function shellChildren(): RouteObject[] {
         Component: (await import('@/features/tickets/pages/TicketRegisterPage')).TicketRegisterPage,
       }),
     },
-    // The reopened view is the list filtered by status (filters live in the URL).
-    { path: 'tickets/reopened', element: <Navigate to="/tickets?status=REOPENED" replace /> },
+    // Reopened tickets (TASK-036): every ticket ever reopened, whatever its status is now.
+    {
+      path: 'tickets/reopened',
+      handle: { title: 'Reopened tickets' },
+      lazy: async () => ({
+        Component: (await import('@/features/resolutions/pages/ReopenedTicketsPage'))
+          .ReopenedTicketsPage,
+      }),
+    },
     {
       path: 'tickets/:id',
       handle: { title: 'Ticket' },
