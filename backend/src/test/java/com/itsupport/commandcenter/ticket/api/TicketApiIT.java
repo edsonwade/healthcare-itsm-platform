@@ -103,6 +103,7 @@ class TicketApiIT {
                     jdbc.update("DELETE FROM ticket_comments WHERE ticket_id = ?", id);
                     jdbc.update("DELETE FROM ticket_tags WHERE ticket_id = ?", id);
                     jdbc.update("DELETE FROM ticket_time_entries WHERE ticket_id = ?", id);
+                    jdbc.update("DELETE FROM sla_tracking WHERE ticket_id = ?", id);
                     jdbc.update("DELETE FROM ticket_resolutions WHERE ticket_id = ?", id);
                     jdbc.update("DELETE FROM ticket_resolution_cycles WHERE ticket_id = ?", id);
                     jdbc.update("DELETE FROM ticket_status_history WHERE ticket_id = ?", id);

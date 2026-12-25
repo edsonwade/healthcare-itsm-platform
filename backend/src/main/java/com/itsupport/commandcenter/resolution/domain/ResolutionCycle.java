@@ -15,7 +15,7 @@ import org.hibernate.type.SqlTypes;
 
 /**
  * One resolution cycle of a ticket ({@code ticket_resolution_cycles}): cycle 1 opens when the ticket
- * is received, each reopening opens the next (TASK-035). A cycle closes once, when the ticket is
+ * is received, each reopening opens the next one. A cycle closes once, when the ticket is
  * resolved; a ticket has at most one open cycle ({@code ux_cycles_open}).
  */
 @Entity
@@ -55,6 +55,45 @@ public class ResolutionCycle extends AuditedEntity {
     /** Opens cycle 1 of a ticket at {@code openedAt} (when the ticket was received). */
     public static ResolutionCycle openFirst(UUID id, UUID ticketId, Instant openedAt) {
         return new ResolutionCycle(id, ticketId, 1, openedAt, null);
+    }
+
+    /**
+     * Opens the cycle that follows this one when the ticket is reopened at {@code at}. This cycle
+     * stays exactly as it closed.
+     *
+     * @throws ConflictException when this cycle is still open
+     * @throws DomainRuleViolationException without a reason, for one that is too long, or when
+     *         {@code at} is before this cycle closed
+     */
+    public ResolutionCycle openNext(UUID id, String reason, Instant at) {
+        Objects.requireNonNull(at, "at");
+        if (isOpen()) {
+            throw new ConflictException("Resolution cycle " + cycleNumber + " is still open.");
+        }
+        if (at.isBefore(closedAt)) {
+            throw new DomainRuleViolationException("A cycle cannot open before the previous one closed.");
+        }
+        return new ResolutionCycle(id, ticketId, cycleNumber + 1, at, requireReason(reason));
+    }
+
+    /**
+     * Opens the cycle of a reopened ticket whose first cycle was never recorded (registered before
+     * cycles existed). It is number 2, because the ticket was already resolved once.
+     */
+    public static ResolutionCycle openAfterUnrecorded(UUID id, UUID ticketId, String reason, Instant at) {
+        return new ResolutionCycle(id, ticketId, 2, at, requireReason(reason));
+    }
+
+    private static String requireReason(String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw new DomainRuleViolationException("A reason is required to reopen a ticket.");
+        }
+        String text = reason.strip();
+        if (text.length() > REOPEN_REASON_MAX) {
+            throw new DomainRuleViolationException("The reopening reason is longer than " + REOPEN_REASON_MAX
+                    + " characters.");
+        }
+        return text;
     }
 
     /**

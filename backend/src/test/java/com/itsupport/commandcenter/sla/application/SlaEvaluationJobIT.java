@@ -68,8 +68,6 @@ class SlaEvaluationJobIT {
     @Autowired
     private SlaPolicyCommandService policies;
     @Autowired
-    private SlaTrackingCommandService trackings;
-    @Autowired
     private TicketCommandService tickets;
     @Autowired
     private MutableClock clock;
@@ -113,31 +111,32 @@ class SlaEvaluationJobIT {
                 75, 90, List.of()));
         policyIds.add(policy.id());
         TicketView ticket = tickets.register(RegisterTicketCommand.quick("EV-JOB-" + UUID.randomUUID().toString()
-                .substring(0, 8), "Scheduler", PRIORITY, NOW.minusSeconds(60)));
+                .substring(0, 8), "Scheduler", PRIORITY, NOW));
         ticketIds.add(ticket.id());
-        UUID cycle = cycle(ticket.id(), NOW);
-        SlaTrackingView started = trackings.startCycle(ticket.id(), cycle, PRIORITY, NOW);
-        assertThat(started.state()).isEqualTo("WITHIN_SLA");
-        assertThat(changesOf(started.id())).isEmpty();
+        // Registration opened the cycle and started its SLA clock at the received instant.
+        UUID cycle = cycle(ticket.id());
+        assertThat(row(cycle).get("sla_state")).isEqualTo("WITHIN_SLA");
+        UUID tracking = (UUID) row(cycle).get("id");
+        assertThat(changesOf(tracking)).isEmpty();
 
         job.runOnce();
         clock.advance(Duration.ofSeconds(749));
         job.runOnce();
-        assertThat(changesOf(started.id())).isEmpty();
+        assertThat(changesOf(tracking)).isEmpty();
         assertThat(row(cycle).get("consumed_seconds")).isEqualTo(749L);
 
         clock.advance(Duration.ofSeconds(1));
         job.runOnce();
         job.runOnce();
-        assertThat(changesOf(started.id())).extracting(SlaStateChanged::from, SlaStateChanged::to)
+        assertThat(changesOf(tracking)).extracting(SlaStateChanged::from, SlaStateChanged::to)
                 .containsExactly(org.assertj.core.groups.Tuple.tuple("WITHIN_SLA", "APPROACHING"));
-        assertThat(changesOf(started.id()).get(0).at()).isEqualTo(NOW.plusSeconds(750));
-        assertThat(changesOf(started.id()).get(0).ticketId()).isEqualTo(ticket.id());
-        assertThat(changesOf(started.id()).get(0).cycleId()).isEqualTo(cycle);
+        assertThat(changesOf(tracking).get(0).at()).isEqualTo(NOW.plusSeconds(750));
+        assertThat(changesOf(tracking).get(0).ticketId()).isEqualTo(ticket.id());
+        assertThat(changesOf(tracking).get(0).cycleId()).isEqualTo(cycle);
 
         clock.set(NOW.plusSeconds(1001));
         job.runOnce();
-        assertThat(changesOf(started.id())).extracting(SlaStateChanged::to).containsExactly("APPROACHING", "BREACHED");
+        assertThat(changesOf(tracking)).extracting(SlaStateChanged::to).containsExactly("APPROACHING", "BREACHED");
         assertThat(((Timestamp) row(cycle).get("breached_at")).toInstant()).isEqualTo(NOW.plusSeconds(1000));
         assertThat(row(cycle).get("sla_state")).isEqualTo("BREACHED");
 
@@ -146,16 +145,16 @@ class SlaEvaluationJobIT {
                 "customer", null));
         clock.advance(Duration.ofSeconds(500));
         job.runOnce();
-        assertThat(changesOf(started.id())).hasSize(2);
+        assertThat(changesOf(tracking)).hasSize(2);
         tickets.changeStatus(new ChangeTicketStatusCommand(ticket.id(), ticket.version(), TicketStatus.RESOLVED,
                 "done", null));
-        assertThat(changesOf(started.id())).extracting(SlaStateChanged::to)
+        assertThat(changesOf(tracking)).extracting(SlaStateChanged::to)
                 .containsExactly("APPROACHING", "BREACHED", "RESOLVED_OUTSIDE_SLA");
 
         // A resolved cycle is no longer evaluated.
         clock.advance(Duration.ofHours(1));
         job.runOnce();
-        assertThat(changesOf(started.id())).hasSize(3);
+        assertThat(changesOf(tracking)).hasSize(3);
         assertThat(row(cycle).get("waiting_seconds")).isEqualTo(500L);
     }
 
@@ -169,8 +168,8 @@ class SlaEvaluationJobIT {
         return events.stream(SlaStateChanged.class).filter(e -> e.trackingId().equals(trackingId)).toList();
     }
 
-    /** The ticket's open cycle, which registration opened (TASK-033); the test starts its SLA clock. */
-    private UUID cycle(UUID ticketId, Instant clockStart) {
+    /** The ticket's open cycle, which registration opened. */
+    private UUID cycle(UUID ticketId) {
         return jdbc.queryForObject("SELECT id FROM ticket_resolution_cycles WHERE ticket_id = ? AND closed_at IS NULL",
                 UUID.class, ticketId);
     }

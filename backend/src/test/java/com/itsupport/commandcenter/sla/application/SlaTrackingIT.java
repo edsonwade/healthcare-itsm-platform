@@ -157,23 +157,22 @@ class SlaTrackingIT {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM sla_policies p JOIN ticket_priorities t ON t.id = "
                 + "p.priority_id WHERE t.code = ? AND p.is_active", Long.class, UNCONFIGURED)).isZero();
         TicketView ticket = register(UNCONFIGURED);
-        Instant start = now();
-        UUID cycle = cycle(ticket.id(), start);
+        UUID cycle = cycle(ticket.id());
 
-        SlaTrackingView view = trackings.startCycle(ticket.id(), cycle, UNCONFIGURED, start);
-
-        assertThat(view.state()).isEqualTo("NOT_CONFIGURED");
-        assertThat(view.policyId()).isNull();
-        assertThat(view.deadlineAt()).isNull();
-        assertThat(view.timingMode()).isNull();
         Map<String, Object> row = trackingRow(cycle);
         assertThat(row.get("sla_state")).isEqualTo("NOT_CONFIGURED");
         assertThat(row.get("policy_id")).isNull();
         assertThat(row.get("deadline_at")).isNull();
+        assertThat(((Timestamp) row.get("cycle_started_at")).toInstant()).isEqualTo(ticket.receivedAt());
 
+        // Without a priority (never the case for a registered ticket) there is no policy either.
         TicketView noPriority = register(UNCONFIGURED);
-        UUID otherCycle = cycle(noPriority.id(), start);
-        assertThat(trackings.startCycle(noPriority.id(), otherCycle, null, start).state()).isEqualTo("NOT_CONFIGURED");
+        jdbc.update("DELETE FROM sla_tracking WHERE ticket_id = ?", noPriority.id());
+        SlaTrackingView view = trackings.startCycle(noPriority.id(), cycle(noPriority.id()), null, now());
+        assertThat(view.state()).isEqualTo("NOT_CONFIGURED");
+        assertThat(view.policyId()).isNull();
+        assertThat(view.deadlineAt()).isNull();
+        assertThat(view.timingMode()).isNull();
     }
 
     // ---------------------------------------------------------------- AC-4: tracking per cycle, pause rule
@@ -182,10 +181,11 @@ class SlaTrackingIT {
     void shouldMoveTheClockWithTheTicketLifecycle() {
         SlaPolicyView policy = publish(3600, true, List.of(100));
         TicketView ticket = register(CONFIGURED);
-        Instant start = now();
-        UUID cycle = cycle(ticket.id(), start);
+        // Registration starts the clock at the instant the ticket was received.
+        Instant start = ticket.receivedAt();
+        UUID cycle = cycle(ticket.id());
 
-        SlaTrackingView started = trackings.startCycle(ticket.id(), cycle, CONFIGURED, start);
+        SlaTrackingView started = trackings.evaluate((UUID) trackingRow(cycle).get("id")).current();
         assertThat(started.policyId()).isEqualTo(policy.id());
         assertThat(started.state()).isEqualTo("WITHIN_SLA");
         assertThat(started.timingMode()).isEqualTo("CALENDAR");
@@ -219,33 +219,28 @@ class SlaTrackingIT {
         assertThat((Long) row.get("consumed_seconds")).isBetween(0L, 3600L);
 
         // A ticket without an open cycle is left alone.
-        TicketView untracked = register(CONFIGURED);
-        assertThat(trackings.onStatusChanged(untracked.id(), "NEW", "TO_DO", Instant.now())).isEmpty();
+        assertThat(trackings.onStatusChanged(ticketId, "RESOLVED", "ARCHIVED", Instant.now())).isEmpty();
+        assertThat(trackingRow(cycle)).isEqualTo(row);
     }
 
     @Test
     void shouldKeepTheVersionACycleStartedWithAndReEvaluateIt() {
         SlaPolicyView v1 = publish(3600, true, List.of());
         TicketView first = register(CONFIGURED);
-        Instant firstStart = now();
-        UUID firstCycle = cycle(first.id(), firstStart);
-        SlaTrackingView a = trackings.startCycle(first.id(), firstCycle, CONFIGURED, firstStart);
+        UUID firstCycle = cycle(first.id());
 
         SlaPolicyView v2 = publish(7200, false, List.of());
         TicketView second = register(CONFIGURED);
-        Instant secondStart = now();
-        UUID secondCycle = cycle(second.id(), secondStart);
-        SlaTrackingView b = trackings.startCycle(second.id(), secondCycle, CONFIGURED, secondStart);
+        UUID secondCycle = cycle(second.id());
 
-        assertThat(a.policyId()).isEqualTo(v1.id());
-        assertThat(b.policyId()).isEqualTo(v2.id());
         assertThat(trackingRow(firstCycle).get("policy_id")).isEqualTo(v1.id());
+        assertThat(trackingRow(secondCycle).get("policy_id")).isEqualTo(v2.id());
         assertThat(((Timestamp) trackingRow(firstCycle).get("deadline_at")).toInstant())
-                .isEqualTo(firstStart.plusSeconds(3600));
+                .isEqualTo(first.receivedAt().plusSeconds(3600));
         assertThat(((Timestamp) trackingRow(secondCycle).get("deadline_at")).toInstant())
-                .isEqualTo(secondStart.plusSeconds(7200));
+                .isEqualTo(second.receivedAt().plusSeconds(7200));
 
-        SlaStateChange change = trackings.evaluate(a.id());
+        SlaStateChange change = trackings.evaluate((UUID) trackingRow(firstCycle).get("id"));
         assertThat(change.changed()).isFalse();
         assertThat(change.previousState()).isEqualTo("WITHIN_SLA");
         assertThat(change.current().policyId()).isEqualTo(v1.id());
@@ -260,12 +255,15 @@ class SlaTrackingIT {
         SlaPolicyView view = policies.publish(new PublishSlaPolicyCommand(CONFIGURED, null, " calendar ", 900L, target,
                 pauses, 75, 90, escalations));
         policyIds.add(view.id());
+        // In effect before the tickets of the test were received, when their cycles start.
+        jdbc.update("UPDATE sla_policies SET effective_from = ? WHERE id = ?",
+                Timestamp.from(Instant.now().minus(1, ChronoUnit.DAYS)), view.id());
         return view;
     }
 
     private TicketView register(String priority) {
         TicketView ticket = tickets.register(RegisterTicketCommand.quick("EV-" + UUID.randomUUID().toString()
-                .substring(0, 12), "SLA " + suffix, priority, Instant.now().minus(1, ChronoUnit.MINUTES)));
+                .substring(0, 12), "SLA " + suffix, priority, now().minus(1, ChronoUnit.MINUTES)));
         ticketIds.add(ticket.id());
         return ticket;
     }
@@ -275,11 +273,8 @@ class SlaTrackingIT {
                 null));
     }
 
-    /**
-     * The ticket's open cycle: registration opens cycle 1 (TASK-033). The SLA clock is started by the
-     * test at {@code clockStart}, which is independent of the cycle's opening instant.
-     */
-    private UUID cycle(UUID ticketId, Instant clockStart) {
+    /** The ticket's open cycle: registration opens cycle 1 and starts its SLA clock. */
+    private UUID cycle(UUID ticketId) {
         return jdbc.queryForObject("SELECT id FROM ticket_resolution_cycles WHERE ticket_id = ? AND closed_at IS NULL",
                 UUID.class, ticketId);
     }

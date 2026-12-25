@@ -43,6 +43,53 @@ class ResolutionCycleTest {
     }
 
     @Test
+    void shouldOpenTheNextCycleWithAReasonAndKeepTheClosedOne() {
+        ResolutionCycle first = cycle();
+        Instant closed = OPENED.plus(Duration.ofHours(1));
+        first.close(closed);
+
+        ResolutionCycle second = first.openNext(UUID.randomUUID(), "  Still failing ", closed);
+        second.close(closed.plusSeconds(60));
+        ResolutionCycle third = second.openNext(UUID.randomUUID(), "x".repeat(ResolutionCycle.REOPEN_REASON_MAX),
+                closed.plusSeconds(90));
+
+        assertThat(second.getCycleNumber()).isEqualTo(2);
+        assertThat(second.getTicketId()).isEqualTo(first.getTicketId());
+        assertThat(second.getReopenReason()).isEqualTo("Still failing");
+        assertThat(second.getOpenedAt()).isEqualTo(closed);
+        assertThat(third.getCycleNumber()).isEqualTo(3);
+        assertThat(third.isOpen()).isTrue();
+        assertThat(first.getClosedAt()).isEqualTo(closed);
+        assertThat(first.getReopenReason()).isNull();
+    }
+
+    @Test
+    void shouldRefuseANextCycleWhileOpenWithoutAReasonOrBeforeTheClosing() {
+        ResolutionCycle cycle = cycle();
+        UUID id = UUID.randomUUID();
+        assertThatThrownBy(() -> cycle.openNext(id, "Again", OPENED)).isInstanceOf(ConflictException.class);
+
+        Instant closed = OPENED.plusSeconds(60);
+        cycle.close(closed);
+        for (String reason : new String[] {null, " ", "x".repeat(ResolutionCycle.REOPEN_REASON_MAX + 1)}) {
+            assertThatThrownBy(() -> cycle.openNext(id, reason, closed))
+                    .isInstanceOf(DomainRuleViolationException.class);
+        }
+        assertThatThrownBy(() -> cycle.openNext(id, "Again", closed.minusSeconds(1)))
+                .isInstanceOf(DomainRuleViolationException.class);
+    }
+
+    @Test
+    void shouldNumberTheCycleOfAReopenedTicketWithoutARecordedFirstCycleAsTheSecond() {
+        ResolutionCycle cycle = ResolutionCycle.openAfterUnrecorded(UUID.randomUUID(), UUID.randomUUID(), "Again",
+                OPENED);
+        assertThat(cycle.getCycleNumber()).isEqualTo(2);
+        assertThat(cycle.getReopenReason()).isEqualTo("Again");
+        assertThatThrownBy(() -> ResolutionCycle.openAfterUnrecorded(UUID.randomUUID(), UUID.randomUUID(), "",
+                OPENED)).isInstanceOf(DomainRuleViolationException.class);
+    }
+
+    @Test
     void shouldNotCloseBeforeItOpened() {
         ResolutionCycle cycle = cycle();
         assertThatThrownBy(() -> cycle.close(OPENED.minusSeconds(1)))

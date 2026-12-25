@@ -19,17 +19,19 @@ import org.springframework.transaction.event.TransactionalEventListener;
  *   <li>Registration opens cycle 1 at the instant the ticket was received (the start of its
  *       lifetime, SLA_ARCHITECTURE.md §8). It runs first, so the other reactions to the same
  *       registration (time per stage) already see the cycle.</li>
+ *   <li>Entering REOPENED opens the next cycle, also first: the SLA clock and the time per stage of
+ *       the same transition belong to the new cycle.</li>
  *   <li>Entering RESOLVED closes the cycle and records the resolution. It runs just before the
  *       commit, after every synchronous reaction to the transition, so the SLA clock the sla module
- *       stopped is final; a failure there still rolls the whole transition back. Unarchiving back to
- *       RESOLVED restores a resolved ticket and records nothing.</li>
+ *       stopped is final; a failure there still rolls the whole transition back.</li>
  * </ul>
- * Status names are compared as text, which keeps the module off the ticket domain.
+ * Unarchiving restores the earlier status: it neither resolves nor reopens the ticket again. Status names are compared as text, which keeps the module off the ticket domain.
  */
 @Component
 public class ResolutionTicketEventListener {
 
     static final String RESOLVED = "RESOLVED";
+    static final String REOPENED = "REOPENED";
     static final String ARCHIVED = "ARCHIVED";
 
     private final ResolutionCycleCommandService cycles;
@@ -44,13 +46,24 @@ public class ResolutionTicketEventListener {
         cycles.openFirstCycle(event.ticketId(), cycleStart(event));
     }
 
+    @EventListener
+    @Order(Ordered.HIGHEST_PRECEDENCE)
+    public void onReopened(TicketStatusChanged event) {
+        if (entered(REOPENED, event)) {
+            cycles.openNextCycle(event.ticketId(), event.reason(), event.at());
+        }
+    }
+
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
-    public void on(TicketStatusChanged event) {
-        String to = Objects.toString(event.to(), null);
-        String from = Objects.toString(event.from(), null);
-        if (RESOLVED.equals(to) && !ARCHIVED.equals(from)) {
+    public void onResolved(TicketStatusChanged event) {
+        if (entered(RESOLVED, event)) {
             cycles.resolve(event.ticketId(), event.reason(), event.at());
         }
+    }
+
+    private static boolean entered(String status, TicketStatusChanged event) {
+        return status.equals(Objects.toString(event.to(), null))
+                && !ARCHIVED.equals(Objects.toString(event.from(), null));
     }
 
     /** When the ticket was received; the registration instant if that is unknown or later. */
