@@ -1,10 +1,11 @@
-import { ArrowLeft, CircleCheck, Pencil } from 'lucide-react';
+import { ArrowLeft, BookPlus, CircleCheck, Pencil } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { ErrorState, LoadingSkeleton, PriorityBadge, StatusBadge } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { InvestigationsTab } from '@/features/investigations/components/InvestigationsTab';
+import { useStartArticle } from '@/features/knowledge/useStartArticle';
 import { ResolutionsTab } from '@/features/resolutions/components/ResolutionsTab';
 import { ResolveDialog } from '@/features/resolutions/components/ResolveDialog';
 import { isApiError } from '@/lib/api/apiError';
@@ -23,6 +24,7 @@ import {
   StatusHistoryTab,
 } from '../components/DetailTabs';
 import { FavoriteButton } from '../components/FavoriteButton';
+import { FormAlert } from '../components/fields';
 import { secondaryLinkClass, textLinkClass } from '../components/linkStyles';
 import { Tabs, type TabItem } from '../components/Tabs';
 
@@ -48,6 +50,7 @@ export function TicketDetailPage() {
   const tags = useTags();
   const timeZone = useUserTimeZone();
   const canWrite = useCanWrite();
+  const article = useStartArticle();
   const [resolving, setResolving] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const names = useMemo(() => categoryNames(categories.data), [categories.data]);
@@ -169,7 +172,7 @@ export function TicketDetailPage() {
             <StatusBadge status={current.status} />
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <FavoriteButton
             ticketId={current.id}
             reference={current.easyVistaReference}
@@ -187,8 +190,15 @@ export function TicketDetailPage() {
               Resolve
             </Button>
           ) : null}
+          {canWrite && current.status === 'RESOLVED' ? (
+            <Button disabled={article.pending} onClick={() => void article.start(current.id)}>
+              <BookPlus aria-hidden="true" className="size-4" />
+              {article.pending ? 'Creating…' : 'Create article'}
+            </Button>
+          ) : null}
         </div>
       </header>
+      {article.error !== null ? <FormAlert>{article.error}</FormAlert> : null}
       <Tabs label="Ticket sections" tabs={tabs} selected={tab} onSelect={selectTab} />
       {resolving ? (
         <ResolveDialog

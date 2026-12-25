@@ -2,9 +2,11 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http as rest, HttpResponse } from 'msw';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import type { TicketStatus } from '@/components/common';
 import { clearAccessToken } from '@/lib/auth/tokenStore';
 import { axeViolations, THEMES } from '@/test/a11y';
 import { signedInHandlers, testUser } from '@/test/msw/authHandlers';
+import { ARTICLE_ID, articleFixture } from '@/test/msw/knowledgeHandlers';
 import { api, server } from '@/test/msw/server';
 import { commentsFixture, problem, ticketFixture, TICKET_ID } from '@/test/msw/ticketHandlers';
 import { currentUrl, renderApp } from '@/test/renderApp';
@@ -200,6 +202,68 @@ describe('TicketDetailPage', () => {
     expect(screen.getByText('Archived')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'New comment' })).not.toBeInTheDocument();
+  });
+
+  describe('create article', () => {
+    /** Serves the ticket with a status that the test can change. */
+    function serveTicket(status: TicketStatus) {
+      const ticket = { status };
+      server.use(
+        rest.get(api(`/tickets/${TICKET_ID}`), () => HttpResponse.json(ticketFixture(ticket))),
+      );
+      return ticket;
+    }
+
+    it('turns a resolved ticket into a draft and opens it in the editor', async () => {
+      const user = userEvent.setup();
+      serveTicket('RESOLVED');
+      let created = 0;
+      server.use(
+        rest.post(api(`/tickets/${TICKET_ID}/knowledge-articles`), () => {
+          created += 1;
+          return HttpResponse.json(articleFixture(), { status: 201 });
+        }),
+      );
+      const { router } = renderApp(detailPath);
+      await user.click(await screen.findByRole('button', { name: 'Create article' }));
+      expect(await screen.findByRole('textbox', { name: 'Solution' })).toHaveValue(
+        'New gateway profile.',
+      );
+      expect(currentUrl(router)).toBe(`/knowledge/${ARTICLE_ID}/edit`);
+      expect(created).toBe(1);
+    });
+
+    it('says why the server refused, and shows the ticket as it is now', async () => {
+      const user = userEvent.setup();
+      const ticket = serveTicket('RESOLVED');
+      server.use(
+        rest.post(api(`/tickets/${TICKET_ID}/knowledge-articles`), () =>
+          problem(409, 'Only a resolved ticket can be turned into an article.'),
+        ),
+      );
+      renderApp(detailPath);
+      const button = await screen.findByRole('button', { name: 'Create article' });
+      ticket.status = 'REOPENED';
+      await user.click(button);
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Only a resolved ticket can be turned into an article.',
+      );
+      expect(await screen.findByText('Reopened', { selector: 'span' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Create article' })).not.toBeInTheDocument();
+    });
+
+    it('is not offered on an open ticket, nor to a viewer', async () => {
+      const { unmount } = renderApp(detailPath);
+      await screen.findByRole('link', { name: 'Edit' });
+      expect(screen.queryByRole('button', { name: 'Create article' })).not.toBeInTheDocument();
+      unmount();
+
+      serveTicket('RESOLVED');
+      server.use(...signedInHandlers({ ...testUser, role: 'VIEWER' }));
+      renderApp(detailPath);
+      await screen.findByRole('heading', { level: 1, name: 'VPN drops every hour' });
+      expect(screen.queryByRole('button', { name: 'Create article' })).not.toBeInTheDocument();
+    });
   });
 
   it('shows not found for an unknown ticket, with the way back', async () => {
