@@ -149,7 +149,14 @@ function shellChildren(): RouteObject[] {
         Component: (await import('@/features/knowledge/pages/ArticleEditorPage')).ArticleEditorPage,
       }),
     },
-    page('search', 'Search'),
+    // Advanced search (TASK-040); the top bar search leads here with `?q=`.
+    {
+      path: 'search',
+      handle: { title: 'Search' },
+      lazy: async () => ({
+        Component: (await import('@/features/search/pages/AdvancedSearchPage')).AdvancedSearchPage,
+      }),
+    },
     page('analytics', 'Analytics'),
     // SLA settings (TASK-028); the rest of /settings is still a placeholder.
     { path: 'settings/sla', element: <Navigate to="/settings/sla/policies" replace /> },
