@@ -120,8 +120,35 @@ function shellChildren(): RouteObject[] {
         Component: (await import('@/features/tickets/pages/TicketEditPage')).TicketEditPage,
       }),
     },
-    page('knowledge', 'Knowledge base'),
-    page('knowledge/:id', 'Article'),
+    // Knowledge base (TASK-038).
+    {
+      path: 'knowledge',
+      handle: { title: 'Knowledge base' },
+      lazy: async () => ({
+        Component: (await import('@/features/knowledge/pages/ArticleListPage')).ArticleListPage,
+      }),
+    },
+    {
+      path: 'knowledge/new',
+      handle: { title: 'New article' },
+      lazy: async () => ({
+        Component: (await import('@/features/knowledge/pages/ArticleEditorPage')).ArticleEditorPage,
+      }),
+    },
+    {
+      path: 'knowledge/:id',
+      handle: { title: 'Article' },
+      lazy: async () => ({
+        Component: (await import('@/features/knowledge/pages/ArticleDetailPage')).ArticleDetailPage,
+      }),
+    },
+    {
+      path: 'knowledge/:id/edit',
+      handle: { title: 'Edit article' },
+      lazy: async () => ({
+        Component: (await import('@/features/knowledge/pages/ArticleEditorPage')).ArticleEditorPage,
+      }),
+    },
     page('search', 'Search'),
     page('analytics', 'Analytics'),
     // SLA settings (TASK-028); the rest of /settings is still a placeholder.
