@@ -40,6 +40,16 @@ class ImportRowEvaluator {
                 : Optional.ofNullable(KNOWN_STATUSES.get(ImportColumn.fold(fileStatus)));
     }
 
+    /** How a file names a ticket status: EasyVista's word when it is known, otherwise the status itself. */
+    static String fileStatus(String status) {
+        return switch (status) {
+            case "NEW" -> "Assignado";
+            case "IN_PROGRESS" -> "Em Progresso";
+            case "REOPENED" -> "Reaberto";
+            default -> status;
+        };
+    }
+
     Evaluated evaluate(ImportRowValues row) {
         List<String> problems = new ArrayList<>();
         String date = row.cell(ImportColumn.RECEIVED_AT);

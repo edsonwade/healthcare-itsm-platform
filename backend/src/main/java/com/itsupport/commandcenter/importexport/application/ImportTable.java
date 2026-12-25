@@ -3,6 +3,7 @@ package com.itsupport.commandcenter.importexport.application;
 import com.itsupport.commandcenter.importexport.application.port.ImportFileReader;
 import com.itsupport.commandcenter.importexport.application.port.ImportFileReader.Row;
 import com.itsupport.commandcenter.importexport.domain.ImportColumn;
+import com.itsupport.commandcenter.importexport.domain.SpreadsheetText;
 import com.itsupport.commandcenter.shared.error.DomainRuleViolationException;
 import java.util.EnumMap;
 import java.util.List;
@@ -78,9 +79,12 @@ record ImportTable(List<Record> records) {
         return cells;
     }
 
-    /** No control characters; line breaks stay only in the free text. */
+    /**
+     * No control characters; line breaks stay only in the free text. The apostrophe an export puts
+     * before a possible formula is taken away, so an exported file changes nothing when read back.
+     */
     private static String clean(ImportColumn column, String text) {
         String spaced = column == ImportColumn.ADDITIONAL_INFO ? text : text.replaceAll("[\\r\\n\\t]+", " ");
-        return spaced.replaceAll("[\\p{Cntrl}&&[^\\n\\t]]", "").strip();
+        return SpreadsheetText.unescape(spaced.replaceAll("[\\p{Cntrl}&&[^\\n\\t]]", "").strip()).strip();
     }
 }

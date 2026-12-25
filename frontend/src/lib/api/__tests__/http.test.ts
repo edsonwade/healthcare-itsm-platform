@@ -4,6 +4,7 @@ import { ApiError } from '@/lib/api/apiError';
 import {
   apiUrl,
   http,
+  httpFile,
   refreshAccessToken,
   resetUnauthorizedHandler,
   setUnauthorizedHandler,
@@ -250,6 +251,43 @@ describe('http client', () => {
     await http('/x', { method: 'POST', body: { a: 1 } });
     expect(contentType).toBe('application/json');
     expect(received).toEqual({ a: 1 });
+  });
+
+  it('leaves the content type of a form to the browser', async () => {
+    let contentType: string | null = null;
+    server.use(
+      rest.post(api('/x'), ({ request }) => {
+        contentType = request.headers.get('Content-Type');
+        return HttpResponse.json({});
+      }),
+    );
+    const form = new FormData();
+    form.append('timeZone', 'UTC');
+    await http('/x', { method: 'POST', body: form });
+    expect(contentType).not.toBe('application/json');
+  });
+
+  it('downloads a file with its name, refreshing the token like any other call', async () => {
+    const seen: (string | null)[] = [];
+    server.use(
+      rest.get(api('/file'), ({ request }) => {
+        seen.push(request.headers.get('Authorization'));
+        return seen.length === 1
+          ? HttpResponse.json({ title: 'Unauthorized', status: 401 }, { status: 401 })
+          : new HttpResponse('a;b', {
+              headers: { 'Content-Disposition': 'attachment; filename="a.csv"' },
+            });
+      }),
+      rest.post(api('/auth/refresh'), () => HttpResponse.json(tokenBody('fresh'))),
+    );
+    setAccessToken('expired');
+    const file = await httpFile('/file');
+    expect(file.fileName).toBe('a.csv');
+    expect(file.content.size).toBe(3);
+    expect(seen).toEqual(['Bearer expired', 'Bearer fresh']);
+
+    server.use(rest.get(api('/file'), () => HttpResponse.json({ detail: 'No.' }, { status: 422 })));
+    await expect(httpFile('/file')).rejects.toMatchObject({ status: 422, detail: 'No.' });
   });
 
   it.each(['https://evil.example/api', '//evil.example/api', 'tickets'])(

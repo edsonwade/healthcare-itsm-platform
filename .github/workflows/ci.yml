@@ -98,21 +98,27 @@ jobs:
       # Downloads the parent POM, plugins and all compile/test dependencies (and compiles) before
       # the real build, retrying the whole step on a repository failure. -U makes Maven ask the
       # repository again for an artifact a previous attempt recorded as missing.
+      # Central can keep answering 429 to a runner longer than any retry waits, so after a failed
+      # first attempt the others, and the rest of the job, go through a public mirror of Central.
       # Nothing is skipped: the next step runs the full verify (enforcer, unit and integration tests).
       - name: Resolve dependencies (with retries)
         run: |
+          MIRROR_ARGS=""
           for attempt in 1 2 3; do
-            if sh ./mvnw -B -ntp -U test-compile; then
+            # MIRROR_ARGS is deliberately unquoted: empty on the first attempt, two arguments after.
+            if sh ./mvnw -B -ntp $MIRROR_ARGS -U test-compile; then
+              echo "MIRROR_ARGS=${MIRROR_ARGS}" >> "$GITHUB_ENV"
               exit 0
             fi
             echo "::warning::Dependency resolution failed (attempt ${attempt}/3)"
+            MIRROR_ARGS="-s ${GITHUB_WORKSPACE}/.github/maven-mirror-settings.xml"
             sleep $((attempt * 20))
           done
-          echo "::error::Dependencies could not be resolved from Maven Central after 3 attempts"
+          echo "::error::Dependencies could not be resolved after 3 attempts (Maven Central, then its mirror)"
           exit 1
 
       - name: Build and test (enforcer, unit tests, package)
-        run: sh ./mvnw -B -ntp verify
+        run: sh ./mvnw -B -ntp $MIRROR_ARGS verify
 
       - name: Upload test reports on failure
         if: failure()

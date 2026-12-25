@@ -43,6 +43,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
@@ -220,6 +221,38 @@ abstract class AbstractImportIT {
         mockMvc.perform(json(post(IMPORTS + "/" + id(job) + "/confirm"), "{\"duplicateStrategy\":\"UPDATE\"}"))
                 .andExpect(status().isConflict());
         mapStatus(job, "Resolvido", "RESOLVED").andExpect(status().isConflict());
+    }
+
+    // ---------------------------------------------------------------- export (TASK-046)
+
+    /** Escaped formulas in the file, and nothing to change when the same file is imported again. */
+    @ParameterizedTest
+    @ValueSource(strings = {"csv", "xlsx"})
+    void shouldExportAFileThatTheImportReadsBackUnchanged(String type) throws Exception {
+        confirm(upload("a.json", file("json", List.of(
+                List.of(prefix + "1", "03/07/2026 14:05:09", "Em Progresso", "+Ana Exemplo", "=1+1; \"não\"", "", "3",
+                        "@Unidade", "ana@example.test", "-Rui", "4", "R-7", "-one\ntwo"),
+                List.of(prefix + "2", "01/12/2026 09:00", "Assignado", "", "VPN", "", "1", "", "", "", "", "", "")))),
+                "SKIP");
+
+        MockHttpServletResponse response = export("?format=" + type + "&timeZone=Europe/Lisbon&q=" + prefix, owner)
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"tickets-2026-12-22." + type + "\""))
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
+                .andReturn().getResponse();
+        if ("csv".equals(type)) {
+            assertThat(new String(response.getContentAsByteArray(), StandardCharsets.UTF_8)).contains(
+                    prefix + "1;03/07/2026 14:05:09;Em Progresso;'+Ana Exemplo;\"'=1+1; \"\"não\"\"\";;3;'@Unidade;"
+                            + "ana@example.test;'-Rui;4;R-7;\"'-one\ntwo\"");
+        }
+
+        JsonNode again = upload("again." + type, response.getContentAsByteArray());
+        assertThat(counts(again)).isEqualTo("total 2 valid 2 error 0 new 0 reopened 0 changed 0 unchanged 2");
+    }
+
+    ResultActions export(String query, SignedIn user) throws Exception {
+        return mockMvc.perform(authorized(get("/api/v1/exports/tickets" + query), user));
     }
 
     // ---------------------------------------------------------------- helpers
