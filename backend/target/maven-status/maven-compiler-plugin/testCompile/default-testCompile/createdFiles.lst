@@ -1,5 +1,6 @@
 com\itsupport\commandcenter\db\OracleMigrationIT.class
 com\itsupport\commandcenter\search\domain\SimilarityScoreTest.class
+com\itsupport\commandcenter\importexport\infrastructure\ImportFileReadersTest.class
 com\itsupport\commandcenter\search\domain\SearchTextTest.class
 com\itsupport\commandcenter\ticket\domain\TicketLifecycleTest.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$3.class
@@ -15,6 +16,7 @@ com\itsupport\commandcenter\investigation\api\InvestigationApiIT$SignedIn.class
 com\itsupport\archfixture\bad\ticket\domain\TicketRepository.class
 com\itsupport\archfixture\bad\billing\domain\Invoice.class
 com\itsupport\commandcenter\search\api\SearchApiIT.class
+com\itsupport\commandcenter\importexport\application\ImportConfirmServiceTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\TicketPushAdapter.class
 com\itsupport\commandcenter\shared\error\ErrorProbeController$ProbeRequest.class
 com\itsupport\commandcenter\shared\error\GlobalExceptionHandlerTest.class
@@ -38,6 +40,7 @@ com\itsupport\commandcenter\resolution\domain\ResolutionTest.class
 com\itsupport\commandcenter\analytics\application\PerformanceTrendQueryServiceTest.class
 com\itsupport\commandcenter\ticket\api\TicketAttachmentApiIT.class
 com\itsupport\archfixture\good\ticket\application\TicketQueryService.class
+com\itsupport\commandcenter\importexport\ImportPostgresIT.class
 com\itsupport\commandcenter\shared\persistence\AppendOnlyTestRecordRepository.class
 com\itsupport\archfixture\bad\catalog\application\CategoryService.class
 com\itsupport\commandcenter\identity\application\OwnerBootstrapServiceTest.class
@@ -66,8 +69,10 @@ com\itsupport\commandcenter\db\AbstractMigrationIT.class
 com\itsupport\commandcenter\sla\domain\SlaCalendarPersistenceIT.class
 com\itsupport\commandcenter\ticket\domain\TicketTest.class
 com\itsupport\commandcenter\ticket\infrastructure\FileSystemAttachmentStorageAdapterTest.class
+com\itsupport\commandcenter\importexport\domain\ImportColumnTest.class
 com\itsupport\archfixture\bad\identity\application\AnalystDirectory.class
 com\itsupport\archfixture\good\ticket\domain\TicketRepository.class
+com\itsupport\commandcenter\importexport\AbstractImportIT$SignedIn.class
 com\itsupport\archfixture\good\config\FixtureWiring.class
 com\itsupport\commandcenter\analytics\application\PerformanceCalculatorTest.class
 com\itsupport\commandcenter\resolution\api\ResolutionApiIT$SignedIn.class
@@ -94,6 +99,7 @@ com\itsupport\commandcenter\shared\persistence\AuditedTestTag.class
 com\itsupport\commandcenter\search\domain\SimilarityTermsTest.class
 com\itsupport\commandcenter\search\SearchPostgresIT.class
 com\itsupport\commandcenter\analytics\AbstractPerformanceIT$TestClockConfig.class
+com\itsupport\commandcenter\importexport\AbstractImportIT$TestClockConfig.class
 com\itsupport\commandcenter\db\MigrationPairingTest.class
 com\itsupport\commandcenter\sla\domain\BusinessTimeCalculatorTest.class
 com\itsupport\commandcenter\ticket\domain\TicketTest$1.class
@@ -142,6 +148,7 @@ com\itsupport\commandcenter\shared\persistence\JpaAuditingIT$TestClockConfig.cla
 com\itsupport\commandcenter\search\domain\SearchExcerptTest.class
 com\itsupport\commandcenter\ticket\api\TicketApiIT.class
 com\itsupport\commandcenter\support\PostgresTestDatabase.class
+com\itsupport\commandcenter\ticket\application\CategoryNameMatcherTest.class
 com\itsupport\archfixture\good\sla\application\SlaQueryService.class
 com\itsupport\commandcenter\audit\application\SecurityEventAuditListenerTest.class
 com\itsupport\commandcenter\ticket\domain\TicketCommentTest.class
@@ -151,13 +158,16 @@ com\itsupport\commandcenter\resolution\domain\ResolutionCycleTest.class
 com\itsupport\commandcenter\analytics\application\PerformanceAccessTest.class
 com\itsupport\archfixture\bad\ticket\domain\Ticket.class
 com\itsupport\commandcenter\shared\persistence\JpaAuditingIT.class
+com\itsupport\commandcenter\importexport\application\ImportRowsTest.class
 com\itsupport\archfixture\bad\config\PricingService.class
 com\itsupport\commandcenter\identity\domain\PasswordPolicyTest.class
 com\itsupport\commandcenter\catalog\application\CatalogQueryServiceTest.class
 com\itsupport\commandcenter\shared\persistence\AuditedTestTagRepository.class
+com\itsupport\commandcenter\importexport\AbstractImportIT.class
 com\itsupport\commandcenter\knowledge\api\KnowledgeArticleApiIT.class
 com\itsupport\commandcenter\architecture\ArchitectureRulesTest.class
 com\itsupport\commandcenter\knowledge\application\TicketArticleTextTest.class
+com\itsupport\commandcenter\importexport\ImportOracleIT.class
 com\itsupport\commandcenter\sla\domain\SlaDeadlineCalculatorTest.class
 com\itsupport\archfixture\good\ticket\infrastructure\TicketSearchAdapter.class
 com\itsupport\archfixture\good\ticket\application\TicketCommandService.class

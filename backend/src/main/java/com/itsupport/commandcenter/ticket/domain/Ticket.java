@@ -101,6 +101,25 @@ public class Ticket extends AuditedEntity {
     @Column(name = "status_before_archive", length = 30)
     private TicketStatus statusBeforeArchive;
 
+    @Column(name = "requester_email", length = TicketSourceDetails.EMAIL_MAX)
+    private String requesterEmail;
+
+    @Column(name = "entity_name", length = TicketSourceDetails.ENTITY_MAX)
+    private String entityName;
+
+    @Column(name = "support_technician", length = TicketSourceDetails.TECHNICIAN_MAX)
+    private String supportTechnician;
+
+    @Column(name = "delay_state", length = TicketSourceDetails.DELAY_STATE_MAX)
+    private String delayState;
+
+    @Column(name = "release_number", length = TicketSourceDetails.RELEASE_MAX)
+    private String releaseNumber;
+
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    @Column(name = "additional_info")
+    private String additionalInfo;
+
     @OneToMany(cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
     @JoinColumn(name = "ticket_id", nullable = false, updatable = false)
     @OrderBy("changedAt ASC, id ASC")
@@ -169,6 +188,21 @@ public class Ticket extends AuditedEntity {
         }
         this.categoryId = categoryId;
         this.subcategoryId = subcategoryId;
+    }
+
+    /**
+     * Replaces what the EasyVista list says about the ticket.
+     *
+     * @throws ConflictException (409) when the ticket is archived
+     */
+    public void recordSource(TicketSourceDetails details) {
+        requireEditable();
+        this.requesterEmail = details.requesterEmail();
+        this.entityName = details.entityName();
+        this.supportTechnician = details.supportTechnician();
+        this.delayState = details.delayState();
+        this.releaseNumber = details.releaseNumber();
+        this.additionalInfo = details.additionalInfo();
     }
 
     /**
@@ -320,6 +354,12 @@ public class Ticket extends AuditedEntity {
 
     public TicketStatus getStatusBeforeArchive() {
         return statusBeforeArchive;
+    }
+
+    /** What the EasyVista list says about the ticket; every value is null until an import brings it. */
+    public TicketSourceDetails sourceDetails() {
+        return new TicketSourceDetails(requesterEmail, entityName, supportTechnician, delayState, releaseNumber,
+                additionalInfo);
     }
 
     /** Registration first, then one row per transition, oldest first. */
