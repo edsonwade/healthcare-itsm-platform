@@ -33,6 +33,9 @@
         <jacoco.version>0.8.13</jacoco.version>
         <!-- Coverage of unit + integration tests merged in post-integration-test; report and gate read it. -->
         <jacoco.dataFile>${project.build.directory}/jacoco-merged.exec</jacoco.dataFile>
+        <!-- Import files (ADR-012); neither is in the Boot BOM. -->
+        <poi.version>5.4.1</poi.version>
+        <commons-csv.version>1.14.1</commons-csv.version>
         <!-- Filled by jacoco:prepare-agent(-integration); empty when JaCoCo does not run. -->
         <surefireArgLine/>
         <failsafeArgLine/>
@@ -107,6 +110,18 @@
             <groupId>com.oracle.database.jdbc</groupId>
             <artifactId>ojdbc11</artifactId>
             <scope>runtime</scope>
+        </dependency>
+
+        <!-- Import of Excel and CSV files (ADR-012). -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>${poi.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-csv</artifactId>
+            <version>${commons-csv.version}</version>
         </dependency>
 
         <dependency>
