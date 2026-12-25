@@ -49,7 +49,12 @@ abstract class AbstractMigrationIT {
     static final List<String> FULL_TEXT_INDEXES =
             List.of("ix_tickets_search", "ix_investigations_search", "ix_resolutions_search", "ix_ka_search");
 
-    static final int LATEST_VERSION = 9;
+    static final int LATEST_VERSION = 10;
+
+    /** Words of a ticket, an investigation and a resolution stored before V10. */
+    private static final String TICKET_WORD_BEFORE_V10 = randomWord();
+    private static final String INVESTIGATION_WORD_BEFORE_V10 = randomWord();
+    private static final String RESOLUTION_WORD_BEFORE_V10 = randomWord();
 
     /** An article stored before V9, with a word only its workaround holds. */
     private static final UUID ARTICLE_BEFORE_V9 = UUID.randomUUID();
@@ -100,10 +105,17 @@ abstract class AbstractMigrationIT {
     @BeforeAll
     void migrateEmptyDatabase() throws SQLException {
         prepareDatabase();
-        // Stops before V9, which rebuilds the article search, to put an article in its way.
+        // Stops before V9 and V10, which rebuild the search of articles and of tickets, to put rows in their way.
         migrationsBeforeV9 = migrateTo("8").migrationsExecuted;
         try (Connection connection = connect()) {
             insertArticle(connection, ARTICLE_BEFORE_V9, "DRAFT", null, "Clear the queue " + WORD_BEFORE_V9);
+            UUID ticketId = UUID.randomUUID();
+            UUID cycleId = UUID.randomUUID();
+            insertTicket(connection, ticketId, newReference(), "NEW", "P3", null, null,
+                    "Spooler crash " + TICKET_WORD_BEFORE_V10);
+            insertCycle(connection, cycleId, ticketId, 1, null);
+            insertInvestigationText(connection, ticketId, cycleId, "Driver mismatch " + INVESTIGATION_WORD_BEFORE_V10);
+            insertResolutionText(connection, cycleId, ticketId, "Reinstalled driver " + RESOLUTION_WORD_BEFORE_V10);
         }
         migrateResult = migrateTo("latest");
     }
@@ -979,6 +991,22 @@ abstract class AbstractMigrationIT {
                 assertThat(row.getString("troubleshooting_steps")).isNull();
             }
             assertThat(countFullTextMatches(connection, "knowledge_articles", WORD_BEFORE_V9)).isEqualTo(1);
+        }
+    }
+
+    // ---- V10: search of tickets, investigations and resolutions ----
+
+    @Test
+    void searchIndexMigrationReindexesStoredRowsWithoutColumnNames() throws SQLException {
+        try (Connection connection = connect()) {
+            assertThat(countFullTextMatches(connection, "tickets", TICKET_WORD_BEFORE_V10)).isEqualTo(1);
+            assertThat(countFullTextMatches(connection, "ticket_investigations", INVESTIGATION_WORD_BEFORE_V10))
+                    .isEqualTo(1);
+            assertThat(countFullTextMatches(connection, "ticket_resolutions", RESOLUTION_WORD_BEFORE_V10))
+                    .isEqualTo(1);
+            assertThat(countFullTextMatches(connection, "tickets", "subject")).isZero();
+            assertThat(countFullTextMatches(connection, "ticket_investigations", "findings")).isZero();
+            assertThat(countFullTextMatches(connection, "ticket_resolutions", "summary")).isZero();
         }
     }
 
