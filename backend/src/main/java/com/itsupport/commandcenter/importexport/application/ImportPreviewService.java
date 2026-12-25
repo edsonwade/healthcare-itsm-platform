@@ -169,7 +169,7 @@ public class ImportPreviewService {
         return name;
     }
 
-    private static String zone(String timeZone) {
+    static String zone(String timeZone) {
         try {
             return ZoneId.of(timeZone.strip()).getId();
         } catch (DateTimeException unknown) {

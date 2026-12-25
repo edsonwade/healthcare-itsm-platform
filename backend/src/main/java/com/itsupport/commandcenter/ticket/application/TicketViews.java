@@ -72,7 +72,7 @@ final class TicketViews {
                 source(ticket.sourceDetails()));
     }
 
-    private static TicketSourceView source(TicketSourceDetails details) {
+    static TicketSourceView source(TicketSourceDetails details) {
         return new TicketSourceView(details.requesterEmail(), details.entityName(), details.supportTechnician(),
                 details.delayState(), details.releaseNumber(), details.additionalInfo());
     }
