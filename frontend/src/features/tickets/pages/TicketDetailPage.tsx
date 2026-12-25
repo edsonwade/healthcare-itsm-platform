@@ -8,6 +8,7 @@ import { InvestigationsTab } from '@/features/investigations/components/Investig
 import { useStartArticle } from '@/features/knowledge/useStartArticle';
 import { ResolutionsTab } from '@/features/resolutions/components/ResolutionsTab';
 import { ResolveDialog } from '@/features/resolutions/components/ResolveDialog';
+import { SimilarTicketsPanel } from '@/features/search/components/SimilarTicketsPanel';
 import { isApiError } from '@/lib/api/apiError';
 import {
   categoryNames,
@@ -101,12 +102,15 @@ export function TicketDetailPage() {
       key: 'overview',
       label: 'Overview',
       content: (
-        <OverviewTab
-          ticket={current}
-          timeZone={timeZone}
-          categoryName={categoryName}
-          tags={tags.data}
-        />
+        <div className="flex flex-col gap-6">
+          <OverviewTab
+            ticket={current}
+            timeZone={timeZone}
+            categoryName={categoryName}
+            tags={tags.data}
+          />
+          <SimilarTicketsPanel ticketId={current.id} timeZone={timeZone} />
+        </div>
       ),
     },
     {

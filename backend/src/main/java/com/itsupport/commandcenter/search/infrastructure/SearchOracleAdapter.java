@@ -25,8 +25,8 @@ class SearchOracleAdapter extends NativeSearch {
     }
 
     @Override
-    String matchCondition(String indexedColumn) {
-        return "CONTAINS(x." + indexedColumn + ", :q, 1) > 0";
+    String matchCondition(String indexedColumn, String parameter) {
+        return "CONTAINS(x." + indexedColumn + ", :" + parameter + ", 1) > 0";
     }
 
     @Override

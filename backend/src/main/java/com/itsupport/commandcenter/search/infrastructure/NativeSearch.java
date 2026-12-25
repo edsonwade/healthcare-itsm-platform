@@ -79,8 +79,8 @@ abstract class NativeSearch implements SearchPort {
     /** The value to bind as {@code :q}. */
     abstract String fullTextQuery(SearchText text);
 
-    /** SQL condition that is true when the row of table alias {@code x} matches {@code :q}. */
-    abstract String matchCondition(String indexedColumn);
+    /** SQL condition that is true when the row of table alias {@code x} matches the named parameter. */
+    abstract String matchCondition(String indexedColumn, String parameter);
 
     /** SQL expression for the same row, more than 0 and higher for a better match; may use {@code :q}. */
     abstract String rankExpression();
@@ -142,7 +142,7 @@ abstract class NativeSearch implements SearchPort {
                 + (sort.getOrderFor("title") != null ? ", " + source.title() + " AS title" : "")
                 + (sort.getOrderFor("relevance") != null && ranksWhileMatching()
                         ? ", " + rankExpression() + " AS relevance" : "")
-                + source.from() + " WHERE " + matchCondition(source.indexedColumn()) + source.condition());
+                + source.from() + " WHERE " + matchCondition(source.indexedColumn(), "q") +source.condition());
         if (source.ticket() == null) {
             articleFilters(sql, filters);
         } else {

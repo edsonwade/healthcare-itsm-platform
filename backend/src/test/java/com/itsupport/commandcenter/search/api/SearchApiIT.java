@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.search.api;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
@@ -42,8 +43,8 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * TASK-039: {@code GET /api/v1/search} on the full application, the real filter chain and a
- * PostgreSQL Testcontainer. The search itself is covered on both vendors by {@code SearchPostgresIT}
+ * TASK-039: {@code GET /api/v1/search}, and TASK-041: {@code GET /api/v1/tickets/{id}/similar}, on
+ * the full application, the real filter chain and a PostgreSQL Testcontainer. The search itself is covered on both vendors by {@code SearchPostgresIT}
  * and {@code SearchOracleIT}.
  */
 @SpringBootTest
@@ -93,6 +94,7 @@ class SearchApiIT {
         jdbc.update("DELETE FROM knowledge_articles WHERE id = ?", UUID.fromString(article));
         for (String ticket : List.of(older, newer)) {
             UUID id = UUID.fromString(ticket);
+            jdbc.update("DELETE FROM ticket_resolutions WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM sla_tracking WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_time_entries WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_resolution_cycles WHERE ticket_id = ?", id);
@@ -158,6 +160,68 @@ class SearchApiIT {
         search().andExpect(status().isBadRequest());
         search("q", " ").andExpect(status().isBadRequest());
         search("q", "x".repeat(201)).andExpect(status().isBadRequest());
+    }
+
+    // ---------------------------------------------------------------- TASK-041: similar tickets
+
+    @Test
+    void shouldReturnSimilarTicketsToAnySignedInRoleWithoutChangingAnything() throws Exception {
+        String path = "/api/v1/tickets/" + newer + "/similar";
+        similar(path).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
+        jdbc.update("""
+                INSERT INTO ticket_resolutions (id, cycle_id, ticket_id, resolved_at, resolved_by, summary, solution,
+                        calendar_seconds, sla_outcome, created_at, created_by)
+                    SELECT gen_random_uuid(), id, ticket_id, now(), 'fixture', 'New cable', 'Order it', 600,
+                           'RESOLVED_WITHIN_SLA', now(), 'fixture'
+                    FROM ticket_resolution_cycles WHERE ticket_id = ?""", UUID.fromString(older));
+        jdbc.update("UPDATE tickets SET status = 'RESOLVED' WHERE id = ?", UUID.fromString(older));
+        List<Map<String, Object>> before = stored();
+
+        similar(path).andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].ticketId").value(older))
+                .andExpect(jsonPath("$[0].subject").value("Printer " + word))
+                .andExpect(jsonPath("$[0].status").value("RESOLVED"))
+                .andExpect(jsonPath("$[0].priorityCode").value("P1"))
+                .andExpect(jsonPath("$[0].description").value(nullValue()))
+                .andExpect(jsonPath("$[0].match.sharedWords", contains(word)))
+                .andExpect(jsonPath("$[0].match.sharedCategoryId").value(nullValue()))
+                .andExpect(jsonPath("$[0].match.sharedTagIds", hasSize(0)))
+                .andExpect(jsonPath("$[0].resolution.summary").value("New cable"))
+                .andExpect(jsonPath("$[0].resolution.rootCause").value(nullValue()))
+                .andExpect(jsonPath("$[0].resolution.solution").value("Order it"))
+                .andExpect(jsonPath("$[0].resolution.calendarSeconds").value(600))
+                .andExpect(jsonPath("$[0].resolution.slaOutcome").value("RESOLVED_WITHIN_SLA"))
+                .andExpect(jsonPath("$[0].articles", hasSize(0)));
+
+        assertThat(stored()).isEqualTo(before);
+        mockMvc.perform(get(path)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void shouldRefuseAnUnknownTicketOrAnInvalidLimit() throws Exception {
+        similar("/api/v1/tickets/" + UUID.randomUUID() + "/similar").andExpect(status().isNotFound());
+        similar("/api/v1/tickets/x/similar").andExpect(status().isBadRequest());
+        for (String limit : List.of("0", "11", "many")) {
+            similar("/api/v1/tickets/" + newer + "/similar?limit=" + limit).andExpect(status().isBadRequest());
+        }
+    }
+
+    private ResultActions similar(String path) throws Exception {
+        return mockMvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, "Bearer " + viewer));
+    }
+
+    /** The two tickets as stored, and how many rows each table a side effect could reach holds. */
+    private List<Map<String, Object>> stored() {
+        List<Map<String, Object>> rows = new ArrayList<>(jdbc.queryForList(
+                "SELECT CAST(t.* AS text) AS stored FROM tickets t WHERE id IN (?, ?) ORDER BY id",
+                UUID.fromString(older), UUID.fromString(newer)));
+        for (String table : List.of("tickets", "ticket_resolutions", "ticket_resolution_cycles",
+                "ticket_status_history", "ticket_time_entries", "ticket_comments", "ticket_investigations",
+                "sla_tracking", "knowledge_articles", "audit_logs")) {
+            rows.add(jdbc.queryForMap("SELECT '" + table + "' AS name, COUNT(*) AS stored FROM " + table));
+        }
+        return rows;
     }
 
     // ---------------------------------------------------------------- helpers
