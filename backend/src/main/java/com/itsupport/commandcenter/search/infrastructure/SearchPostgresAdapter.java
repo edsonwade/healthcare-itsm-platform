@@ -19,7 +19,9 @@ class SearchPostgresAdapter extends NativeSearch {
      * A subquery, so it is evaluated once: a prepared statement run several times gets a generic plan,
      * which would otherwise parse the text again for every row it looks at.
      */
-    private static final String QUERY = "(SELECT websearch_to_tsquery('simple', :q))";
+    private static String query(String parameter) {
+        return "(SELECT websearch_to_tsquery('simple', :" + parameter + "))";
+    }
 
     /** For {@code websearch_to_tsquery}; every term is quoted, so none is taken for an operator. */
     @Override
@@ -33,13 +35,13 @@ class SearchPostgresAdapter extends NativeSearch {
     }
 
     @Override
-    String matchCondition(String indexedColumn) {
-        return "x.search_vector @@ " + QUERY;
+    String matchCondition(String indexedColumn, String parameter) {
+        return "x.search_vector @@ " + query(parameter);
     }
 
     @Override
     String rankExpression() {
-        return "ts_rank_cd(x.search_vector, " + QUERY + ")";
+        return "ts_rank_cd(x.search_vector, " + query("q") + ")";
     }
 
     @Override
