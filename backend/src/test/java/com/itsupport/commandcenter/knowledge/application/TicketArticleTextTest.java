@@ -61,7 +61,7 @@ class TicketArticleTextTest {
     private static TicketView ticket(String description, String errorMessage) {
         return new TicketView(UUID.randomUUID(), "EV-1", "VPN", description, errorMessage, null, null, null, "P3",
                 "RESOLVED", List.of(), null, NOW, null, null, NOW, null, null, List.of(), false, NOW, "test", NOW,
-                "test", 1);
+                "test", 1, null);
     }
 
     private static ResolutionView resolution(String summary, String rootCause, String solution) {

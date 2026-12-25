@@ -4,6 +4,7 @@ import com.itsupport.commandcenter.ticket.domain.Ticket;
 import com.itsupport.commandcenter.ticket.domain.TicketAttachment;
 import com.itsupport.commandcenter.ticket.domain.TicketComment;
 import com.itsupport.commandcenter.ticket.domain.TicketLifecycle;
+import com.itsupport.commandcenter.ticket.domain.TicketSourceDetails;
 import com.itsupport.commandcenter.ticket.domain.TicketStatus;
 import com.itsupport.commandcenter.ticket.domain.TicketStatusHistory;
 import java.util.List;
@@ -67,7 +68,13 @@ final class TicketViews {
                 ticket.getCreatedBy(),
                 ticket.getUpdatedAt(),
                 ticket.getUpdatedBy(),
-                version(ticket.getVersion()));
+                version(ticket.getVersion()),
+                source(ticket.sourceDetails()));
+    }
+
+    private static TicketSourceView source(TicketSourceDetails details) {
+        return new TicketSourceView(details.requesterEmail(), details.entityName(), details.supportTechnician(),
+                details.delayState(), details.releaseNumber(), details.additionalInfo());
     }
 
     static TicketStatusHistoryView history(TicketStatusHistory row) {

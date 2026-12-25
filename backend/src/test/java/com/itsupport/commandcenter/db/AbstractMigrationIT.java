@@ -50,7 +50,7 @@ abstract class AbstractMigrationIT {
     static final List<String> FULL_TEXT_INDEXES =
             List.of("ix_tickets_search", "ix_investigations_search", "ix_resolutions_search", "ix_ka_search");
 
-    static final int LATEST_VERSION = 11;
+    static final int LATEST_VERSION = 12;
 
     /** Words of a ticket, an investigation and a resolution stored before V10. */
     private static final String TICKET_WORD_BEFORE_V10 = randomWord();
@@ -1031,6 +1031,44 @@ abstract class AbstractMigrationIT {
             assertThat(countFullTextMatches(connection, "tickets", "subject")).isZero();
             assertThat(countFullTextMatches(connection, "ticket_investigations", "findings")).isZero();
             assertThat(countFullTextMatches(connection, "ticket_resolutions", "summary")).isZero();
+        }
+    }
+
+    // ---- V12: ticket import ----
+
+    @Test
+    void importFieldsAreOptionalAndTypesAndKindsAreChecked() throws SQLException {
+        try (Connection connection = connect(); Statement statement = connection.createStatement()) {
+            assertThat(columnsOf(connection, "tickets")).contains("requester_email", "entity_name",
+                    "support_technician", "delay_state", "release_number", "additional_info");
+            // The ticket stored before V10 kept its row and has none of the new values.
+            assertThat(readStrings(connection, "SELECT COUNT(*) FROM tickets WHERE description LIKE '%"
+                    + TICKET_WORD_BEFORE_V10 + "' AND requester_email IS NULL AND additional_info IS NULL"))
+                    .containsExactly("1");
+
+            UUID userId = UUID.randomUUID();
+            insertUser(connection, userId, "user-" + UUID.randomUUID(), "OWNER");
+            // A file name no other test uses finds this job.
+            String name = "v12-" + userId + ".json";
+            UUID job = insertImportJob(connection, userId, "PREVIEWED", null, 1, 1, 0);
+            insertImportRow(connection, job, 1, "VALID", null);
+            try (PreparedStatement rename = connection.prepareStatement(
+                    "UPDATE import_jobs SET file_name = ?, file_type = 'JSON' WHERE id = ?")) {
+                rename.setString(1, name);
+                setUuid(rename, 2, job);
+                assertThat(rename.executeUpdate()).isEqualTo(1);
+            }
+            String thisJob = " WHERE file_name = '" + name + "'";
+            assertThatThrownBy(() -> statement.executeUpdate("UPDATE import_jobs SET file_type = 'PDF'" + thisJob))
+                    .as("unknown file type")
+                    .isInstanceOf(SQLException.class);
+            String itsRow = " WHERE import_job_id IN (SELECT id FROM import_jobs" + thisJob + ")";
+            assertThat(statement.executeUpdate("UPDATE import_job_rows SET change_kind = 'REOPENED'" + itsRow))
+                    .isEqualTo(1);
+            assertThatThrownBy(() -> statement.executeUpdate(
+                            "UPDATE import_job_rows SET change_kind = 'DELETED'" + itsRow))
+                    .as("unknown change kind")
+                    .isInstanceOf(SQLException.class);
         }
     }
 

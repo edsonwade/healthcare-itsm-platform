@@ -34,5 +34,6 @@ public record TicketView(
         String createdBy,
         Instant updatedAt,
         String updatedBy,
-        long version) {
+        long version,
+        TicketSourceView source) {
 }
