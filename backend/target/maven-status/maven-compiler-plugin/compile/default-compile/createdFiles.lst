@@ -2,6 +2,7 @@ com\itsupport\commandcenter\knowledge\domain\KnowledgeArticleTicket.class
 com\itsupport\commandcenter\identity\application\CurrentUserQueryService.class
 com\itsupport\commandcenter\identity\domain\Role.class
 com\itsupport\commandcenter\identity\application\AuthenticationFailedException.class
+com\itsupport\commandcenter\analytics\application\PerformanceView$Score.class
 com\itsupport\commandcenter\CommandCenterApplication.class
 com\itsupport\commandcenter\ticket\domain\AttachmentType.class
 com\itsupport\commandcenter\ticket\application\command\CommentCommands$AddCommentCommand.class
@@ -16,6 +17,7 @@ com\itsupport\commandcenter\catalog\api\dto\CreateTagRequest.class
 com\itsupport\commandcenter\identity\api\dto\LoginRequest.class
 com\itsupport\commandcenter\knowledge\domain\ArticleStatus.class
 com\itsupport\commandcenter\ticket\application\TicketSpecifications.class
+com\itsupport\commandcenter\analytics\application\ScoreConfigCommandService.class
 com\itsupport\commandcenter\sla\api\dto\SaveSlaCalendarRequest.class
 com\itsupport\commandcenter\ticket\application\TicketQueryService.class
 com\itsupport\commandcenter\ticket\domain\FavoriteRepository.class
@@ -23,9 +25,12 @@ com\itsupport\commandcenter\shared\error\ApplicationException.class
 com\itsupport\commandcenter\resolution\domain\ResolutionCycle.class
 com\itsupport\commandcenter\catalog\application\command\UpdateCategoryCommand.class
 com\itsupport\commandcenter\catalog\domain\Priority.class
+com\itsupport\commandcenter\analytics\application\PerformanceView$Workload.class
 com\itsupport\commandcenter\ticket\domain\TicketTagRepository.class
 com\itsupport\commandcenter\sla\application\SlaTrackingCommandService.class
+com\itsupport\commandcenter\analytics\domain\ScoreInputs.class
 com\itsupport\commandcenter\ticket\domain\TicketTag$Key.class
+com\itsupport\commandcenter\analytics\application\PerformanceView$PriorityCompliance.class
 com\itsupport\commandcenter\resolution\domain\ResolutionText.class
 com\itsupport\commandcenter\resolution\api\dto\ReopeningDtos$ResolutionSummaryResponse.class
 com\itsupport\commandcenter\shared\persistence\CreationAuditedEntity.class
@@ -63,6 +68,8 @@ com\itsupport\commandcenter\investigation\application\InvestigationQueryService.
 com\itsupport\commandcenter\analytics\application\DashboardReadPort$ResolutionRow.class
 com\itsupport\commandcenter\sla\application\SlaCalendarCommandService.class
 com\itsupport\commandcenter\ticket\application\TicketAttachmentView.class
+com\itsupport\commandcenter\analytics\application\PerformanceView$Resolution.class
+com\itsupport\commandcenter\analytics\application\port\PerformanceReadPort$ResolvedCycle.class
 com\itsupport\commandcenter\identity\application\command\LoginCommand.class
 com\itsupport\commandcenter\investigation\application\InvestigationSessionStopped.class
 com\itsupport\commandcenter\resolution\api\dto\ReopeningDtos$PreviousCycleResponse.class
@@ -79,6 +86,7 @@ com\itsupport\commandcenter\ticket\domain\TicketTag.class
 com\itsupport\commandcenter\sla\domain\SlaTracking.class
 com\itsupport\commandcenter\knowledge\api\dto\ArticleDtos$ArticleSummaryResponse.class
 com\itsupport\commandcenter\search\application\query\SearchSource.class
+com\itsupport\commandcenter\analytics\application\PerformanceCalculator.class
 com\itsupport\commandcenter\analytics\application\DashboardView$Filters.class
 com\itsupport\commandcenter\realtime\api\dto\ServerEventResponse.class
 com\itsupport\commandcenter\search\api\dto\SimilarTicketResponse$ArticleResponse.class
@@ -98,12 +106,14 @@ com\itsupport\commandcenter\shared\error\GlobalExceptionHandler.class
 com\itsupport\commandcenter\investigation\domain\InvestigationSession.class
 com\itsupport\commandcenter\resolution\api\dto\ResolutionDtos$CycleResponse.class
 com\itsupport\commandcenter\realtime\application\ServerEventHub.class
+com\itsupport\commandcenter\analytics\application\command\PublishScoreConfigCommand.class
 com\itsupport\commandcenter\search\api\SearchController.class
 com\itsupport\commandcenter\ticket\application\FavoriteCommandService.class
 com\itsupport\commandcenter\audit\application\ClientAddressPort.class
 com\itsupport\commandcenter\sla\application\SlaPolicyCommandService.class
 com\itsupport\commandcenter\ticket\application\TicketViews.class
 com\itsupport\commandcenter\identity\application\OwnerBootstrapProperties.class
+com\itsupport\commandcenter\analytics\domain\ScoreCalculator.class
 com\itsupport\commandcenter\sla\application\SlaClocks.class
 com\itsupport\commandcenter\investigation\application\TicketStageEventListener.class
 com\itsupport\commandcenter\audit\application\SecurityEventAuditListener.class
@@ -112,6 +122,7 @@ com\itsupport\commandcenter\catalog\application\TagView.class
 com\itsupport\commandcenter\resolution\api\dto\ReopeningDtos$ReopenTicketRequest.class
 com\itsupport\commandcenter\analytics\application\DashboardQueryService.class
 com\itsupport\commandcenter\resolution\application\ReopenedTicketViews$OriginalProblem.class
+com\itsupport\commandcenter\analytics\domain\PerformanceScoreConfigRepository.class
 com\itsupport\commandcenter\identity\api\AuthController$ProblemResponse.class
 com\itsupport\commandcenter\investigation\application\InvestigationViews$TimeEntryView.class
 com\itsupport\commandcenter\sla\application\command\SaveSlaCalendarCommand$WorkingHours.class
@@ -129,6 +140,7 @@ com\itsupport\commandcenter\knowledge\domain\ArticleText.class
 com\itsupport\commandcenter\knowledge\infrastructure\ArticleSearchPostgresAdapter.class
 com\itsupport\commandcenter\knowledge\infrastructure\ArticleSearchOracleAdapter.class
 com\itsupport\commandcenter\resolution\application\ReopenedTicketViews$ReopenedTicketView.class
+com\itsupport\commandcenter\analytics\domain\ScoreWeights.class
 com\itsupport\commandcenter\ticket\api\dto\CommentRequests.class
 com\itsupport\commandcenter\ticket\api\dto\UpdateTicketRequest.class
 com\itsupport\commandcenter\knowledge\domain\KnowledgeArticleRepository.class
@@ -156,6 +168,8 @@ com\itsupport\commandcenter\resolution\application\command\ReopenTicketCommand.c
 com\itsupport\commandcenter\analytics\api\dto\DashboardResponse.class
 com\itsupport\commandcenter\ticket\application\TicketView.class
 com\itsupport\commandcenter\knowledge\application\ArticleViews$ArticleView.class
+com\itsupport\commandcenter\analytics\application\PerformanceView$Sla.class
+com\itsupport\commandcenter\analytics\domain\ScoreComponent.class
 com\itsupport\commandcenter\investigation\api\dto\InvestigationResponses$TimeEntryResponse.class
 com\itsupport\commandcenter\investigation\api\dto\InvestigationRequests.class
 com\itsupport\commandcenter\audit\domain\AuditLogRepository.class
@@ -169,8 +183,11 @@ com\itsupport\commandcenter\catalog\application\CategoryView.class
 com\itsupport\commandcenter\analytics\application\DashboardReadPort$TicketRow.class
 com\itsupport\commandcenter\analytics\api\DashboardController.class
 com\itsupport\commandcenter\analytics\application\DashboardView$MonthlyActivity.class
+com\itsupport\commandcenter\analytics\application\port\PerformanceReadPort$TicketFilter.class
 com\itsupport\commandcenter\knowledge\api\dto\ArticleDtos.class
 com\itsupport\commandcenter\identity\domain\PasswordPolicy.class
+com\itsupport\commandcenter\analytics\application\query\PerformanceQuery.class
+com\itsupport\commandcenter\analytics\domain\PerformancePeriod.class
 com\itsupport\commandcenter\search\domain\SimilarityScore.class
 com\itsupport\commandcenter\sla\domain\SlaPolicyTerms.class
 com\itsupport\commandcenter\investigation\api\dto\InvestigationRequests$UpdateInvestigationRequest.class
@@ -182,6 +199,8 @@ com\itsupport\commandcenter\realtime\application\ServerEvent.class
 com\itsupport\commandcenter\search\application\SearchQueryService.class
 com\itsupport\commandcenter\sla\domain\SlaTimingMode.class
 com\itsupport\commandcenter\catalog\domain\PriorityRepository.class
+com\itsupport\commandcenter\analytics\domain\ScoreInputs$SlaTally.class
+com\itsupport\commandcenter\analytics\application\PerformanceView$ScorePart.class
 com\itsupport\commandcenter\knowledge\infrastructure\NativeArticleSearch.class
 com\itsupport\commandcenter\investigation\application\InvestigationCommandService.class
 com\itsupport\commandcenter\sla\domain\SlaPolicySelector.class
@@ -218,6 +237,7 @@ com\itsupport\commandcenter\ticket\application\command\CommentCommands$EditComme
 com\itsupport\commandcenter\catalog\application\CatalogViews.class
 com\itsupport\commandcenter\realtime\application\ServerEventSink.class
 com\itsupport\commandcenter\investigation\domain\InvestigationSessionRepository.class
+com\itsupport\commandcenter\analytics\domain\ScoreWeights$1.class
 com\itsupport\commandcenter\sla\application\SlaQueryService.class
 com\itsupport\commandcenter\ticket\domain\TicketAttachmentRepository.class
 com\itsupport\commandcenter\identity\application\TokenPurgeService.class
@@ -243,8 +263,10 @@ com\itsupport\commandcenter\sla\domain\SlaEvaluation.class
 com\itsupport\commandcenter\ticket\domain\TicketCommentRepository.class
 com\itsupport\commandcenter\ticket\application\TicketAttachmentQueryService.class
 com\itsupport\commandcenter\search\api\dto\SimilarTicketResponse$MatchResponse.class
+com\itsupport\commandcenter\analytics\application\ScoreConfigQueryService.class
 com\itsupport\commandcenter\sla\application\command\PublishSlaPolicyCommand.class
 com\itsupport\commandcenter\audit\application\SecurityEventAuditListener$1.class
+com\itsupport\commandcenter\analytics\domain\PerformanceTrend.class
 com\itsupport\commandcenter\analytics\application\DashboardView$SlaRisk.class
 com\itsupport\commandcenter\sla\application\SlaClocks$Context.class
 com\itsupport\commandcenter\catalog\api\TagController.class
@@ -252,21 +274,27 @@ com\itsupport\commandcenter\identity\application\AccessTokenIssuer$AccessTokenCl
 com\itsupport\commandcenter\analytics\application\DashboardView$TrendPoint.class
 com\itsupport\commandcenter\catalog\application\command\CreateCategoryCommand.class
 com\itsupport\commandcenter\sla\application\TicketSlaView.class
+com\itsupport\commandcenter\analytics\application\PerformanceView.class
 com\itsupport\commandcenter\sla\application\command\SaveSlaCalendarCommand$HolidayEntry.class
 com\itsupport\commandcenter\config\security\SecurityConfig.class
 com\itsupport\commandcenter\resolution\application\ReopenedTicketViews$InvestigationSummary.class
+com\itsupport\commandcenter\analytics\domain\PerformanceScore$Part.class
 com\itsupport\commandcenter\sla\infrastructure\JpaResolutionCycleAdapter.class
 com\itsupport\commandcenter\resolution\application\ReopenedTicketViews$SlaPerformance.class
 com\itsupport\commandcenter\analytics\api\dto\DashboardResponse$Resolution.class
+com\itsupport\commandcenter\analytics\application\PerformanceQueryService.class
 com\itsupport\commandcenter\identity\domain\RevokedAccessToken.class
 com\itsupport\commandcenter\knowledge\infrastructure\JpaTicketInvestigationAdapter.class
 com\itsupport\commandcenter\resolution\api\dto\ResolutionDtos.class
+com\itsupport\commandcenter\analytics\domain\PerformanceScoreConfig.class
 com\itsupport\commandcenter\ticket\infrastructure\FileSystemAttachmentStorageAdapter.class
+com\itsupport\commandcenter\analytics\application\ScoreConfigView.class
 com\itsupport\commandcenter\investigation\application\command\InvestigationCommands$UpdateInvestigationCommand.class
 com\itsupport\commandcenter\ticket\domain\AttachmentType$Signature.class
 com\itsupport\commandcenter\search\api\dto\SearchHitResponse$TicketResponse.class
 com\itsupport\commandcenter\knowledge\domain\KnowledgeArticle.class
 com\itsupport\commandcenter\resolution\infrastructure\JpaResolutionContextAdapter.class
+com\itsupport\commandcenter\analytics\application\port\PerformanceReadPort$OpenTickets.class
 com\itsupport\commandcenter\config\security\JwtConfig.class
 com\itsupport\commandcenter\investigation\domain\InvestigationStatus.class
 com\itsupport\commandcenter\knowledge\domain\KnowledgeArticleTicketRepository.class
@@ -319,6 +347,7 @@ com\itsupport\commandcenter\knowledge\application\TicketArticleText.class
 com\itsupport\commandcenter\sla\domain\SlaPolicy.class
 com\itsupport\commandcenter\sla\application\SlaTicketEventListener.class
 com\itsupport\commandcenter\identity\application\command\ChangePasswordCommand.class
+com\itsupport\commandcenter\analytics\domain\PerformanceScore.class
 com\itsupport\commandcenter\sla\domain\SlaTrackingRepository.class
 com\itsupport\commandcenter\catalog\api\CategoryController.class
 com\itsupport\commandcenter\catalog\api\dto\TagRequests.class
@@ -347,6 +376,7 @@ com\itsupport\commandcenter\resolution\domain\ResolutionCycleRepository.class
 com\itsupport\commandcenter\investigation\api\dto\InvestigationResponses.class
 com\itsupport\commandcenter\sla\domain\SlaState.class
 com\itsupport\commandcenter\ticket\domain\Favorite.class
+com\itsupport\commandcenter\analytics\application\PerformanceView$PeriodCount.class
 com\itsupport\commandcenter\ticket\application\TicketStatusChanged.class
 com\itsupport\commandcenter\sla\application\SlaStateChanged.class
 com\itsupport\commandcenter\ticket\domain\TicketLifecycle.class
@@ -376,6 +406,7 @@ com\itsupport\commandcenter\search\application\port\SimilarTicketsPort.class
 com\itsupport\commandcenter\sla\domain\SlaDeadlineCalculator.class
 com\itsupport\commandcenter\investigation\domain\InvestigationText.class
 com\itsupport\commandcenter\search\api\SimilarTicketsController.class
+com\itsupport\commandcenter\analytics\infrastructure\PerformanceReadAdapter.class
 com\itsupport\commandcenter\investigation\application\command\InvestigationCommands$CompleteInvestigationCommand.class
 com\itsupport\commandcenter\identity\application\PasswordCommandService.class
 com\itsupport\commandcenter\identity\application\AuthTokens.class
@@ -383,6 +414,8 @@ com\itsupport\commandcenter\knowledge\api\dto\ArticleDtos$RelatedTicketResponse.
 com\itsupport\commandcenter\ticket\application\query\TicketSearchQuery.class
 com\itsupport\commandcenter\resolution\application\ResolutionViews.class
 com\itsupport\commandcenter\ticket\domain\EasyVistaReference.class
+com\itsupport\commandcenter\analytics\domain\PriorityWeights.class
+com\itsupport\commandcenter\analytics\application\port\PerformanceReadPort.class
 com\itsupport\commandcenter\identity\application\AuthProperties$Lockout.class
 com\itsupport\commandcenter\resolution\infrastructure\JpaReopenedTicketReadAdapter.class
 com\itsupport\commandcenter\ticket\domain\TicketStatusHistoryRepository.class
@@ -407,6 +440,7 @@ com\itsupport\commandcenter\identity\application\command\LogoutCommand.class
 com\itsupport\commandcenter\knowledge\application\query\ArticleSearchQuery.class
 com\itsupport\commandcenter\search\application\port\SearchPort$HitRow.class
 com\itsupport\commandcenter\resolution\api\dto\ReopeningDtos.class
+com\itsupport\commandcenter\analytics\application\PerformanceView$Quality.class
 com\itsupport\commandcenter\search\application\SimilarTicketsQueryService.class
 com\itsupport\commandcenter\sla\domain\SlaPolicyRepository.class
 com\itsupport\commandcenter\resolution\api\dto\ResolutionDtos$ResolutionResponse.class
@@ -418,6 +452,7 @@ com\itsupport\commandcenter\analytics\application\DashboardView$FrequentSolution
 com\itsupport\commandcenter\identity\api\AuthController.class
 com\itsupport\commandcenter\ticket\domain\AttachmentType$Signature$3.class
 com\itsupport\commandcenter\identity\domain\RefreshTokenRepository.class
+com\itsupport\commandcenter\analytics\application\query\PerformanceQuery$ResolutionStatus.class
 com\itsupport\commandcenter\investigation\application\InvestigationViews$InvestigationView.class
 com\itsupport\commandcenter\config\security\ProblemSecurityHandlers.class
 com\itsupport\commandcenter\identity\application\AccessTokenValidationService.class
