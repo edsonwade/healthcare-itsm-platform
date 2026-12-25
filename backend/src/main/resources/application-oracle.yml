@@ -1,8 +1,16 @@
 # Oracle vendor profile (compatibility target, ADR-003).
-# The base application.yml already reads the same variables; this profile only states the vendor.
+# The base application.yml already reads the same variables; this profile states the vendor and how
+# Hibernate stores booleans there.
 # Connection values come only from environment variables; no defaults for credentials.
 spring:
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+  jpa:
+    properties:
+      hibernate:
+        type:
+          # The migrations store booleans as NUMBER(1). On Oracle 23 Hibernate expects BOOLEAN and
+          # refuses to start; TINYINT makes it use a number. BIT does not work: it still means BOOLEAN.
+          preferred_boolean_jdbc_type: TINYINT

@@ -49,12 +49,17 @@ abstract class AbstractMigrationIT {
     static final List<String> FULL_TEXT_INDEXES =
             List.of("ix_tickets_search", "ix_investigations_search", "ix_resolutions_search", "ix_ka_search");
 
-    static final int LATEST_VERSION = 8;
+    static final int LATEST_VERSION = 9;
+
+    /** An article stored before V9, with a word only its workaround holds. */
+    private static final UUID ARTICLE_BEFORE_V9 = UUID.randomUUID();
+    private static final String WORD_BEFORE_V9 = randomWord();
 
     /** Seeded by V2 (fixed P1-P5 rows); used as SLA policy targets in the tests. */
     static final UUID PRIORITY_P1 = UUID.fromString("01938f00-0000-7000-8000-000000000001");
     static final UUID PRIORITY_P2 = UUID.fromString("01938f00-0000-7000-8000-000000000002");
 
+    private int migrationsBeforeV9;
     private MigrateResult migrateResult;
 
     /** Flyway vendor folder: {@code postgresql} or {@code oracle}. */
@@ -95,10 +100,20 @@ abstract class AbstractMigrationIT {
     @BeforeAll
     void migrateEmptyDatabase() throws SQLException {
         prepareDatabase();
-        migrateResult = Flyway.configure()
+        // Stops before V9, which rebuilds the article search, to put an article in its way.
+        migrationsBeforeV9 = migrateTo("8").migrationsExecuted;
+        try (Connection connection = connect()) {
+            insertArticle(connection, ARTICLE_BEFORE_V9, "DRAFT", null, "Clear the queue " + WORD_BEFORE_V9);
+        }
+        migrateResult = migrateTo("latest");
+    }
+
+    private MigrateResult migrateTo(String target) {
+        return Flyway.configure()
                 .dataSource(jdbcUrl(), dbUser(), dbSecret())
                 .locations("classpath:db/migration/common", "classpath:db/migration/" + vendor())
                 .cleanDisabled(true)
+                .target(target)
                 .load()
                 .migrate();
     }
@@ -110,7 +125,7 @@ abstract class AbstractMigrationIT {
     @Test
     void migratesEmptyDatabaseToLatestVersion() {
         assertThat(migrateResult.success).isTrue();
-        assertThat(migrateResult.migrationsExecuted).isEqualTo(LATEST_VERSION);
+        assertThat(migrationsBeforeV9 + migrateResult.migrationsExecuted).isEqualTo(LATEST_VERSION);
         assertThat(migrateResult.targetSchemaVersion).isEqualTo(String.valueOf(LATEST_VERSION));
     }
 
@@ -942,6 +957,28 @@ abstract class AbstractMigrationIT {
             assertThat(countFullTextMatches(connection, "ticket_resolutions", resolutionWord)).isEqualTo(1);
             assertThat(countFullTextMatches(connection, "knowledge_articles", articleWord)).isEqualTo(1);
             assertThat(countFullTextMatches(connection, "tickets", randomWord())).isZero();
+        }
+    }
+
+    // ---- V9: knowledge article fields ----
+
+    @Test
+    void articleFieldsMigrationKeepsAndReindexesStoredArticles() throws SQLException {
+        try (Connection connection = connect();
+                PreparedStatement statement = connection.prepareStatement("SELECT title, solution, workaround,"
+                        + " symptoms, technical_environment, troubleshooting_steps FROM knowledge_articles"
+                        + " WHERE id = ?")) {
+            setUuid(statement, 1, ARTICLE_BEFORE_V9);
+            try (ResultSet row = statement.executeQuery()) {
+                assertThat(row.next()).isTrue();
+                assertThat(row.getString("title")).isEqualTo("Printer queue stuck");
+                assertThat(row.getString("solution")).isEqualTo("Restart the spooler service.");
+                assertThat(row.getString("workaround")).isEqualTo("Clear the queue " + WORD_BEFORE_V9);
+                assertThat(row.getString("symptoms")).isNull();
+                assertThat(row.getString("technical_environment")).isNull();
+                assertThat(row.getString("troubleshooting_steps")).isNull();
+            }
+            assertThat(countFullTextMatches(connection, "knowledge_articles", WORD_BEFORE_V9)).isEqualTo(1);
         }
     }
 
