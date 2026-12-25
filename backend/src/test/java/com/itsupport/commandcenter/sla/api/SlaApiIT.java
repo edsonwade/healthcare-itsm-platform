@@ -16,7 +16,6 @@ import com.itsupport.commandcenter.identity.domain.AppUser;
 import com.itsupport.commandcenter.identity.domain.AppUserRepository;
 import com.itsupport.commandcenter.identity.domain.Role;
 import com.itsupport.commandcenter.identity.domain.TokenHashing;
-import com.itsupport.commandcenter.sla.application.SlaTrackingCommandService;
 import com.itsupport.commandcenter.support.PostgresTestDatabase;
 import com.itsupport.commandcenter.ticket.application.TicketCommandService;
 import com.itsupport.commandcenter.ticket.application.TicketView;
@@ -83,8 +82,6 @@ class SlaApiIT {
     private JdbcTemplate jdbc;
     @Autowired
     private TicketCommandService tickets;
-    @Autowired
-    private SlaTrackingCommandService trackings;
 
     private final List<UUID> userIds = new ArrayList<>();
     private final List<UUID> ticketIds = new ArrayList<>();
@@ -276,10 +273,19 @@ class SlaApiIT {
         mockMvc.perform(authorized(get("/api/v1/tickets/" + UUID.randomUUID() + "/sla"), viewer))
                 .andExpect(status().isNotFound());
 
-        TicketView ticket = register("P1");
-        mockMvc.perform(authorized(get("/api/v1/tickets/" + ticket.id() + "/sla"), viewer))
+        // No policy when the cycle started: tracked as NOT_CONFIGURED.
+        TicketView unconfigured = register("P1");
+        mockMvc.perform(authorized(get("/api/v1/tickets/" + unconfigured.id() + "/sla"), viewer))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.ticketId").value(ticket.id().toString()))
+                .andExpect(jsonPath("$.current.state").value("NOT_CONFIGURED"))
+                .andExpect(jsonPath("$.current.policyId").value(nullValue()))
+                .andExpect(jsonPath("$.current.deadlineAt").value(nullValue()))
+                .andExpect(jsonPath("$.previousCycles", hasSize(0)));
+        // A ticket registered before its SLA was tracked has no tracking row.
+        jdbc.update("DELETE FROM sla_tracking WHERE ticket_id = ?", unconfigured.id());
+        mockMvc.perform(authorized(get("/api/v1/tickets/" + unconfigured.id() + "/sla"), viewer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ticketId").value(unconfigured.id().toString()))
                 .andExpect(jsonPath("$.current").value(nullValue()))
                 .andExpect(jsonPath("$.clockRunning").value(false))
                 .andExpect(jsonPath("$.previousCycles", hasSize(0)))
@@ -289,23 +295,21 @@ class SlaApiIT {
         UUID calendarId = createCalendar("All day " + suffix, false, allWeek());
         UUID policyId = track(read(mockMvc.perform(json(put(POLICIES), owner, policy("P1", calendarId, "BUSINESS",
                 86_400, 75, 90, "[]"))).andExpect(status().isOk())));
-        // The version must already be in effect at the (past) cycle starts below.
+        // The version must already be in effect when the ticket was received (3 hours ago).
         jdbc.update("UPDATE sla_policies SET effective_from = ? WHERE id = ?",
                 Timestamp.from(Instant.now().minus(1, ChronoUnit.DAYS)), policyId);
 
-        Instant firstStart = Instant.now().minus(2, ChronoUnit.HOURS).truncatedTo(ChronoUnit.MICROS);
-        // Cycle 1 was opened by registration; resolving closes it (TASK-033).
-        UUID firstCycle = jdbc.queryForObject("SELECT id FROM ticket_resolution_cycles WHERE ticket_id = ?"
-                + " AND closed_at IS NULL", UUID.class, ticket.id());
-        asOwner(() -> trackings.startCycle(ticket.id(), firstCycle, "P1", firstStart));
+        // Registration, resolution and reopening drive the cycles and their clocks.
+        TicketView ticket = register("P1");
+        UUID firstCycle = openCycle(ticket.id());
         TicketView resolved = asOwner(() -> tickets.changeStatus(new ChangeTicketStatusCommand(ticket.id(),
                 ticket.version(), TicketStatus.RESOLVED, "fixed", null)));
-        // Reopening opens the next cycle only with TASK-035: the test opens cycle 2 itself.
         asOwner(() -> tickets.changeStatus(new ChangeTicketStatusCommand(ticket.id(), resolved.version(),
                 TicketStatus.REOPENED, "came back", null)));
-        Instant secondStart = Instant.now().minus(1, ChronoUnit.HOURS).truncatedTo(ChronoUnit.MICROS);
-        UUID secondCycle = cycle(ticket.id(), 2, secondStart, "came back");
-        asOwner(() -> trackings.startCycle(ticket.id(), secondCycle, "P1", secondStart));
+        UUID secondCycle = openCycle(ticket.id());
+        assertThat(secondCycle).isNotEqualTo(firstCycle);
+        Instant secondStart = jdbc.queryForObject("SELECT opened_at FROM ticket_resolution_cycles WHERE id = ?",
+                Timestamp.class, secondCycle).toInstant();
 
         JsonNode sla = read(mockMvc.perform(authorized(get("/api/v1/tickets/" + ticket.id() + "/sla"), viewer))
                 .andExpect(status().isOk())
@@ -323,7 +327,9 @@ class SlaApiIT {
         long remaining = current.get("remainingSeconds").asLong();
         long consumed = current.get("consumedSeconds").asLong();
         assertThat(remaining + consumed).isEqualTo(86_400);
-        assertThat(consumed).isBetween(3600L, 3600L + 120);
+        // The new cycle has the full target; the three hours of the first one stay with it.
+        assertThat(consumed).isBetween(0L, 120L);
+        assertThat(sla.get("previousCycles").get(0).get("consumedSeconds").asLong()).isBetween(10_800L, 10_920L);
         assertThat(current.get("consumedPct").asInt()).isEqualTo((int) (consumed * 100 / 86_400));
         assertThat(Instant.parse(sla.get("nextWorkingTransitionAt").asText())).isEqualTo(
                 LocalDate.ofInstant(serverTime, ZoneOffset.UTC).plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant());
@@ -380,13 +386,9 @@ class SlaApiIT {
         return ticket;
     }
 
-    private UUID cycle(UUID ticketId, int number, Instant openedAt, String reopenReason) {
-        UUID id = UUID.randomUUID();
-        Timestamp at = Timestamp.from(openedAt);
-        jdbc.update("INSERT INTO ticket_resolution_cycles (id, ticket_id, cycle_number, opened_at, reopen_reason,"
-                + " created_at, created_by, updated_at, updated_by, version)"
-                + " VALUES (?, ?, ?, ?, ?, ?, 'test', ?, 'test', 0)", id, ticketId, number, at, reopenReason, at, at);
-        return id;
+    private UUID openCycle(UUID ticketId) {
+        return jdbc.queryForObject("SELECT id FROM ticket_resolution_cycles WHERE ticket_id = ? AND closed_at IS NULL",
+                UUID.class, ticketId);
     }
 
     private <T> T asOwner(java.util.function.Supplier<T> action) {

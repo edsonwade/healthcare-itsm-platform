@@ -17,5 +17,8 @@ public interface ResolutionCycleRepository extends Repository<ResolutionCycle, U
     /** The cycle being worked on now (at most one, {@code ux_cycles_open}). */
     Optional<ResolutionCycle> findByTicketIdAndClosedAtIsNull(UUID ticketId);
 
+    /** The newest cycle, open or closed. */
+    Optional<ResolutionCycle> findFirstByTicketIdOrderByCycleNumberDesc(UUID ticketId);
+
     List<ResolutionCycle> findAllByTicketIdOrderByCycleNumberAsc(UUID ticketId);
 }
