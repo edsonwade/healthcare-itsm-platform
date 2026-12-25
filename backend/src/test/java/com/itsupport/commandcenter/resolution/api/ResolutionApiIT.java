@@ -19,13 +19,17 @@ import com.itsupport.commandcenter.identity.domain.AppUser;
 import com.itsupport.commandcenter.identity.domain.AppUserRepository;
 import com.itsupport.commandcenter.identity.domain.Role;
 import com.itsupport.commandcenter.identity.domain.TokenHashing;
+import com.itsupport.commandcenter.resolution.application.ReopenTicketService;
+import com.itsupport.commandcenter.resolution.application.ResolutionViews.CycleView;
+import com.itsupport.commandcenter.resolution.application.TicketReopened;
+import com.itsupport.commandcenter.resolution.application.command.ReopenTicketCommand;
 import com.itsupport.commandcenter.shared.error.DomainRuleViolationException;
 import com.itsupport.commandcenter.sla.application.SlaPolicyCommandService;
-import com.itsupport.commandcenter.sla.application.SlaTrackingCommandService;
 import com.itsupport.commandcenter.sla.application.command.PublishSlaPolicyCommand;
 import com.itsupport.commandcenter.support.MutableClock;
 import com.itsupport.commandcenter.support.PostgresTestDatabase;
 import com.itsupport.commandcenter.ticket.application.TicketCommandService;
+import com.itsupport.commandcenter.ticket.application.TicketQueryService;
 import com.itsupport.commandcenter.ticket.application.TicketView;
 import com.itsupport.commandcenter.ticket.application.command.ArchiveTicketCommand;
 import com.itsupport.commandcenter.ticket.application.command.ChangeTicketStatusCommand;
@@ -42,6 +46,8 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -59,25 +65,31 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * TASK-033: resolution cycles and immutable resolutions on the full application, the real filter
+ * TASK-033 and TASK-035: cycles, immutable resolutions and reopening on the full application, the real filter
  * chain and a PostgreSQL Testcontainer. Registration opens cycle 1; ResolveTicket (the transition to
  * RESOLVED) closes it and records the resolution with its durations and SLA outcome. AC-1: there is
  * no update or delete path for resolutions; AC-2: a correction is a new row that supersedes the old.
+ * Reopening opens the next cycle with its own SLA clock and leaves every earlier cycle as it was;
+ * {@code GET /tickets/reopened} returns the fields of Doc §3.7.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@RecordApplicationEvents
 class ResolutionApiIT {
 
     private static final Instant NOW = Instant.parse("2026-12-22T10:00:00Z");
     private static final Instant RECEIVED = NOW.minus(Duration.ofMinutes(30));
     private static final String CONFIGURED = "P2";
     private static final String UNCONFIGURED = "P5";
+    private static final String REOPENED = "/api/v1/tickets/reopened";
 
     @TestConfiguration(proxyBeanMethods = false)
     static class TestClockConfig {
@@ -108,7 +120,11 @@ class ResolutionApiIT {
     @Autowired
     private SlaPolicyCommandService policies;
     @Autowired
-    private SlaTrackingCommandService trackings;
+    private ReopenTicketService reopening;
+    @Autowired
+    private TicketQueryService ticketQueries;
+    @Autowired
+    private ApplicationEvents events;
     @Autowired
     private MutableClock clock;
 
@@ -140,6 +156,7 @@ class ResolutionApiIT {
             jdbc.update("DELETE FROM ticket_resolutions WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM sla_tracking WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_time_entries WHERE ticket_id = ?", id);
+            jdbc.update("DELETE FROM ticket_investigations WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_resolution_cycles WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM ticket_status_history WHERE ticket_id = ?", id);
             jdbc.update("DELETE FROM tickets WHERE id = ?", id);
@@ -182,16 +199,9 @@ class ResolutionApiIT {
 
     @Test
     void shouldResolveIntoTheCycleWithItsDurationsAndSlaOutcome() throws Exception {
-        UUID policy = asOwner(() -> policies.publish(new PublishSlaPolicyCommand(CONFIGURED, null, "CALENDAR", null,
-                3_600L, true, 75, 90, List.of())).id());
-        policyIds.add(policy);
-        // The version must already be in effect when the cycle starts (at the received instant).
-        jdbc.update("UPDATE sla_policies SET effective_from = ? WHERE id = ?",
-                Timestamp.from(RECEIVED.minus(Duration.ofDays(1))), policy);
+        publishOneHourPolicy();
         TicketView ticket = register(CONFIGURED);
         UUID cycle = openCycle(ticket.id());
-        // No production code starts the SLA clock of a cycle yet (open point): the test starts it.
-        asOwner(() -> trackings.startCycle(ticket.id(), cycle, CONFIGURED, RECEIVED));
 
         clock.advance(Duration.ofMinutes(2));
         TicketView inProgress = move(ticket, TicketStatus.IN_PROGRESS, "Looking at it");
@@ -231,7 +241,7 @@ class ResolutionApiIT {
     }
 
     @Test
-    void shouldRecordNothingWhenAnArchivedResolvedTicketIsRestoredOrHasNoOpenCycle() {
+    void shouldRecordNothingWhenAnArchivedResolvedTicketIsRestored() {
         TicketView ticket = register(UNCONFIGURED);
         TicketView resolved = move(ticket, TicketStatus.RESOLVED, "Replaced the cable");
         assertThat(count("SELECT COUNT(*) FROM ticket_resolutions WHERE ticket_id = ?", ticket.id())).isOne();
@@ -247,12 +257,214 @@ class ResolutionApiIT {
                 archived.version(), "needed", null)));
         assertThat(restored.status()).isEqualTo("RESOLVED");
         assertThat(count("SELECT COUNT(*) FROM ticket_resolutions WHERE ticket_id = ?", ticket.id())).isOne();
-
-        // Reopening opens the next cycle only with TASK-035: resolving again records no second row.
-        TicketView reopened = move(restored, TicketStatus.REOPENED, "Still failing");
-        move(reopened, TicketStatus.RESOLVED, "Replaced the cable again");
-        assertThat(count("SELECT COUNT(*) FROM ticket_resolutions WHERE ticket_id = ?", ticket.id())).isOne();
         assertThat(count("SELECT COUNT(*) FROM ticket_resolution_cycles WHERE ticket_id = ?", ticket.id())).isOne();
+    }
+
+    // ---------------------------------------------------------------- reopening (TASK-035)
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2, 5})
+    void shouldPreserveEveryEarlierCycleAcrossReopenings(int reopenings) throws Exception {
+        UUID policy = publishOneHourPolicy();
+        TicketView ticket = register(CONFIGURED);
+        clock.advance(Duration.ofMinutes(40)); // cycle 1: 30 + 40 minutes, over the one hour target
+
+        for (int round = 1; round <= reopenings; round++) {
+            clock.advance(Duration.ofMinutes(10));
+            TicketView resolved = move(ticket, TicketStatus.RESOLVED, "Fix " + round);
+            List<Map<String, Object>> history = history(ticket.id());
+            clock.advance(Duration.ofMinutes(5));
+            Instant reopenedAt = clock.instant();
+
+            CycleView opened = asOwner(() -> reopening.reopen(new ReopenTicketCommand(resolved.id(),
+                    resolved.version(), "Back again", "Called by phone")));
+
+            assertThat(opened.cycleNumber()).isEqualTo(round + 1);
+            assertThat(opened.openedAt()).isEqualTo(reopenedAt);
+            assertThat(opened.reopenReason()).isEqualTo("Back again");
+            assertThat(opened.id()).isEqualTo(openCycle(ticket.id()));
+            // The new cycle has its own SLA clock with the full target.
+            Map<String, Object> tracking = jdbc.queryForMap("SELECT * FROM sla_tracking WHERE cycle_id = ?",
+                    opened.id());
+            assertThat(tracking.get("policy_id")).isEqualTo(policy);
+            assertThat(tracking.get("sla_state")).isEqualTo("WITHIN_SLA");
+            assertThat(tracking.get("consumed_seconds")).isEqualTo(0L);
+            assertThat(tracking.get("cycle_started_at")).isEqualTo(Timestamp.from(reopenedAt));
+            assertThat(tracking.get("deadline_at")).isEqualTo(Timestamp.from(reopenedAt.plusSeconds(3_600)));
+            // The time in REOPENED counts for the new cycle.
+            assertThat(jdbc.queryForObject("SELECT cycle_id FROM ticket_time_entries WHERE ticket_id = ?"
+                    + " AND exited_at IS NULL", UUID.class, ticket.id())).isEqualTo(opened.id());
+            // Every row of the earlier cycles is exactly as it was before the reopening.
+            assertThat(history(ticket.id())).isEqualTo(history);
+            ticket = asOwner(() -> ticketQueries.ticket(resolved.id()));
+            assertThat(ticket.status()).isEqualTo("REOPENED");
+        }
+
+        assertThat(events.stream(TicketReopened.class)).hasSize(reopenings);
+        SignedIn reader = signIn(Role.VIEWER);
+        JsonNode cycles = read(mockMvc.perform(authorized(get(cycles(ticket.id())), reader))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(reopenings + 1))));
+        for (int i = 0; i < reopenings; i++) {
+            JsonNode cycle = cycles.get(i);
+            assertThat(cycle.get("cycleNumber").asInt()).isEqualTo(i + 1);
+            assertThat(cycle.get("open").asBoolean()).isFalse();
+            assertThat(cycle.get("slaOutcome").asText()).isEqualTo(i == 0 ? "RESOLVED_OUTSIDE_SLA"
+                    : "RESOLVED_WITHIN_SLA");
+            assertThat(cycle.get("resolutions")).hasSize(1);
+            assertThat(cycle.get("resolutions").get(0).get("summary").asText()).isEqualTo("Fix " + (i + 1));
+        }
+        assertThat(cycles.get(reopenings).get("open").asBoolean()).isTrue();
+    }
+
+    @Test
+    void shouldReopenThroughTheApiOnlyWithAReasonAWriterRoleAndTheCurrentVersion() throws Exception {
+        TicketView ticket = register(UNCONFIGURED);
+        String path = "/api/v1/tickets/" + ticket.id() + "/reopenings";
+        String beforeResolving = reopenBody("Back", ticket.version());
+        mockMvc.perform(json(post(path), analyst, beforeResolving)).andExpect(status().isConflict());
+
+        TicketView resolved = move(ticket, TicketStatus.RESOLVED, "Replaced the cable");
+        String body = reopenBody("The link dropped again", resolved.version());
+        mockMvc.perform(json(post(path), null, body)).andExpect(status().isUnauthorized());
+        mockMvc.perform(json(post(path), viewer, body)).andExpect(status().isForbidden());
+        mockMvc.perform(json(post(path), analyst, beforeResolving)).andExpect(status().isConflict());
+        for (String invalid : List.of("{\"version\":" + resolved.version() + "}", reopenBody(" ", resolved.version()),
+                reopenBody("x".repeat(501), resolved.version()), "{\"reason\":\"Back\"}")) {
+            mockMvc.perform(json(post(path), analyst, invalid)).andExpect(status().isBadRequest());
+        }
+        mockMvc.perform(json(post("/api/v1/tickets/" + UUID.randomUUID() + "/reopenings"), analyst, body))
+                .andExpect(status().isNotFound());
+        assertThatThrownBy(() -> move(resolved, TicketStatus.REOPENED, null))
+                .isInstanceOf(DomainRuleViolationException.class);
+        assertThat(count("SELECT COUNT(*) FROM ticket_resolution_cycles WHERE ticket_id = ?", ticket.id())).isOne();
+
+        ResultActions created = mockMvc.perform(json(post(path), analyst, body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.cycleNumber").value(2))
+                .andExpect(jsonPath("$.open").value(true))
+                .andExpect(jsonPath("$.openedAt").value(NOW.toString()))
+                .andExpect(jsonPath("$.reopenReason").value("The link dropped again"))
+                .andExpect(jsonPath("$.resolutions", hasSize(0)));
+        assertThat(created.andReturn().getResponse().getHeader(HttpHeaders.LOCATION)).endsWith(cycles(ticket.id()));
+        mockMvc.perform(json(post(path), analyst, body)).andExpect(status().isConflict());
+        assertThat(count("SELECT COUNT(*) FROM ticket_resolution_cycles WHERE ticket_id = ?", ticket.id()))
+                .isEqualTo(2L);
+    }
+
+    @Test
+    void shouldListReopenedTicketsWithEveryFieldOfTheRequirement() throws Exception {
+        publishOneHourPolicy();
+        register(CONFIGURED); // never reopened: not listed
+        TicketView ticket = register(CONFIGURED);
+        jdbc.update("UPDATE tickets SET description = 'No route to the server', error_message = 'ERR-42' WHERE id = ?",
+                ticket.id());
+        investigate(ticket.id(), "First look", "Nothing yet");
+        clock.advance(Duration.ofMinutes(1));
+        String previousInvestigation = investigate(ticket.id(), "Cable check", "Damaged cable");
+        TicketView resolved = move(ticket, TicketStatus.RESOLVED, "Replaced the cable");
+        Instant resolvedAt = clock.instant();
+        mockMvc.perform(json(post(corrections(resolutionIds(ticket.id()).get(0))), analyst,
+                "{\"summary\":\"Replaced cable and port\",\"rootCause\":\"Bad port\",\"solution\":\"New port\"}"))
+                .andExpect(status().isCreated());
+        clock.advance(Duration.ofMinutes(2));
+        TicketView reopened = move(resolved, TicketStatus.REOPENED, "The link dropped again");
+        Instant reopenedAt = clock.instant();
+
+        JsonNode row = reopenedRow(ticket.id());
+        // EasyVista reference, original problem, status, number of reopenings.
+        assertThat(row.get("easyVistaReference").asText()).isEqualTo(ticket.easyVistaReference());
+        assertThat(row.get("priorityCode").asText()).isEqualTo(CONFIGURED);
+        assertThat(row.get("originalProblem").get("subject").asText()).isEqualTo("Resolution " + suffix);
+        assertThat(row.get("originalProblem").get("description").asText()).isEqualTo("No route to the server");
+        assertThat(row.get("originalProblem").get("errorMessage").asText()).isEqualTo("ERR-42");
+        assertThat(row.get("status").asText()).isEqualTo("REOPENED");
+        assertThat(row.get("reopenCount").asInt()).isEqualTo(1);
+        // Reopening reason and date.
+        assertThat(row.get("reopenReason").asText()).isEqualTo("The link dropped again");
+        assertThat(row.get("reopenedAt").asText()).isEqualTo(reopenedAt.toString());
+        assertThat(row.get("currentCycleId").asText()).isEqualTo(openCycle(ticket.id()).toString());
+        // Previous resolution: the correction in force.
+        JsonNode previous = row.get("previousCycle");
+        assertThat(previous.get("cycleNumber").asInt()).isEqualTo(1);
+        assertThat(previous.get("openedAt").asText()).isEqualTo(RECEIVED.toString());
+        assertThat(previous.get("closedAt").asText()).isEqualTo(resolvedAt.toString());
+        assertThat(previous.get("resolution").get("summary").asText()).isEqualTo("Replaced cable and port");
+        assertThat(previous.get("resolution").get("rootCause").asText()).isEqualTo("Bad port");
+        assertThat(previous.get("resolution").get("solution").asText()).isEqualTo("New port");
+        assertThat(previous.get("resolution").get("resolvedAt").asText()).isEqualTo(resolvedAt.toString());
+        assertThat(previous.get("resolution").get("resolvedBy").asText()).isEqualTo("owner-" + suffix);
+        assertThat(previous.get("resolution").get("calendarSeconds").asLong()).isEqualTo(1_860);
+        // Previous SLA performance.
+        assertThat(previous.get("sla").get("state").asText()).isEqualTo("RESOLVED_WITHIN_SLA");
+        assertThat(previous.get("sla").get("targetSeconds").asLong()).isEqualTo(3_600);
+        assertThat(previous.get("sla").get("consumedSeconds").asLong()).isEqualTo(1_860);
+        assertThat(previous.get("sla").get("waitingSeconds").asLong()).isZero();
+        assertThat(previous.get("sla").get("deadlineAt").asText()).isEqualTo(RECEIVED.plusSeconds(3_600).toString());
+        assertThat(previous.get("sla").get("breachedAt").isNull()).isTrue();
+        // Previous investigation (the newest of that cycle); none in the current cycle yet.
+        assertThat(row.get("previousInvestigation").get("id").asText()).isEqualTo(previousInvestigation);
+        assertThat(row.get("previousInvestigation").get("title").asText()).isEqualTo("Cable check");
+        assertThat(row.get("previousInvestigation").get("findings").asText()).isEqualTo("Damaged cable");
+        assertThat(row.get("previousInvestigation").get("status").asText()).isEqualTo("OPEN");
+        assertThat(row.get("currentInvestigation").isNull()).isTrue();
+
+        // Current investigation and the latest status, once work restarts.
+        String current = investigate(ticket.id(), "Switch check", "Port flapping");
+        TicketView working = move(reopened, TicketStatus.IN_PROGRESS, null);
+        row = reopenedRow(ticket.id());
+        assertThat(row.get("status").asText()).isEqualTo("IN_PROGRESS");
+        assertThat(row.get("currentInvestigation").get("id").asText()).isEqualTo(current);
+
+        // After the next reopening, "previous" is cycle 2.
+        TicketView again = move(working, TicketStatus.RESOLVED, "Replaced the switch");
+        clock.advance(Duration.ofMinutes(1));
+        move(again, TicketStatus.REOPENED, "Third time");
+        row = reopenedRow(ticket.id());
+        assertThat(row.get("reopenCount").asInt()).isEqualTo(2);
+        assertThat(row.get("reopenReason").asText()).isEqualTo("Third time");
+        assertThat(row.get("previousCycle").get("cycleNumber").asInt()).isEqualTo(2);
+        assertThat(row.get("previousCycle").get("resolution").get("summary").asText())
+                .isEqualTo("Replaced the switch");
+        assertThat(row.get("previousInvestigation").get("id").asText()).isEqualTo(current);
+        assertThat(row.get("currentInvestigation").isNull()).isTrue();
+    }
+
+    @Test
+    void shouldPageReopenedTicketsLatestFirstAndKeepTicketsWithoutARecordedFirstCycle() throws Exception {
+        TicketView older = register(UNCONFIGURED);
+        TicketView olderResolved = move(older, TicketStatus.RESOLVED, "Fixed");
+        move(olderResolved, TicketStatus.REOPENED, "Back");
+        // Registered before cycles were recorded: resolved without a cycle, then reopened.
+        TicketView legacy = register(UNCONFIGURED);
+        for (String table : List.of("ticket_time_entries", "sla_tracking", "ticket_resolution_cycles")) {
+            jdbc.update("DELETE FROM " + table + " WHERE ticket_id = ?", legacy.id());
+        }
+        TicketView legacyResolved = move(legacy, TicketStatus.RESOLVED, "Fixed");
+        clock.advance(Duration.ofMinutes(1));
+        move(legacyResolved, TicketStatus.REOPENED, "Back too");
+
+        JsonNode first = read(mockMvc.perform(authorized(get(REOPENED + "?size=1"), viewer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.totalPages").value(2))).get("content").get(0);
+        assertThat(first.get("ticketId").asText()).isEqualTo(legacy.id().toString());
+        assertThat(first.get("reopenCount").asInt()).isEqualTo(1);
+        assertThat(first.get("previousCycle").isNull()).isTrue();
+        assertThat(first.get("previousInvestigation").isNull()).isTrue();
+        JsonNode second = read(mockMvc.perform(authorized(get(REOPENED + "?size=1&page=1"), viewer))
+                .andExpect(status().isOk())).get("content").get(0);
+        assertThat(second.get("ticketId").asText()).isEqualTo(older.id().toString());
+        assertThat(second.get("previousCycle").get("sla").get("state").asText()).isEqualTo("NOT_CONFIGURED");
+        assertThat(second.get("previousCycle").get("sla").get("targetSeconds").isNull()).isTrue();
+        mockMvc.perform(authorized(get(REOPENED + "?page=2"), viewer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)));
+        mockMvc.perform(authorized(get(REOPENED + "?size=200&page=2000000000"), viewer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)));
+        mockMvc.perform(get(REOPENED)).andExpect(status().isUnauthorized());
     }
 
     // ---------------------------------------------------------------- AC-1: no update/delete path
@@ -366,6 +578,46 @@ class ResolutionApiIT {
 
     private static String corrections(UUID id) {
         return resolutionPath(id) + "/corrections";
+    }
+
+    /** CALENDAR, one hour, in effect before the tickets of the test were received. */
+    private UUID publishOneHourPolicy() {
+        UUID policy = asOwner(() -> policies.publish(new PublishSlaPolicyCommand(CONFIGURED, null, "CALENDAR", null,
+                3_600L, true, 75, 90, List.of())).id());
+        policyIds.add(policy);
+        jdbc.update("UPDATE sla_policies SET effective_from = ? WHERE id = ?",
+                Timestamp.from(RECEIVED.minus(Duration.ofDays(1))), policy);
+        return policy;
+    }
+
+    /** Every stored column of the closed cycles, their resolutions and their SLA rows. */
+    private List<Map<String, Object>> history(UUID ticketId) {
+        List<Map<String, Object>> rows = new ArrayList<>();
+        rows.addAll(jdbc.queryForList("SELECT * FROM ticket_resolution_cycles WHERE ticket_id = ?"
+                + " AND closed_at IS NOT NULL ORDER BY cycle_number", ticketId));
+        rows.addAll(jdbc.queryForList("SELECT * FROM ticket_resolutions WHERE ticket_id = ? ORDER BY resolved_at, id",
+                ticketId));
+        rows.addAll(jdbc.queryForList("SELECT * FROM sla_tracking WHERE ticket_id = ? AND resolved_at IS NOT NULL"
+                + " ORDER BY cycle_started_at", ticketId));
+        return rows;
+    }
+
+    private String reopenBody(String reason, long version) throws Exception {
+        return objectMapper.writeValueAsString(Map.of("reason", reason, "version", version));
+    }
+
+    private String investigate(UUID ticketId, String title, String findings) throws Exception {
+        return read(mockMvc.perform(json(post("/api/v1/tickets/" + ticketId + "/investigations"), analyst,
+                objectMapper.writeValueAsString(Map.of("title", title, "findings", findings))))
+                .andExpect(status().isCreated())).get("id").asText();
+    }
+
+    /** The ticket's only row in the reopened tickets page; no other test ticket may be listed. */
+    private JsonNode reopenedRow(UUID ticketId) throws Exception {
+        JsonNode page = read(mockMvc.perform(authorized(get(REOPENED), viewer)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1)));
+        assertThat(page.get("content").get(0).get("ticketId").asText()).isEqualTo(ticketId.toString());
+        return page.get("content").get(0);
     }
 
     private TicketView register(String priority) {

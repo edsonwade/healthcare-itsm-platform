@@ -23,9 +23,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Resolution cycles and the ResolveTicket use case (APPLICATION_ARCHITECTURE.md §3: "entering
- * RESOLVED creates a resolution record and closes the cycle"). Called inside the transaction of the
- * ticket registration or status change, so the cycle, the resolution and the status commit or roll
+ * Resolution cycles behind the ResolveTicket and ReopenTicket use cases (APPLICATION_ARCHITECTURE.md
+ * §3: entering RESOLVED records a resolution and closes the cycle; entering REOPENED needs a reason
+ * and opens a new cycle). Called inside the transaction of the ticket registration or status change, so the cycle, the resolution and the status commit or roll
  * back together. Not callable from the web: only the ticket event listener uses it.
  */
 @Service
@@ -64,13 +64,30 @@ public class ResolutionCycleCommandService {
     }
 
     /**
+     * ReopenTicket: opens the next cycle at {@code at}. Earlier cycles, their resolutions and their
+     * SLA results are left as they are.
+     *
+     * @param reason why the ticket was reopened (required)
+     */
+    public ResolutionCycle openNextCycle(UUID ticketId, String reason, Instant at) {
+        Objects.requireNonNull(ticketId, "ticketId");
+        Objects.requireNonNull(at, "at");
+        ResolutionCycle next = cycles.findFirstByTicketIdOrderByCycleNumberDesc(ticketId)
+                .map(latest -> latest.openNext(ids.next(), reason, at))
+                .orElseGet(() -> ResolutionCycle.openAfterUnrecorded(ids.next(), ticketId, reason, at));
+        ResolutionCycle saved = cycles.saveAndFlush(next);
+        events.publishEvent(new TicketReopened(ticketId, saved.getId(), saved.getCycleNumber(),
+                saved.getReopenReason(), at));
+        return saved;
+    }
+
+    /**
      * ResolveTicket: closes the ticket's open cycle at {@code at} and records its resolution with
      * the calendar duration of the cycle and the SLA result the sla module stored for it (the SLA
      * clock has already been stopped in this transaction).
      *
      * <p>A ticket without an open cycle (registered before cycles were recorded, or reopened before
-     * the reopen use case opens new cycles, TASK-035) is resolved without a resolution row; this is
-     * logged.
+     * reopening opened new ones) is resolved without a resolution row; this is logged.
      *
      * @param summary the resolution summary (the transition reason, required to resolve)
      * @return the recorded resolution, empty when the ticket had no open cycle
