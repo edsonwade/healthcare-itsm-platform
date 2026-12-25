@@ -3,6 +3,7 @@ com\itsupport\commandcenter\ticket\domain\TicketLifecycleTest.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$3.class
 com\itsupport\commandcenter\realtime\api\StreamApiIT$Frame.class
 com\itsupport\commandcenter\sla\application\SlaEvaluationJobTest.class
+com\itsupport\commandcenter\knowledge\KnowledgeOracleIT.class
 com\itsupport\commandcenter\shared\error\ErrorProbeController.class
 com\itsupport\commandcenter\analytics\api\DashboardApiIT$TestClockConfig.class
 com\itsupport\commandcenter\realtime\api\StreamApiIT.class
@@ -19,6 +20,7 @@ com\itsupport\commandcenter\investigation\api\InvestigationApiIT.class
 com\itsupport\archfixture\bad\ticket\domain\TicketWithHttpStatus.class
 com\itsupport\commandcenter\catalog\api\CatalogApiIT.class
 com\itsupport\commandcenter\sla\application\SlaTrackingIT.class
+com\itsupport\commandcenter\knowledge\domain\KnowledgeArticleTest.class
 com\itsupport\commandcenter\realtime\api\StreamApiIT$SseStream.class
 com\itsupport\commandcenter\sla\domain\SlaPolicyTest.class
 com\itsupport\commandcenter\config\OpenApiIT.class
@@ -30,6 +32,7 @@ com\itsupport\archfixture\good\ticket\application\TicketQueryService.class
 com\itsupport\commandcenter\shared\persistence\AppendOnlyTestRecordRepository.class
 com\itsupport\archfixture\bad\catalog\application\CategoryService.class
 com\itsupport\commandcenter\identity\application\OwnerBootstrapServiceTest.class
+com\itsupport\commandcenter\knowledge\infrastructure\OracleTextQueryTest.class
 com\itsupport\archfixture\good\ticket\api\dto\TicketResponse.class
 com\itsupport\commandcenter\sla\domain\SlaCalendarTest.class
 com\itsupport\commandcenter\ticket\domain\AttachmentFileNameTest.class
@@ -37,6 +40,7 @@ com\itsupport\commandcenter\identity\application\PasswordCommandServiceTest.clas
 com\itsupport\commandcenter\realtime\application\TicketEventRelayTest.class
 com\itsupport\commandcenter\sla\domain\BusinessTimeCalculatorTest$BusinessSecondsBetween.class
 com\itsupport\commandcenter\audit\SecurityAuditIT.class
+com\itsupport\commandcenter\knowledge\AbstractKnowledgeIT.class
 com\itsupport\archfixture\bad\audit\application\AuditRecorder.class
 com\itsupport\commandcenter\catalog\domain\CategoryTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\EasyVistaGateway.class
@@ -102,6 +106,7 @@ com\itsupport\commandcenter\sla\api\SlaApiIT.class
 com\itsupport\commandcenter\sla\domain\BusinessCalendarTest.class
 com\itsupport\commandcenter\investigation\api\InvestigationApiIT$TestClockConfig.class
 com\itsupport\commandcenter\identity\domain\IdentityPersistenceIT$TestClockConfig.class
+com\itsupport\commandcenter\knowledge\KnowledgePostgresIT.class
 com\itsupport\commandcenter\CommandCenterApplicationTests.class
 com\itsupport\commandcenter\identity\application\AuthPropertiesTest.class
 com\itsupport\commandcenter\sla\domain\SlaTrackingTest.class
@@ -124,7 +129,9 @@ com\itsupport\archfixture\bad\config\PricingService.class
 com\itsupport\commandcenter\identity\domain\PasswordPolicyTest.class
 com\itsupport\commandcenter\catalog\application\CatalogQueryServiceTest.class
 com\itsupport\commandcenter\shared\persistence\AuditedTestTagRepository.class
+com\itsupport\commandcenter\knowledge\api\KnowledgeArticleApiIT.class
 com\itsupport\commandcenter\architecture\ArchitectureRulesTest.class
+com\itsupport\commandcenter\knowledge\application\TicketArticleTextTest.class
 com\itsupport\commandcenter\sla\domain\SlaDeadlineCalculatorTest.class
 com\itsupport\archfixture\good\ticket\infrastructure\TicketSearchAdapter.class
 com\itsupport\archfixture\good\ticket\application\TicketCommandService.class
