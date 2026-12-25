@@ -1,8 +1,12 @@
-import { ArrowLeft, Pencil } from 'lucide-react';
-import { useMemo } from 'react';
+import { ArrowLeft, CircleCheck, Pencil } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { ErrorState, LoadingSkeleton, PriorityBadge, StatusBadge } from '@/components/common';
+import { Button } from '@/components/ui/button';
 import { InvestigationsTab } from '@/features/investigations/components/InvestigationsTab';
+import { ResolutionsTab } from '@/features/resolutions/components/ResolutionsTab';
+import { ResolveDialog } from '@/features/resolutions/components/ResolveDialog';
 import { isApiError } from '@/lib/api/apiError';
 import {
   categoryNames,
@@ -22,7 +26,14 @@ import { FavoriteButton } from '../components/FavoriteButton';
 import { secondaryLinkClass, textLinkClass } from '../components/linkStyles';
 import { Tabs, type TabItem } from '../components/Tabs';
 
-const TAB_KEYS = ['overview', 'history', 'investigations', 'comments', 'attachments'] as const;
+const TAB_KEYS = [
+  'overview',
+  'history',
+  'investigations',
+  'resolutions',
+  'comments',
+  'attachments',
+] as const;
 type TabKey = (typeof TAB_KEYS)[number];
 const isTabKey = (value: string | null): value is TabKey =>
   value !== null && (TAB_KEYS as readonly string[]).includes(value);
@@ -37,6 +48,8 @@ export function TicketDetailPage() {
   const tags = useTags();
   const timeZone = useUserTimeZone();
   const canWrite = useCanWrite();
+  const [resolving, setResolving] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const names = useMemo(() => categoryNames(categories.data), [categories.data]);
 
   const back = (
@@ -111,6 +124,11 @@ export function TicketDetailPage() {
       ),
     },
     {
+      key: 'resolutions',
+      label: 'Resolutions',
+      content: <ResolutionsTab ticketId={current.id} timeZone={timeZone} />,
+    },
+    {
       key: 'comments',
       label: 'Comments',
       content: <CommentsTab ticketId={current.id} timeZone={timeZone} archived={archived} />,
@@ -125,13 +143,25 @@ export function TicketDetailPage() {
   const selectTab = (key: TabKey) =>
     setParams(key === 'overview' ? {} : { tab: key }, { replace: true });
 
+  const showResolution = () => {
+    // The Resolve button is gone once resolved, so focus goes to the heading; the modal must have
+    // closed first, or the browser refuses to focus anything outside it.
+    flushSync(() => setResolving(false));
+    headingRef.current?.focus();
+    selectTab('resolutions');
+  };
+
   return (
     <div className="flex flex-col gap-6 pt-3">
       {back}
       <header className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
           <p className="font-mono text-sm text-muted-foreground">{current.easyVistaReference}</p>
-          <h1 className="font-display text-3xl font-light tracking-tight text-foreground">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="font-display text-3xl font-light tracking-tight text-foreground focus:outline-none"
+          >
             {current.subject}
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -151,9 +181,22 @@ export function TicketDetailPage() {
               Edit
             </Link>
           ) : null}
+          {canWrite && !archived && current.allowedTargets.includes('RESOLVED') ? (
+            <Button onClick={() => setResolving(true)}>
+              <CircleCheck aria-hidden="true" className="size-4" />
+              Resolve
+            </Button>
+          ) : null}
         </div>
       </header>
       <Tabs label="Ticket sections" tabs={tabs} selected={tab} onSelect={selectTab} />
+      {resolving ? (
+        <ResolveDialog
+          ticket={current}
+          onResolved={showResolution}
+          onCancel={() => setResolving(false)}
+        />
+      ) : null}
     </div>
   );
 }
