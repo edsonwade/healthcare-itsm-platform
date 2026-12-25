@@ -1,8 +1,10 @@
 com\itsupport\commandcenter\db\OracleMigrationIT.class
+com\itsupport\commandcenter\search\domain\SearchTextTest.class
 com\itsupport\commandcenter\ticket\domain\TicketLifecycleTest.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$3.class
 com\itsupport\commandcenter\realtime\api\StreamApiIT$Frame.class
 com\itsupport\commandcenter\sla\application\SlaEvaluationJobTest.class
+com\itsupport\commandcenter\search\SearchPerformanceIT.class
 com\itsupport\commandcenter\knowledge\KnowledgeOracleIT.class
 com\itsupport\commandcenter\shared\error\ErrorProbeController.class
 com\itsupport\commandcenter\analytics\api\DashboardApiIT$TestClockConfig.class
@@ -10,11 +12,13 @@ com\itsupport\commandcenter\realtime\api\StreamApiIT.class
 com\itsupport\commandcenter\investigation\api\InvestigationApiIT$SignedIn.class
 com\itsupport\archfixture\bad\ticket\domain\TicketRepository.class
 com\itsupport\archfixture\bad\billing\domain\Invoice.class
+com\itsupport\commandcenter\search\api\SearchApiIT.class
 com\itsupport\archfixture\bad\ticket\infrastructure\TicketPushAdapter.class
 com\itsupport\commandcenter\shared\error\ErrorProbeController$ProbeRequest.class
 com\itsupport\commandcenter\shared\error\GlobalExceptionHandlerTest.class
 com\itsupport\archfixture\bad\resolution\application\ResolutionCommandService.class
 com\itsupport\archfixture\bad\shared\SharedTicketLookup.class
+com\itsupport\commandcenter\search\SearchOracleIT.class
 com\itsupport\archfixture\good\ticket\domain\EasyVistaReference.class
 com\itsupport\commandcenter\investigation\api\InvestigationApiIT.class
 com\itsupport\archfixture\bad\ticket\domain\TicketWithHttpStatus.class
@@ -76,6 +80,7 @@ com\itsupport\archfixture\bad\ticket\application\TicketQueryService.class
 com\itsupport\commandcenter\identity\api\AuthApiIT$Account.class
 com\itsupport\commandcenter\resolution\api\ResolutionApiIT.class
 com\itsupport\commandcenter\shared\persistence\AuditedTestTag.class
+com\itsupport\commandcenter\search\SearchPostgresIT.class
 com\itsupport\commandcenter\db\MigrationPairingTest.class
 com\itsupport\commandcenter\sla\domain\BusinessTimeCalculatorTest.class
 com\itsupport\commandcenter\ticket\domain\TicketTest$1.class
@@ -112,10 +117,12 @@ com\itsupport\commandcenter\identity\application\AuthPropertiesTest.class
 com\itsupport\commandcenter\sla\domain\SlaTrackingTest.class
 com\itsupport\archfixture\bad\ticket\TicketHelper.class
 com\itsupport\commandcenter\db\PostgresMigrationIT.class
+com\itsupport\commandcenter\search\AbstractSearchIT.class
 com\itsupport\commandcenter\identity\domain\RefreshTokenTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\easyvista\ReferenceLookup.class
 com\itsupport\commandcenter\identity\api\AuthApiIT$TestClockConfig.class
 com\itsupport\commandcenter\shared\persistence\JpaAuditingIT$TestClockConfig.class
+com\itsupport\commandcenter\search\domain\SearchExcerptTest.class
 com\itsupport\commandcenter\ticket\api\TicketApiIT.class
 com\itsupport\commandcenter\support\PostgresTestDatabase.class
 com\itsupport\archfixture\good\sla\application\SlaQueryService.class
