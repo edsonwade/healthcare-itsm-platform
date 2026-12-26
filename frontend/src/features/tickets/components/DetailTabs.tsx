@@ -4,11 +4,20 @@ import { EmptyState, ErrorState, LoadingSkeleton, StatusBadge } from '@/componen
 import { Button } from '@/components/ui/button';
 import { isApiError } from '@/lib/api/apiError';
 import { tr, useT } from '@/lib/i18n';
-import { useAddComment, useAttachments, useCanWrite, useComments, useStatusHistory } from '../api';
+import {
+  useAddComment,
+  useAttachments,
+  useCanWrite,
+  useComments,
+  useStatusHistory,
+  useUploadAttachment,
+} from '../api';
 import { EASYVISTA_FIELDS } from '../easyVista';
 import { formatDateTime, formatFileSize } from '../format';
 import type { Tag, Ticket } from '../types';
+import { AttachmentUpload } from './AttachmentUpload';
 import { TextAreaField } from './fields';
+import { MarkdownPreview } from './MarkdownPreview';
 
 /*
  * Detail tab panels (FRONTEND_ARCHITECTURE.md: overview, status history, comments, attachments).
@@ -89,7 +98,7 @@ export function OverviewTab({ ticket, timeZone, categoryName, tags }: OverviewPr
           {tr('Description')}
         </h2>
         {ticket.description !== null ? (
-          <p className="whitespace-pre-wrap text-sm text-foreground">{ticket.description}</p>
+          <MarkdownPreview source={ticket.description} />
         ) : (
           <p className="text-sm text-muted-foreground">{tr('No description.')}</p>
         )}
@@ -148,7 +157,7 @@ export function StatusHistoryTab({ ticketId, timeZone }: { ticketId: string; tim
               <span className="font-medium">{tr('Reason:')}</span> {entry.reason}
             </p>
           ) : null}
-          {entry.note !== null ? <p className="whitespace-pre-wrap text-sm">{entry.note}</p> : null}
+          {entry.note !== null ? <MarkdownPreview source={entry.note} /> : null}
         </li>
       ))}
     </ol>
@@ -212,7 +221,7 @@ export function CommentsTab({
                 {comment.createdBy} · <When iso={comment.createdAt} timeZone={timeZone} />
                 {comment.updatedAt !== comment.createdAt ? ` ${tr('(edited)')}` : ''}
               </p>
-              <p className="whitespace-pre-wrap text-sm text-foreground">{comment.body}</p>
+              <MarkdownPreview source={comment.body} />
             </li>
           ))}
         </ul>
@@ -245,31 +254,42 @@ export function CommentsTab({
 
 export function AttachmentsTab({ ticketId, timeZone }: { ticketId: string; timeZone: string }) {
   const attachments = useAttachments(ticketId);
-  if (attachments.isPending) return <LoadingSkeleton rows={3} label="Loading attachments…" />;
-  if (attachments.isError) {
-    return (
-      <ErrorState
-        title="Could not load the attachments"
-        description={errorText(attachments.error, 'Try again.')}
-        onRetry={() => void attachments.refetch()}
-      />
-    );
-  }
-  if (attachments.data.length === 0) {
-    return <EmptyState icon={Paperclip} title="No attachments" />;
-  }
+  const upload = useUploadAttachment(ticketId);
+  const canWrite = useCanWrite();
+
   return (
-    <ul className="flex flex-col gap-2" aria-label={tr('Attachments')}>
-      {attachments.data.map((file) => (
-        <li key={file.id} className="glass-panel flex flex-wrap items-center gap-3 p-3">
-          <FileText aria-hidden="true" className="size-4 text-muted-foreground" />
-          <span className="font-mono text-sm text-foreground">{file.fileName}</span>
-          <span className="text-xs text-muted-foreground">
-            {formatFileSize(file.sizeBytes)} · {file.createdBy} ·{' '}
-            <When iso={file.createdAt} timeZone={timeZone} />
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-4">
+      {canWrite ? (
+        <AttachmentUpload
+          onUpload={async (file) => {
+            await upload.mutateAsync(file);
+          }}
+        />
+      ) : null}
+      {attachments.isPending ? (
+        <LoadingSkeleton rows={3} label="Loading attachments…" />
+      ) : attachments.isError ? (
+        <ErrorState
+          title="Could not load the attachments"
+          description={errorText(attachments.error, 'Try again.')}
+          onRetry={() => void attachments.refetch()}
+        />
+      ) : attachments.data.length === 0 ? (
+        <EmptyState icon={Paperclip} title="No attachments" />
+      ) : (
+        <ul className="flex flex-col gap-2" aria-label={tr('Attachments')}>
+          {attachments.data.map((file) => (
+            <li key={file.id} className="glass-panel flex flex-wrap items-center gap-3 p-3">
+              <FileText aria-hidden="true" className="size-4 text-muted-foreground" />
+              <span className="font-mono text-sm text-foreground">{file.fileName}</span>
+              <span className="text-xs text-muted-foreground">
+                {formatFileSize(file.sizeBytes)} · {file.createdBy} ·{' '}
+                <When iso={file.createdAt} timeZone={timeZone} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

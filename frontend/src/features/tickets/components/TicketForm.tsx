@@ -15,6 +15,7 @@ import {
 import { mapServerError } from '../serverErrors';
 import type { Category, Tag } from '../types';
 import { FormAlert, InputField, SelectField, TextAreaField } from './fields';
+import { MarkdownEditor } from './MarkdownEditor';
 
 export type TicketFormProps = {
   mode: 'register' | 'update';
@@ -32,6 +33,8 @@ export type TicketFormProps = {
   tags?: readonly Tag[] | undefined;
   /** Extra actions in the footer (e.g. "More fields"). */
   footer?: ReactNode;
+  /** Called when an image is pasted into the description editor. */
+  onImagePaste?: (file: File) => void;
 };
 
 /** Ticket registration / edit form (React Hook Form + Zod, server errors mapped to fields). */
@@ -47,6 +50,7 @@ export function TicketForm({
   categories,
   tags,
   footer,
+  onImagePaste,
 }: TicketFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
@@ -60,6 +64,7 @@ export function TicketForm({
   } = useForm<TicketFormValues>({ resolver: zodResolver(ticketFormSchema), defaultValues });
 
   const categoryId = useWatch({ control, name: 'categoryId' });
+  const descriptionValue = useWatch({ control, name: 'description' });
   const parent = categories?.find((category) => category.id === categoryId);
   const subcategories = parent?.subcategories.filter((sub) => sub.active) ?? [];
 
@@ -181,10 +186,14 @@ export function TicketForm({
               ))}
             </SelectField>
           </div>
-          <TextAreaField
+          <MarkdownEditor
             label="Description"
             error={errors.description?.message}
-            {...register('description')}
+            value={descriptionValue}
+            onChange={(event) =>
+              setValue('description', event.target.value, { shouldValidate: true })
+            }
+            {...(onImagePaste !== undefined ? { onImagePaste } : {})}
           />
           <TextAreaField
             label="Error message"
