@@ -47,6 +47,19 @@ Governance source of truth: `.project-governance/` (start with `.project-governa
     (`npx playwright install firefox`, inside `frontend/`), never `channel: 'chrome'`; Brave in
     automation only with owner approval. Manual checks: Firefox or Brave.
 
+14. **The owner runs the tests** (GOV-017, owner order; overrides the "run" parts of rules 11 and
+    12): the agent runs no tests, builds, lint or scans. It gives the exact PowerShell commands
+    (`tests/RUN-TESTS.md`). A task that needs them stays `in_progress` until the owner pastes the
+    results, and only those real results are recorded.
+15. **Conformance check, always** (GOV-017): after every implementation, check it against the
+    plan, every skill, the acceptance criteria and the owner's exact words, and check that all
+    imports and dependencies are correct and nothing is missing. Report the result.
+16. **Two helper agents, started by the owner** (GOV-017; the only exception to rule 2), one at
+    a time, each in its own terminal; the hooks still block the primary agent from spawning them:
+    `claude --agent plan-skill-validator` (Sonnet, medium effort: rule 15) and
+    `claude --agent npm-dependency-runner` (Haiku: npm install or update). The primary agent
+    hands npm install/update work to the owner for the second one, and still does rule 15 itself.
+
 ## Where things are
 
 | Need | Read |
