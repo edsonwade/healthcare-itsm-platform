@@ -1,5 +1,6 @@
 import { MoonStar } from 'lucide-react';
 import { useMemo } from 'react';
+import { tr } from '@/lib/i18n';
 import { formatCountdown, formatDateTime, useCountdown, type CountdownSnapshot } from '@/lib/time';
 import { cn } from '@/lib/utils';
 import { SlaStateBadge } from './SlaStateBadge';
@@ -112,14 +113,14 @@ export function SlaCountdown({
             overdue ? 'font-semibold text-sla-breached' : 'text-foreground',
           )}
         >
-          {overdue ? `${time} overdue` : `${time} left`}
+          {`${time} ${tr(overdue ? 'overdue' : 'left')}`}
         </span>
       )}
       {stoppedOutsideHours ? (
         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
           <MoonStar aria-hidden="true" className="size-3.5 shrink-0" />
-          Outside working hours
-          {resumesAt !== null ? ` · resumes ${formatDateTime(resumesAt, timeZone)}` : null}
+          {tr('Outside working hours')}
+          {resumesAt !== null ? ` · ${tr('resumes')} ${formatDateTime(resumesAt, timeZone)}` : null}
         </span>
       ) : null}
     </span>

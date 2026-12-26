@@ -150,12 +150,12 @@ describe('auth feature', () => {
       expect(currentUrl(router)).toBe('/kanban');
     });
 
-    it('uses the warm sand palette and has no axe violations', async () => {
+    it('uses the auth scene palette and has no axe violations', async () => {
       server.use(...anonymousHandlers());
       document.documentElement.dataset.theme = 'night';
       const { container } = renderApp('/login');
       const heading = await screen.findByRole('heading', { level: 1, name: 'Sign in' });
-      expect(heading.closest('.theme-sand')).not.toBeNull();
+      expect(heading.closest('.auth-scene')).not.toBeNull();
       expect(await axeViolations(container)).toEqual([]);
       delete document.documentElement.dataset.theme;
     });

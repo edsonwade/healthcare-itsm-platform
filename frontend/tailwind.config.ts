@@ -63,18 +63,23 @@ const config: Config = {
         md: 'calc(var(--radius) - 6px)',
         sm: 'calc(var(--radius) - 10px)',
       },
-      // The owner's typography rules (ADR-020): Inter for text, Montserrat for headings, both
-      // self-hosted (main.tsx); nothing below 16 px; text line height 1.5 to 1.7.
+      // The owner's choice (2026-12-26): Inter for text and headings, self-hosted (main.tsx). Compact scale (owner 2026-12-26: text was too large): 14 px body,
+      // 12 px smallest.
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['Montserrat', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
-      // The two sizes under 16 px are raised to it: hierarchy comes from weight and color.
       fontSize: {
-        xs: ['1rem', { lineHeight: '1.5' }],
-        sm: ['1rem', { lineHeight: '1.6' }],
-        base: ['1rem', { lineHeight: '1.6' }],
+        xs: ['0.75rem', { lineHeight: '1.5' }],
+        sm: ['0.8125rem', { lineHeight: '1.55' }],
+        base: ['0.875rem', { lineHeight: '1.6' }],
+        lg: ['1rem', { lineHeight: '1.5' }],
+        xl: ['1.0625rem', { lineHeight: '1.4' }],
+        '2xl': ['1.25rem', { lineHeight: '1.35' }],
+        '3xl': ['1.375rem', { lineHeight: '1.3' }],
+        '4xl': ['1.75rem', { lineHeight: '1.2' }],
+        '5xl': ['2.125rem', { lineHeight: '1.15' }],
       },
       keyframes: {
         // Only the SLA critical state may pulse (enterprise-ui-ux skill).

@@ -21,75 +21,79 @@
   :root,
   [data-theme='day'],
   .theme-sand {
-    --background: 249 249 255;
-    --foreground: 0 16 56;
-    --card: 255 255 255;
-    --card-foreground: 0 16 56;
-    --sidebar: 255 255 255;
-    --glass-alpha: 1;
-    --brand: 28 106 254;
-    --primary: 28 106 254;
-    --primary-foreground: 255 255 255;
-    --hero-from: 28 106 254;
-    --hero-to: 14 74 194;
-    --secondary: 0 16 56;
-    --secondary-foreground: 255 255 255;
-    --muted: 241 242 250;
-    --muted-foreground: 95 100 120;
-    --accent: 236 241 255;
-    --accent-foreground: 0 16 56;
-    --destructive: 187 30 30;
+    --background: 232 230 225;
+    --foreground: 25 25 30;
+    --card: 244 242 237;
+    --card-foreground: 25 25 30;
+    --sidebar: 238 236 231;
+    --glass-alpha: 0.78;
+    --brand: 25 25 30;
+    --primary: 25 25 30;
+    --primary-foreground: 244 242 237;
+    --hero-from: 222 220 215;
+    --hero-to: 212 210 205;
+    --secondary: 208 206 201;
+    --secondary-foreground: 25 25 30;
+    --muted: 215 213 208;
+    --muted-foreground: 80 80 85;
+    --accent: 220 218 213;
+    --accent-foreground: 25 25 30;
+    --destructive: 180 40 40;
     --destructive-foreground: 255 255 255;
-    --border: 230 232 242;
-    --input: 134 138 154;
-    --ring: 28 106 254;
+    --border: 195 193 188;
+    --input: 115 115 110;
+    --ring: 25 25 30;
     --shadow: 0 0 0;
-    --shadow-alpha: 0.05;
-    --radius: 0.875rem;
+    --shadow-alpha: 0.08;
+    --radius: 0.75rem;
+    --scene-a: 232 230 225;
+    --scene-b: 218 216 211;
+    --scene-c: 226 224 219;
 
-    /* Priority: P1 critical, P2 high, P3 medium, P4 low, P5 very low. */
     --priority-p1: 160 36 36;
     --priority-p2: 145 58 12;
     --priority-p3: 128 84 0;
     --priority-p4: 37 88 166;
-    --priority-p5: 80 89 102;
+    --priority-p5: 75 84 97;
 
-    /* SLA states. Resolved states reuse within/breached hues as outlined badges. */
     --sla-within: 14 100 58;
     --sla-approaching: 128 84 0;
     --sla-critical: 145 58 12;
     --sla-breached: 160 36 36;
-    --sla-muted: 95 100 120;
+    --sla-muted: 80 80 85;
 
     color-scheme: light;
   }
 
   [data-theme='night'] {
-    --background: 35 40 48;
-    --foreground: 255 255 255;
-    --card: 40 46 56;
-    --card-foreground: 255 255 255;
-    --sidebar: 46 52 62;
-    --glass-alpha: 1;
-    --brand: 22 181 151;
-    --primary: 11 116 97;
-    --primary-foreground: 255 255 255;
-    --hero-from: 11 127 105;
-    --hero-to: 6 104 108;
-    --secondary: 58 66 78;
-    --secondary-foreground: 255 255 255;
-    --muted: 48 55 66;
-    --muted-foreground: 164 173 185;
-    --accent: 52 60 72;
-    --accent-foreground: 255 255 255;
+    --background: 26 26 26;
+    --foreground: 230 230 230;
+    --card: 42 42 42;
+    --card-foreground: 230 230 230;
+    --sidebar: 32 32 32;
+    --glass-alpha: 0.72;
+    --brand: 255 255 255;
+    --primary: 255 255 255;
+    --primary-foreground: 18 18 18;
+    --hero-from: 50 50 50;
+    --hero-to: 35 35 35;
+    --secondary: 55 55 55;
+    --secondary-foreground: 230 230 230;
+    --muted: 48 48 48;
+    --muted-foreground: 160 160 160;
+    --accent: 52 52 52;
+    --accent-foreground: 230 230 230;
     --destructive: 255 138 138;
-    --destructive-foreground: 35 40 48;
-    --border: 56 63 75;
-    --input: 122 132 147;
-    --ring: 22 181 151;
+    --destructive-foreground: 26 26 26;
+    --border: 60 60 60;
+    --input: 120 120 120;
+    --ring: 255 255 255;
     --shadow: 0 0 0;
-    --shadow-alpha: 0.2;
-    --radius: 0.875rem;
+    --shadow-alpha: 0.3;
+    --radius: 0.75rem;
+    --scene-a: 26 26 26;
+    --scene-b: 30 30 30;
+    --scene-c: 28 28 28;
 
     --priority-p1: 255 138 138;
     --priority-p2: 251 160 84;
@@ -101,38 +105,41 @@
     --sla-approaching: 251 191 36;
     --sla-critical: 251 160 84;
     --sla-breached: 255 138 138;
-    --sla-muted: 164 173 185;
+    --sla-muted: 160 160 160;
 
     color-scheme: dark;
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme='day']) {
-      --background: 35 40 48;
-      --foreground: 255 255 255;
-      --card: 40 46 56;
-      --card-foreground: 255 255 255;
-      --sidebar: 46 52 62;
-      --glass-alpha: 1;
-      --brand: 22 181 151;
-      --primary: 11 116 97;
-      --primary-foreground: 255 255 255;
-      --hero-from: 11 127 105;
-      --hero-to: 6 104 108;
-      --secondary: 58 66 78;
-      --secondary-foreground: 255 255 255;
-      --muted: 48 55 66;
-      --muted-foreground: 164 173 185;
-      --accent: 52 60 72;
-      --accent-foreground: 255 255 255;
+      --background: 26 26 26;
+      --foreground: 230 230 230;
+      --card: 42 42 42;
+      --card-foreground: 230 230 230;
+      --sidebar: 32 32 32;
+      --glass-alpha: 0.72;
+      --brand: 255 255 255;
+      --primary: 255 255 255;
+      --primary-foreground: 18 18 18;
+      --hero-from: 50 50 50;
+      --hero-to: 35 35 35;
+      --secondary: 55 55 55;
+      --secondary-foreground: 230 230 230;
+      --muted: 48 48 48;
+      --muted-foreground: 160 160 160;
+      --accent: 52 52 52;
+      --accent-foreground: 230 230 230;
       --destructive: 255 138 138;
-      --destructive-foreground: 35 40 48;
-      --border: 56 63 75;
-      --input: 122 132 147;
-      --ring: 22 181 151;
+      --destructive-foreground: 26 26 26;
+      --border: 60 60 60;
+      --input: 120 120 120;
+      --ring: 255 255 255;
       --shadow: 0 0 0;
-      --shadow-alpha: 0.2;
-      --radius: 0.875rem;
+      --shadow-alpha: 0.3;
+      --radius: 0.75rem;
+      --scene-a: 26 26 26;
+      --scene-b: 30 30 30;
+      --scene-c: 28 28 28;
 
       --priority-p1: 255 138 138;
       --priority-p2: 251 160 84;
@@ -144,7 +151,7 @@
       --sla-approaching: 251 191 36;
       --sla-critical: 251 160 84;
       --sla-breached: 255 138 138;
-      --sla-muted: 164 173 185;
+      --sla-muted: 160 160 160;
 
       color-scheme: dark;
     }
@@ -155,75 +162,48 @@
    * 4.5:1 or better, and the card darkens it further.
    */
   .auth-scene {
-    --background: 24 44 58;
-    --foreground: 255 255 255;
-    --card: 24 44 58;
-    --card-foreground: 255 255 255;
-    --muted: 62 82 100;
-    --muted-foreground: 226 234 238;
+    --background: 22 22 22;
+    --foreground: 230 230 230;
+    --card: 36 36 36;
+    --card-foreground: 230 230 230;
+    --muted: 48 48 48;
+    --muted-foreground: 170 170 170;
     --primary: 255 255 255;
-    --primary-foreground: 20 48 61;
-    --accent: 62 82 100;
-    --accent-foreground: 255 255 255;
-    --destructive: 255 214 214;
-    --border: 150 170 184;
-    --input: 200 212 220;
+    --primary-foreground: 18 18 18;
+    --accent: 52 52 52;
+    --accent-foreground: 230 230 230;
+    --destructive: 255 180 180;
+    --border: 80 80 80;
+    --input: 140 140 140;
     --ring: 255 255 255;
 
     color-scheme: dark;
-    background-image: linear-gradient(135deg, #1f4e5a, #44546f, #8a4a63, #1f5e5d);
-    background-size: 300% 300%;
-    animation: auth-gradient 16s ease infinite;
+    background-color: #1a1a1a;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E"),
+      linear-gradient(145deg, #1a1a1a, #252520 40%, #1e1e22 70%, #1a1a1a);
+  }
+
+  /* The signed-in screens: gradient with stone texture. */
+  .app-scene {
+    background-color: rgb(var(--background));
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E"),
+      linear-gradient(145deg, rgb(var(--scene-a)), rgb(var(--scene-b)) 50%, rgb(var(--scene-c)));
+    background-attachment: fixed;
   }
 
   .auth-card {
-    border: 1px solid rgb(255 255 255 / 0.3);
-    border-radius: 1.25rem;
-    background-color: rgb(6 18 28 / 0.35);
-    backdrop-filter: blur(14px);
-    box-shadow: 0 24px 60px rgb(0 0 0 / 0.3);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 0.75rem;
+    background-color: rgb(30 30 30 / 0.75);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 16px 48px rgb(0 0 0 / 0.4);
   }
 
   .auth-card input {
-    background-color: rgb(255 255 255 / 0.08);
-  }
-
-  .auth-peak-far {
-    fill: rgb(43 74 102 / 0.6);
-    animation: auth-drift 11s ease-in-out infinite alternate;
-  }
-
-  .auth-peak-middle {
-    fill: rgb(29 58 75 / 0.8);
-    animation: auth-drift 19s ease-in-out infinite alternate;
-  }
-
-  .auth-peak-near {
-    fill: rgb(16 36 47 / 0.9);
-  }
-
-  @keyframes auth-gradient {
-    0%,
-    100% {
-      background-position: 0% 50%;
-    }
-    50% {
-      background-position: 100% 50%;
-    }
-  }
-
-  @keyframes auth-drift {
-    to {
-      transform: translateX(-4%);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .auth-scene,
-    .auth-peak-far,
-    .auth-peak-middle {
-      animation: none;
-    }
+    background-color: rgb(255 255 255 / 0.06);
+    border-color: rgb(255 255 255 / 0.1);
   }
 
   * {
@@ -232,7 +212,6 @@
 
   body {
     @apply bg-background font-sans text-base text-foreground antialiased;
-    font-feature-settings: 'tnum' 1;
   }
 
   h1,
@@ -253,11 +232,12 @@
 }
 
 @layer components {
-  /* Flat solid panel with a soft shadow (ADR-020). The class name predates the redesign. */
   .glass-panel {
-    background-color: rgb(var(--card));
+    background-color: rgb(var(--card) / var(--glass-alpha));
+    border: 1px solid rgb(var(--foreground) / 0.08);
     border-radius: var(--radius);
-    box-shadow: 0 0 30px rgb(var(--shadow) / var(--shadow-alpha));
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 30px rgb(var(--shadow) / var(--shadow-alpha));
   }
 
   .hero-panel {

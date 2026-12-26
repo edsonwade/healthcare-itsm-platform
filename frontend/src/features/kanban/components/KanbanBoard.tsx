@@ -27,7 +27,7 @@ import { canMove, isBoardStatus } from '../lifecycle';
 import { applyManualOrder, moveId, readManualOrder, storeManualOrder } from '../manualOrder';
 import { sortTickets } from '../ordering';
 import type { Board, BoardStatus, KanbanSort } from '../types';
-import { useNow } from '../useNow';
+
 import { KanbanColumn } from './KanbanColumn';
 import { TicketCard, TicketCardPreview } from './TicketCard';
 
@@ -51,7 +51,7 @@ export function KanbanBoard({
   onMove,
 }: KanbanBoardProps) {
   const selectorId = useId();
-  const now = useNow();
+
   const movingIds = useMovingTicketIds();
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [chosenColumn, setChosenColumn] = useState<BoardStatus>('NEW');
@@ -168,7 +168,6 @@ export function KanbanBoard({
                 <li key={ticket.id}>
                   <TicketCard
                     ticket={ticket}
-                    now={now}
                     timeZone={timeZone}
                     canWrite={canWrite}
                     moving={movingIds.has(ticket.id)}

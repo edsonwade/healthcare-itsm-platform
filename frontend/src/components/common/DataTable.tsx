@@ -107,7 +107,7 @@ export function DataTable<TData>({
         <caption className={cn('px-4 py-3 text-left font-medium', captionHidden && 'sr-only')}>
           {t(caption)}
         </caption>
-        <thead className="bg-sidebar">
+        <thead className="bg-muted/60">
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
@@ -124,7 +124,7 @@ export function DataTable<TData>({
                   <th
                     key={header.id}
                     scope="col"
-                    className="whitespace-nowrap border-b px-6 py-6 text-base font-semibold text-foreground"
+                    className="whitespace-nowrap border-b px-4 py-2.5 text-xs font-semibold text-muted-foreground"
                     {...(canSort ? { 'aria-sort': sorted ? SORT_ARIA[sorted] : 'none' } : {})}
                   >
                     {canSort ? (
@@ -149,7 +149,7 @@ export function DataTable<TData>({
           {table.getRowModel().rows.map((row) => (
             <tr key={row.id} className="border-b last:border-b-0 hover:bg-accent">
               {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className="px-6 py-5 align-middle text-foreground">
+                <td key={cell.id} className="px-4 py-2.5 align-middle text-foreground">
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
               ))}

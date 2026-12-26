@@ -66,11 +66,11 @@ export function KanbanFiltersBar({ filters, onChange }: KanbanFiltersBarProps) {
   };
 
   return (
-    <section aria-label="Board filters" className="glass-panel flex flex-col gap-3 p-4">
+    <section aria-label={tr('Board filters')} className="glass-panel flex flex-col gap-3 p-3">
       <div className="flex flex-wrap items-end gap-4">
         <form
           role="search"
-          aria-label="Filter the board"
+          aria-label={tr('Filter the board')}
           onSubmit={submitSearch}
           className="flex min-w-0 max-w-full flex-wrap items-end gap-2"
         >
