@@ -13,7 +13,7 @@ services:
       dockerfile: ../infrastructure/docker/frontend.Dockerfile
       additional_contexts:
         nginxconf: ./nginx
-    image: pitscc-proxy:local
+    image: ${APP_IMAGE_PREFIX:-}pitscc-proxy:${APP_VERSION:-local}
     user: "101:101"
     read_only: true
     tmpfs:
@@ -31,7 +31,7 @@ services:
     build:
       context: ../backend
       dockerfile: ../infrastructure/docker/backend.Dockerfile
-    image: pitscc-backend:local
+    image: ${APP_IMAGE_PREFIX:-}pitscc-backend:${APP_VERSION:-local}
     user: "10001:10001"
     read_only: true
     tmpfs:
@@ -45,8 +45,17 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
       DB_USERNAME: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
       DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      APP_SECURITY_ALLOWED_ORIGIN: ${APP_ALLOWED_ORIGIN:-http://localhost:${APP_HTTP_PORT:-8080}}
+      APP_SECURITY_JWT_PRIVATE_KEY_FILE: /run/pitscc/jwt.pem
+      APP_ATTACHMENTS_ROOT: /var/lib/pitscc/attachments
+      # Used only while no owner account exists (first start).
+      APP_BOOTSTRAP_OWNER_USERNAME: ${APP_BOOTSTRAP_OWNER_USERNAME:-}
+      APP_BOOTSTRAP_OWNER_PASSWORD: ${APP_BOOTSTRAP_OWNER_PASSWORD:-}
+      APP_BOOTSTRAP_OWNER_TIME_ZONE: ${APP_TIMEZONE:-UTC}
     volumes:
       - attachments:/var/lib/pitscc/attachments
+      # Signing key, created once by the owner (see README.md in this folder).
+      - ${APP_JWT_KEY_FILE:-./secrets/jwt.pem}:/run/pitscc/jwt.pem:ro
     healthcheck:
       # The JRE image has no curl/wget: probe the health endpoint with bash /dev/tcp.
       test:

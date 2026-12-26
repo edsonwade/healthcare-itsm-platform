@@ -1,0 +1,43 @@
+# Production hardening, applied on top of docker-compose.yml (same folder):
+#   docker compose --env-file .env -f infrastructure/docker-compose.yml \
+#     -f infrastructure/docker-compose.prod.yml up -d --build
+# The application stays bound to 127.0.0.1. TLS is not configured here: do not publish the port
+# to a network without a TLS-terminating proxy in front and APP_ALLOWED_ORIGIN set to its address.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  proxy:
+    restart: always
+    logging: *logging
+    mem_limit: 256m
+    pids_limit: 100
+    networks: [front]
+
+  backend:
+    restart: always
+    logging: *logging
+    mem_limit: 1g
+    pids_limit: 500
+    networks: [front, data]
+
+  postgres:
+    restart: always
+    logging: *logging
+    mem_limit: 1g
+    pids_limit: 300
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    networks: [data]
+
+networks:
+  front:
+  # No route outside: only the backend reaches the database.
+  data:
+    internal: true
