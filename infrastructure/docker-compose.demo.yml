@@ -1,0 +1,12 @@
+# Demo stack with invented data, in a compose project of its own (own database and volumes):
+#   docker compose --env-file .env -f infrastructure/docker-compose.yml \
+#     -f infrastructure/docker-compose.demo.yml up -d --build
+# Never add this file to the stack that holds real tickets.
+
+name: pitscc-demo
+
+services:
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: docker,demo
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration/{vendor},classpath:db/demo/{vendor}
