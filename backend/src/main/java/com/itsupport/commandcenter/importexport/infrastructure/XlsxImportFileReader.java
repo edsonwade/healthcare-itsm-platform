@@ -83,7 +83,7 @@ class XlsxImportFileReader implements ImportFileReader {
                 for (int read = zip.read(buffer); read >= 0; read = zip.read(buffer)) {
                     unpacked += read;
                     if (unpacked > MAX_UNPACKED_BYTES) {
-                        throw new DomainRuleViolationException("The Excel file is too large once unpacked.");
+                        throw new DomainRuleViolationException("import.xlsx.too-large");
                     }
                 }
                 if (++entries > MAX_ENTRIES) {
@@ -125,7 +125,7 @@ class XlsxImportFileReader implements ImportFileReader {
     }
 
     private static DomainRuleViolationException unreadable() {
-        return new DomainRuleViolationException("The file is not a readable Excel workbook (.xlsx).");
+        return new DomainRuleViolationException("import.xlsx.unreadable");
     }
 
     /** Dates in ISO format and numbers in full, whatever the cell's display format is. */

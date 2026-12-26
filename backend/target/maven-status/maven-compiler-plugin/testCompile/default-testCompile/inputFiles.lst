@@ -50,6 +50,7 @@ C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\architecture\ArchitectureRules.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\architecture\ArchitectureRulesTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\architecture\ArchitectureTest.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\architecture\ErrorHandlingRulesTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\audit\application\SecurityEventAuditListenerTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\audit\application\TicketsExportedAuditListenerTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\audit\domain\AuditLogTest.java

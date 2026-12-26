@@ -3,6 +3,7 @@ import { useId, useState } from 'react';
 import { useWatch, type Control, type UseFormRegisterReturn } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { TextAreaField } from '@/features/tickets/components/fields';
+import { tr } from '@/lib/i18n';
 import type { ArticleFormValues } from '../schemas';
 import type { ArticleTextField } from '../types';
 import { Markdown } from './Markdown';
@@ -51,7 +52,7 @@ function Preview({
   return (
     <section aria-label={`${label} preview`} className="rounded-xl border border-dashed p-3">
       {source.trim() === '' ? (
-        <p className="text-sm text-muted-foreground">Nothing to preview.</p>
+        <p className="text-sm text-muted-foreground">{tr('Nothing to preview.')}</p>
       ) : (
         <Markdown source={source} />
       )}

@@ -29,14 +29,14 @@ public class PasswordCommandService {
     @Transactional
     public void changePassword(ChangePasswordCommand command) {
         AppUser user = users.findById(command.userId())
-                .orElseThrow(() -> new NotFoundException("User not found."));
+                .orElseThrow(() -> new NotFoundException("user.not-found"));
         if (command.currentPassword() == null
                 || !passwordEncoder.matches(command.currentPassword(), user.getPasswordHash())) {
-            throw new DomainRuleViolationException("Current password is incorrect.");
+            throw new DomainRuleViolationException("credential.current.incorrect");
         }
         PasswordPolicy.check(user.getUsername(), command.newPassword());
         if (passwordEncoder.matches(command.newPassword(), user.getPasswordHash())) {
-            throw new DomainRuleViolationException("New password must differ from the current password.");
+            throw new DomainRuleViolationException("credential.unchanged");
         }
         user.changePasswordHash(passwordEncoder.encode(command.newPassword()));
     }

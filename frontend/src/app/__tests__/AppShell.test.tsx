@@ -33,19 +33,36 @@ describe('AppShell', () => {
     renderApp('/tickets');
     await screen.findByRole('heading', { level: 1, name: 'Tickets' });
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(nav).getAllByRole('link').length).toBeGreaterThanOrEqual(8);
+    // The logo link and the five entries.
+    expect(within(nav).getAllByRole('link')).toHaveLength(6);
     expect(within(nav).getByRole('link', { name: 'Tickets' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    expect(within(nav).getByRole('link', { name: 'Kanban' })).not.toHaveAttribute('aria-current');
+    expect(within(nav).getByRole('link', { name: 'Reports' })).not.toHaveAttribute('aria-current');
+    const tabs = screen.getByRole('navigation', { name: 'Section' });
+    expect(within(tabs).getByRole('link', { name: 'List' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(tabs).getByRole('link', { name: 'Kanban' })).toHaveAttribute('href', '/kanban');
+  });
+
+  it('keeps Tickets marked on the Kanban view', async () => {
+    renderApp('/kanban');
+    await screen.findByRole('heading', { level: 1, name: 'Kanban' });
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(nav).getByRole('link', { name: 'Tickets' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 
   it('navigates with the sidebar links', async () => {
     const user = userEvent.setup();
     const router = renderApp('/kanban');
     await screen.findByRole('heading', { level: 1, name: 'Kanban' });
-    await user.click(screen.getByRole('link', { name: 'Dashboard' }));
+    await user.click(screen.getByRole('link', { name: 'Reports' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/dashboard');
   });

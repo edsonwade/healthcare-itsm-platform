@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.sla.application;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
@@ -24,7 +25,7 @@ public record SlaStateChanged(UUID ticketId, UUID trackingId, UUID cycleId, Stri
         Objects.requireNonNull(to, "to");
         Objects.requireNonNull(at, "at");
         if (from.equals(to)) {
-            throw new IllegalArgumentException("An SLA state change needs two different states");
+            throw new InvalidArgumentException("sla.state.unchanged");
         }
     }
 }

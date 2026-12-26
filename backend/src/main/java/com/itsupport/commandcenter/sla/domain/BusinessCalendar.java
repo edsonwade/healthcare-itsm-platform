@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.sla.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import com.itsupport.commandcenter.shared.persistence.AuditedEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -71,7 +72,7 @@ public class BusinessCalendar extends AuditedEntity {
         Objects.requireNonNull(newName, "name");
         String stripped = newName.strip();
         if (stripped.isEmpty() || stripped.length() > NAME_MAX) {
-            throw new IllegalArgumentException("name must have 1 to " + NAME_MAX + " characters");
+            throw new InvalidArgumentException("field.name.length", NAME_MAX);
         }
         this.name = stripped;
     }
@@ -81,12 +82,12 @@ public class BusinessCalendar extends AuditedEntity {
         Objects.requireNonNull(newZoneId, "zoneId");
         String stripped = newZoneId.strip();
         if (stripped.length() > ZONE_MAX) {
-            throw new IllegalArgumentException("zoneId must have at most " + ZONE_MAX + " characters");
+            throw new InvalidArgumentException("sla.calendar.zone.length", ZONE_MAX);
         }
         try {
             this.zoneId = ZoneId.of(stripped).getId();
         } catch (DateTimeException unknown) {
-            throw new IllegalArgumentException("Unknown time zone: " + stripped, unknown);
+            throw new InvalidArgumentException(unknown, "sla.calendar.zone.unknown", stripped);
         }
     }
 
@@ -100,8 +101,8 @@ public class BusinessCalendar extends AuditedEntity {
         Objects.requireNonNull(interval, "interval");
         for (CalendarWorkingHours existing : workingHours) {
             if (existing.toInterval().overlaps(interval)) {
-                throw new IllegalArgumentException("Working intervals overlap: " + existing.toInterval() + " and "
-                        + interval);
+                throw new InvalidArgumentException("sla.calendar.intervals.overlap", existing.toInterval(),
+                        interval);
             }
         }
         CalendarWorkingHours hours = new CalendarWorkingHours(id, interval);
@@ -118,7 +119,7 @@ public class BusinessCalendar extends AuditedEntity {
         Holiday holiday = new Holiday(date, recurringYearly);
         for (CalendarHoliday existing : holidays) {
             if (existing.toHoliday().date().equals(date)) {
-                throw new IllegalArgumentException("The calendar already has a holiday on " + date);
+                throw new InvalidArgumentException("sla.calendar.holiday.duplicate", date);
             }
         }
         CalendarHoliday entry = new CalendarHoliday(id, holiday, description);

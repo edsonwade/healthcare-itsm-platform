@@ -94,22 +94,22 @@ public class CatalogQueryService {
     public void requireValidClassification(UUID categoryId, UUID subcategoryId) {
         if (categoryId == null) {
             if (subcategoryId != null) {
-                throw new DomainRuleViolationException("A subcategory needs its category.");
+                throw new DomainRuleViolationException("subcategory.needs-category");
             }
             return;
         }
         Category category = categories.findById(categoryId)
-                .orElseThrow(() -> new DomainRuleViolationException("The category does not exist."));
+                .orElseThrow(() -> new DomainRuleViolationException("category.missing"));
         if (category.isSubcategory()) {
-            throw new DomainRuleViolationException("The category must be a top-level category, not a subcategory.");
+            throw new DomainRuleViolationException("category.not-top-level");
         }
         if (subcategoryId == null) {
             return;
         }
         Category subcategory = categories.findById(subcategoryId)
-                .orElseThrow(() -> new DomainRuleViolationException("The subcategory does not exist."));
+                .orElseThrow(() -> new DomainRuleViolationException("subcategory.missing"));
         if (!subcategory.belongsTo(category)) {
-            throw new DomainRuleViolationException("The subcategory does not belong to the category.");
+            throw new DomainRuleViolationException("subcategory.wrong-category");
         }
     }
 }

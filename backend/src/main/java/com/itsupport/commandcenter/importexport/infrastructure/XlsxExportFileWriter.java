@@ -3,9 +3,9 @@ package com.itsupport.commandcenter.importexport.infrastructure;
 import com.itsupport.commandcenter.importexport.application.port.ExportFileWriter;
 import com.itsupport.commandcenter.importexport.domain.ExportFileType;
 import com.itsupport.commandcenter.importexport.domain.ImportColumn;
+import com.itsupport.commandcenter.shared.error.StorageException;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.List;
 import org.apache.commons.compress.archivers.zip.Zip64Mode;
 import org.apache.poi.ss.SpreadsheetVersion;
@@ -51,7 +51,7 @@ class XlsxExportFileWriter implements ExportFileWriter {
             book.write(out);
             return out.toByteArray();
         } catch (IOException failed) {
-            throw new UncheckedIOException(failed);
+            throw new StorageException(failed, "export.write.failed");
         }
     }
 

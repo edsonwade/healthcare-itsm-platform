@@ -52,7 +52,7 @@ public class DashboardQueryService {
 
     public DashboardView dashboard(DashboardQuery query) {
         if (query.from() != null && query.to() != null && query.from().isAfter(query.to())) {
-            throw new DomainRuleViolationException("The start date must be on or before the end date.");
+            throw new DomainRuleViolationException("period.start-after-end");
         }
         ZoneId zone = zoneOf(query);
         Instant fromAt = query.from() == null ? null : query.from().atStartOfDay(zone).toInstant();

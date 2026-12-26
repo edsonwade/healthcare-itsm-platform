@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.ticket.application;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import com.itsupport.commandcenter.ticket.domain.AttachmentType;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -30,7 +31,7 @@ public record AttachmentProperties(
 
     public AttachmentProperties {
         if (maxSize != null && maxSize.toBytes() <= 0) {
-            throw new IllegalArgumentException("app.attachments.max-size must be positive");
+            throw new InvalidArgumentException("attachment.max-size.invalid");
         }
         if (allowedTypes != null) {
             allowedTypes = List.copyOf(allowedTypes);
@@ -53,10 +54,9 @@ public record AttachmentProperties(
             try {
                 types.add(AttachmentType.valueOf(name.strip().toUpperCase(Locale.ROOT)));
             } catch (IllegalArgumentException unknown) {
-                throw new IllegalArgumentException("app.attachments.allowed-types has an unknown type '" + name
-                        + "'; known: " + EnumSet.allOf(AttachmentType.class).stream()
-                        .map(type -> type.name().toLowerCase(Locale.ROOT)).collect(Collectors.joining(", ")),
-                        unknown);
+                String known = EnumSet.allOf(AttachmentType.class).stream()
+                        .map(type -> type.name().toLowerCase(Locale.ROOT)).collect(Collectors.joining(", "));
+                throw new InvalidArgumentException(unknown, "attachment.types.unknown", name, known);
             }
         }
         return types;

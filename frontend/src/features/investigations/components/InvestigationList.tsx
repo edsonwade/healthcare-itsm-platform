@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/features/tickets/components/fields';
 import { formatDateTime } from '@/lib/time';
+import { tr } from '@/lib/i18n';
 import { isApiError } from '@/lib/api/apiError';
 import { useCompleteInvestigation, useSessionAction, useUpdateInvestigation } from '../api';
 import { investigationToForm, TEXT_FIELDS } from '../schemas';
@@ -61,7 +62,7 @@ function StatusLabel({ investigation }: { investigation: Investigation }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium text-foreground">
       <Icon aria-hidden="true" className="size-3.5" />
-      {completed ? 'Completed' : 'Open'}
+      {tr(completed ? 'Completed' : 'Open')}
     </span>
   );
 }
@@ -69,7 +70,7 @@ function StatusLabel({ investigation }: { investigation: Investigation }) {
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+      <dt className="text-xs font-medium text-muted-foreground">{tr(label)}</dt>
       <dd className="whitespace-pre-wrap break-words text-sm text-foreground">{children}</dd>
     </div>
   );
@@ -102,7 +103,7 @@ function InvestigationCard({
   if (editingVersion !== null) {
     return (
       <InvestigationForm
-        label={`Edit ${investigation.title}`}
+        label={`${tr('Edit')} ${investigation.title}`}
         defaultValues={investigationToForm(investigation)}
         submitLabel="Save changes"
         onSave={async (fields) => {
@@ -126,14 +127,14 @@ function InvestigationCard({
           <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <StatusLabel investigation={investigation} />
             <span>
-              Recorded by {investigation.createdBy} ·{' '}
+              {tr('Recorded by')} {investigation.createdBy} ·{' '}
               <time dateTime={investigation.createdAt}>
                 {formatDateTime(investigation.createdAt, timeZone)}
               </time>
             </span>
             {investigation.completedAt !== null ? (
               <span>
-                · Completed{' '}
+                · {tr('Completed')}{' '}
                 <time dateTime={investigation.completedAt}>
                   {formatDateTime(investigation.completedAt, timeZone)}
                 </time>
@@ -146,7 +147,7 @@ function InvestigationCard({
             <Button
               size="sm"
               variant="ghost"
-              aria-label={`Edit ${investigation.title}`}
+              aria-label={`${tr('Edit')} ${investigation.title}`}
               onClick={() => setEditingVersion(investigation.version)}
             >
               <Pencil aria-hidden="true" className="size-4" />
@@ -154,7 +155,7 @@ function InvestigationCard({
             </Button>
             <Button
               size="sm"
-              aria-label={`Complete ${investigation.title}`}
+              aria-label={`${tr('Complete')} ${investigation.title}`}
               onClick={() => {
                 complete.reset();
                 setCompleting(true);
@@ -190,7 +191,7 @@ function InvestigationCard({
           ))}
         </dl>
       ) : (
-        <p className="text-sm text-muted-foreground">No symptoms, notes or findings yet.</p>
+        <p className="text-sm text-muted-foreground">{tr('No symptoms, notes or findings yet.')}</p>
       )}
 
       {completing ? (

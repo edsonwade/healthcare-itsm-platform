@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { tr } from '@/lib/i18n';
 
 export type ChartFigureProps = {
   title: string;
@@ -19,7 +20,7 @@ export function ChartFigure({ title, summary, columns, rows, children }: ChartFi
   return (
     <figure aria-labelledby={`${id}-title`} className="glass-panel flex flex-col gap-2 p-4">
       <h2 id={`${id}-title`} className="font-display text-xl font-light text-foreground">
-        {title}
+        {tr(title)}
       </h2>
       <figcaption className="text-sm text-muted-foreground">{summary}</figcaption>
       <div aria-hidden="true" className="h-56 w-full">

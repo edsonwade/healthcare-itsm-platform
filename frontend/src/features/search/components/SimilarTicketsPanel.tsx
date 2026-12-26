@@ -14,6 +14,7 @@ import { Duration, Term, When } from '@/features/resolutions/components/details'
 import { categoryNames, useCategories, useTags } from '@/features/tickets/api';
 import { textLinkClass } from '@/features/tickets/components/linkStyles';
 import { isApiError } from '@/lib/api/apiError';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { useSimilarTickets } from '../api';
 import type { SimilarTicket } from '../types';
@@ -35,11 +36,11 @@ export function SimilarTicketsPanel({
     <section aria-labelledby={headingId} className="flex flex-col gap-3 border-t pt-6">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id={headingId} className="text-sm font-medium text-foreground">
-          Similar resolved tickets
+          {tr('Similar resolved tickets')}
         </h2>
         <span className={cn(BADGE_BASE, 'border-border bg-muted text-foreground')}>
           <Info aria-hidden="true" className="size-3.5 shrink-0" />
-          For reference only
+          {tr('For reference only')}
         </span>
       </div>
       {similar.isPending ? (
@@ -59,7 +60,7 @@ export function SimilarTicketsPanel({
           description="Cases are matched on the words of the subject and the error message."
           action={
             <Link to="/search" className={cn(textLinkClass, 'text-sm')}>
-              Search all records
+              {tr('Search all records')}
             </Link>
           }
         />
@@ -105,7 +106,11 @@ function SimilarCases({
   );
 }
 
-const missing = <span className="text-muted-foreground">Not recorded</span>;
+function Missing({ text }: { text: string }) {
+  return <span className="text-muted-foreground">{tr(text)}</span>;
+}
+
+const missing = <Missing text="Not recorded" />;
 
 /** Long texts are cut: the whole case is one click away. */
 function Text({ children, className }: { children: string; className?: string }) {
@@ -177,7 +182,7 @@ function SimilarCase({
               ))}
             </ul>
           ) : (
-            <span className="text-muted-foreground">None</span>
+            <Missing text="None" />
           )}
         </Term>
       </dl>

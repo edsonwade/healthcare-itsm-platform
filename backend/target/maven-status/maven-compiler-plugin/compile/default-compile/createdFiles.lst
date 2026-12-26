@@ -32,6 +32,7 @@ com\itsupport\commandcenter\importexport\application\ImportProperties.class
 com\itsupport\commandcenter\catalog\application\command\UpdateCategoryCommand.class
 com\itsupport\commandcenter\catalog\domain\Priority.class
 com\itsupport\commandcenter\analytics\application\PerformanceView$Workload.class
+com\itsupport\commandcenter\shared\error\InvalidArgumentException.class
 com\itsupport\commandcenter\ticket\domain\TicketTagRepository.class
 com\itsupport\commandcenter\sla\application\SlaTrackingCommandService.class
 com\itsupport\commandcenter\analytics\domain\ScoreInputs.class
@@ -272,6 +273,7 @@ com\itsupport\commandcenter\catalog\application\command\CreateTagCommand.class
 com\itsupport\commandcenter\resolution\domain\Resolution.class
 com\itsupport\commandcenter\analytics\api\dto\DashboardResponse$SlaRisk.class
 com\itsupport\commandcenter\knowledge\application\command\ArticleCommands$ChangeArticleStatusCommand.class
+com\itsupport\commandcenter\shared\error\InvalidStateException.class
 com\itsupport\commandcenter\identity\domain\AppUser.class
 com\itsupport\commandcenter\catalog\api\dto\TagResponse.class
 com\itsupport\commandcenter\identity\api\AuthController$RefreshFailedException.class
@@ -314,6 +316,7 @@ com\itsupport\commandcenter\ticket\domain\TicketCommentRepository.class
 com\itsupport\commandcenter\importexport\application\TicketsExported.class
 com\itsupport\commandcenter\ticket\application\TicketAttachmentQueryService.class
 com\itsupport\commandcenter\search\api\dto\SimilarTicketResponse$MatchResponse.class
+com\itsupport\commandcenter\shared\error\InvalidRequestException.class
 com\itsupport\commandcenter\analytics\application\ScoreConfigQueryService.class
 com\itsupport\commandcenter\sla\application\command\PublishSlaPolicyCommand.class
 com\itsupport\commandcenter\audit\application\SecurityEventAuditListener$1.class
@@ -402,6 +405,7 @@ com\itsupport\commandcenter\identity\domain\AppUserRepository.class
 com\itsupport\commandcenter\ticket\application\TicketImportService.class
 com\itsupport\commandcenter\identity\application\OwnerBootstrapService.class
 com\itsupport\commandcenter\knowledge\application\command\ArticleCommands.class
+com\itsupport\commandcenter\shared\error\Messages.class
 com\itsupport\commandcenter\analytics\application\DashboardReadPort$SlaRiskRow.class
 com\itsupport\commandcenter\analytics\application\PerformanceSnapshotWriter.class
 com\itsupport\commandcenter\shared\error\ConflictException.class
@@ -452,6 +456,7 @@ com\itsupport\commandcenter\ticket\api\dto\CommentRequests$AddCommentRequest.cla
 com\itsupport\commandcenter\resolution\domain\ResolutionCycleRepository.class
 com\itsupport\commandcenter\investigation\api\dto\InvestigationResponses.class
 com\itsupport\commandcenter\sla\domain\SlaState.class
+com\itsupport\commandcenter\shared\error\NotSupportedException.class
 com\itsupport\commandcenter\ticket\domain\Favorite.class
 com\itsupport\commandcenter\analytics\application\PerformanceMeter.class
 com\itsupport\commandcenter\analytics\application\PerformanceView$PeriodCount.class
@@ -514,6 +519,7 @@ com\itsupport\commandcenter\ticket\application\TicketAttachmentAdded.class
 com\itsupport\commandcenter\analytics\application\DashboardReadPort$ScoreSnapshotRow.class
 com\itsupport\commandcenter\identity\api\dto\CurrentUserResponse.class
 com\itsupport\commandcenter\ticket\domain\AttachmentType$Signature$5.class
+com\itsupport\commandcenter\shared\error\StorageException.class
 com\itsupport\commandcenter\ticket\application\TicketExportRow.class
 com\itsupport\commandcenter\identity\application\command\LogoutCommand$AccessTokenRef.class
 com\itsupport\commandcenter\investigation\application\command\InvestigationCommands$RecordInvestigationCommand.class

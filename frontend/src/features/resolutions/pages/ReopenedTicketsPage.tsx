@@ -6,6 +6,7 @@ import { useUserTimeZone } from '@/features/tickets/api';
 import { textLinkClass } from '@/features/tickets/components/linkStyles';
 import type { PageResponse } from '@/features/tickets/types';
 import { isApiError } from '@/lib/api/apiError';
+import { tr } from '@/lib/i18n';
 import { useReopenedTickets } from '../api';
 import { ReopenedTicketCard } from '../components/ReopenedTicketCard';
 import type { ReopenedTicket } from '../types';
@@ -65,7 +66,7 @@ function Results({ page, pageNumber, onPage }: ResultsProps) {
         description="A ticket appears here once it is reopened after being resolved."
         action={
           <Link to="/tickets" className={textLinkClass}>
-            See all tickets
+            {tr('See all tickets')}
           </Link>
         }
       />

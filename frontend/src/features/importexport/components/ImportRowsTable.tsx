@@ -6,6 +6,7 @@ import { DataTable } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/features/tickets/components/fields';
 import { textLinkClass } from '@/features/tickets/components/linkStyles';
+import { tr } from '@/lib/i18n';
 import { errorText, useImportRows } from '../api';
 import { changesText, KIND_LABELS, OUTCOME_LABELS, type RowFilter } from '../rules';
 import type { ImportRow } from '../types';
@@ -35,8 +36,8 @@ const columns: ColumnDef<ImportRow>[] = [
     cell: ({ row: { original } }) => (
       <span className="whitespace-nowrap">
         {original.status === 'VALID' && original.kind !== null
-          ? KIND_LABELS[original.kind]
-          : OUTCOME_LABELS[original.status]}
+          ? tr(KIND_LABELS[original.kind])
+          : tr(OUTCOME_LABELS[original.status])}
       </span>
     ),
   },
@@ -85,7 +86,7 @@ export function ImportRowsTable({ jobId, filters, initialFilter }: ImportRowsTab
         >
           {filters.map(({ value, label }) => (
             <option key={value} value={value}>
-              {label}
+              {tr(label)}
             </option>
           ))}
         </SelectField>

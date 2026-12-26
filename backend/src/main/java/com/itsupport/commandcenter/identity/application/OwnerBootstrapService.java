@@ -4,6 +4,7 @@ import com.itsupport.commandcenter.identity.domain.AppUser;
 import com.itsupport.commandcenter.identity.domain.AppUserRepository;
 import com.itsupport.commandcenter.identity.domain.PasswordPolicy;
 import com.itsupport.commandcenter.identity.domain.Role;
+import com.itsupport.commandcenter.shared.error.InvalidStateException;
 import com.itsupport.commandcenter.shared.id.UuidGenerator;
 import java.time.DateTimeException;
 import java.time.ZoneId;
@@ -68,15 +69,14 @@ public class OwnerBootstrapService implements ApplicationRunner {
         }
         String username = AppUser.normalizeUsername(properties.username());
         if (users.existsByUsername(username)) {
-            throw new IllegalStateException(
-                    "Owner bootstrap: the configured username already belongs to a non-owner account");
+            throw new InvalidStateException("owner.bootstrap.not-owner");
         }
         try {
             PasswordPolicy.check(username, properties.password());
         } catch (RuntimeException policyViolation) {
             // The message lists the broken rules only, never the password.
-            throw new IllegalStateException("Owner bootstrap: APP_BOOTSTRAP_OWNER_PASSWORD rejected. "
-                    + policyViolation.getMessage(), policyViolation);
+            throw new InvalidStateException(policyViolation, "owner.bootstrap.rejected",
+                    policyViolation.getMessage());
         }
         AppUser owner = AppUser.create(ids.next(), username, passwordEncoder.encode(properties.password()),
                 displayNameOr(username), Role.OWNER, timeZone(), true);
@@ -98,8 +98,7 @@ public class OwnerBootstrapService implements ApplicationRunner {
         try {
             return ZoneId.of(zone.strip()).getId();
         } catch (DateTimeException invalid) {
-            throw new IllegalStateException("Owner bootstrap: APP_BOOTSTRAP_OWNER_TIME_ZONE is not a valid zone id",
-                    invalid);
+            throw new InvalidStateException(invalid, "owner.bootstrap.zone");
         }
     }
 }

@@ -62,7 +62,7 @@ public class AuthController {
     static final String REFRESH_COOKIE = "pitscc_refresh";
     static final String REQUESTED_WITH_HEADER = "X-Requested-With";
     static final String REQUESTED_WITH_VALUE = "pitscc";
-    static final String CSRF_DETAIL = "The request is missing the required origin or header.";
+    static final String CSRF_CODE = "auth.origin.refused";
 
     private static final Logger LOG = LoggerFactory.getLogger(AuthController.class);
     private static final String BEARER_PREFIX = "Bearer ";
@@ -193,7 +193,7 @@ public class AuthController {
         if (!properties.allowedOrigin().equals(origin) || !REQUESTED_WITH_VALUE.equals(requestedWith)) {
             LOG.debug("Cookie endpoint {} refused: Origin or {} header missing or wrong", request.getRequestURI(),
                     REQUESTED_WITH_HEADER);
-            throw new ForbiddenOperationException(CSRF_DETAIL);
+            throw new ForbiddenOperationException(CSRF_CODE);
         }
     }
 

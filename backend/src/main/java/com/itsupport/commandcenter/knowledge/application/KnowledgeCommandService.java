@@ -178,34 +178,34 @@ public class KnowledgeCommandService {
                 }
             }
         }
-        throw new ConflictException("Only a resolved ticket can be turned into an article. Resolve the ticket first.");
+        throw new ConflictException("knowledge.from-ticket.not-resolved");
     }
 
     private KnowledgeArticle load(UUID id, long expectedVersion) {
         KnowledgeArticle article = articles.findById(id).orElseThrow(() -> NotFoundException.of("Article", id));
         if (!Objects.equals(article.getVersion(), expectedVersion)) {
-            throw new ConflictException("The article was changed by someone else. Reload it and try again.");
+            throw new ConflictException("knowledge.changed");
         }
         return article;
     }
 
     /** The distinct tag ids, each an existing catalog tag (422 otherwise). */
     private Set<UUID> requireKnownTags(List<UUID> requested) {
-        Set<UUID> wanted = distinct(requested, "A tag id is missing.");
+        Set<UUID> wanted = distinct(requested, "ticket.tag.id-missing");
         if (!wanted.isEmpty()
                 && !catalog.tags().stream().map(TagView::id).collect(Collectors.toSet()).containsAll(wanted)) {
-            throw new DomainRuleViolationException("One or more tags do not exist.");
+            throw new DomainRuleViolationException("knowledge.tags.unknown");
         }
         return wanted;
     }
 
     /** The distinct ticket ids, each an existing ticket (422 otherwise: they come in the body). */
     private Set<UUID> requireKnownTickets(List<UUID> requested) {
-        Set<UUID> wanted = distinct(requested, "A related ticket id is missing.");
+        Set<UUID> wanted = distinct(requested, "knowledge.ticket.id-missing");
         try {
             wanted.forEach(tickets::ticket);
         } catch (NotFoundException unknown) {
-            throw new DomainRuleViolationException("One or more related tickets do not exist.");
+            throw new DomainRuleViolationException("knowledge.tickets.unknown");
         }
         return wanted;
     }

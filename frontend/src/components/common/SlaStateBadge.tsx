@@ -1,4 +1,5 @@
 import { Pause } from 'lucide-react';
+import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { BADGE_BASE, SLA_STATE_META, type SlaState } from './statusMeta';
 
@@ -27,6 +28,7 @@ export function SlaStateBadge({
   announce = false,
   className,
 }: SlaStateBadgeProps) {
+  const t = useT();
   const meta = SLA_STATE_META[state];
   const Icon = meta.icon;
   const showSettingsLink = state === 'NOT_CONFIGURED' && settingsHref !== undefined;
@@ -40,18 +42,20 @@ export function SlaStateBadge({
             href={settingsHref}
             className="underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {meta.label}
+            {t(meta.label)}
           </a>
         ) : (
-          meta.label
+          t(meta.label)
         )}
-        {paused ? ' (paused)' : null}
+        {paused ? ` (${t('paused')})` : null}
       </span>
       {paused ? <Pause aria-hidden="true" className="size-3.5 shrink-0" /> : null}
       {state === 'BREACHED' && overdue !== undefined ? (
         <>
           {/* Real space so assistive technology reads two words (the flex gap is visual only). */}{' '}
-          <span className="font-mono tabular-nums">· {overdue} overdue</span>
+          <span className="font-mono tabular-nums">
+            · {overdue} {t('overdue')}
+          </span>
         </>
       ) : null}
     </span>

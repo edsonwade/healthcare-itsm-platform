@@ -30,11 +30,10 @@ record ImportTable(List<Record> records) {
         Map<ImportColumn, Integer> positions = positions(rows.get(titles).cells());
         List<Row> data = rows.subList(titles + 1, rows.size());
         if (data.isEmpty()) {
-            throw new DomainRuleViolationException("The file has no rows below the column titles.");
+            throw new DomainRuleViolationException("import.table.no-rows");
         }
         if (data.size() > maxRows) {
-            throw new DomainRuleViolationException("The file has more than " + maxRows
-                    + " rows. Split it and import the parts.");
+            throw new DomainRuleViolationException("import.table.too-many-rows", maxRows);
         }
         return new ImportTable(data.stream().map(row -> new Record(row.line(), cells(row, positions))).toList());
     }
@@ -46,8 +45,8 @@ record ImportTable(List<Record> records) {
                 return i;
             }
         }
-        throw new DomainRuleViolationException("The column '" + ImportColumn.REFERENCE.title()
-                + "' was not found. The first row must have the column titles.");
+        throw new DomainRuleViolationException("import.table.reference-missing",
+                ImportColumn.REFERENCE.title());
     }
 
     private static Map<ImportColumn, Integer> positions(List<String> titles) {
@@ -55,15 +54,15 @@ record ImportTable(List<Record> records) {
         for (int i = 0; i < titles.size(); i++) {
             Optional<ImportColumn> column = ImportColumn.of(titles.get(i));
             if (column.isPresent() && positions.putIfAbsent(column.get(), i) != null) {
-                throw new DomainRuleViolationException("The column '" + column.get().title() + "' appears twice.");
+                throw new DomainRuleViolationException("import.table.column-twice", column.get().title());
             }
         }
         List<String> missing = Stream.of(ImportColumn.values())
                 .filter(column -> column.required() && !positions.containsKey(column))
                 .map(ImportColumn::title).toList();
         if (!missing.isEmpty()) {
-            throw new DomainRuleViolationException("Missing columns: "
-                    + missing.stream().collect(Collectors.joining("', '", "'", "'")) + ".");
+            throw new DomainRuleViolationException("import.table.columns-missing",
+                    missing.stream().collect(Collectors.joining("', '", "'", "'")));
         }
         return positions;
     }

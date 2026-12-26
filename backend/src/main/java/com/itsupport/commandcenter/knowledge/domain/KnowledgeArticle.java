@@ -107,7 +107,7 @@ public class KnowledgeArticle extends AuditedEntity {
         Objects.requireNonNull(text, "text");
         String requiredTitle = optionalText(text.title(), TITLE_MAX, "title");
         if (requiredTitle == null) {
-            throw new DomainRuleViolationException("The title is required.");
+            throw new DomainRuleViolationException("title.required");
         }
         this.title = requiredTitle;
         this.summary = optionalText(text.summary(), SUMMARY_MAX, "summary");
@@ -125,7 +125,7 @@ public class KnowledgeArticle extends AuditedEntity {
     public void publish(Instant at) {
         Objects.requireNonNull(at, "at");
         if (status != ArticleStatus.DRAFT) {
-            throw new ConflictException("Only a draft can be published; the article is " + status + ".");
+            throw new ConflictException("knowledge.publish.not-draft", status);
         }
         status = ArticleStatus.PUBLISHED;
         publishedAt = at;
@@ -144,14 +144,14 @@ public class KnowledgeArticle extends AuditedEntity {
      */
     public void unarchive() {
         if (status != ArticleStatus.ARCHIVED) {
-            throw new ConflictException("The article is not archived.");
+            throw new ConflictException("knowledge.not-archived");
         }
         status = publishedAt == null ? ArticleStatus.DRAFT : ArticleStatus.PUBLISHED;
     }
 
     private void requireNotArchived() {
         if (status == ArticleStatus.ARCHIVED) {
-            throw new ConflictException("The article is archived; unarchive it first.");
+            throw new ConflictException("knowledge.archived");
         }
     }
 
@@ -162,7 +162,7 @@ public class KnowledgeArticle extends AuditedEntity {
         }
         String stripped = value.strip();
         if (stripped.length() > max) {
-            throw new DomainRuleViolationException("The " + field + " must have at most " + max + " characters.");
+            throw new DomainRuleViolationException("field.max-length", field, max);
         }
         return stripped;
     }

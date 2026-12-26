@@ -3,45 +3,49 @@
 @tailwind utilities;
 
 /*
- * Design tokens (ADR-018). Values are RGB triplets so Tailwind can apply opacity
- * (`rgb(var(--token) / <alpha-value>)`). Components use Tailwind token classes only,
- * never raw colors, and never branch on theme: only these variables change.
+ * Design tokens (ADR-020, from the owner's reference screenshots). Values are RGB triplets so
+ * Tailwind can apply opacity (`rgb(var(--token) / <alpha-value>)`). Components use Tailwind
+ * token classes only, never raw colors, and never branch on theme: only these variables change.
  *
  * Themes:
- *   - day (sand, light glass): `:root` default, `[data-theme='day']`, and `.theme-sand`
- *     (sign-in screen, always warm sand whatever the active theme).
- *   - night (near-black, dark glass): `[data-theme='night']`, and the OS dark preference
+ *   - day (blue #1C6AFE, navy #001038, white panels): `:root` default, `[data-theme='day']`,
+ *     and `.theme-sand` (sign-in screen, always the day palette whatever the active theme).
+ *   - night (slate panels, teal accent): `[data-theme='night']`, and the OS dark preference
  *     when no explicit theme is set. The two night blocks must stay identical
  *     (checked by src/styles/__tests__/tokens.test.ts).
  *
  * Contrast (text >= 4.5:1, UI >= 3:1, both themes) is a gate: tokens.test.ts computes it
  * from this file. Status colors (priority, SLA) are always paired with label + icon.
- * Terracotta (--primary) is the single primary action color, never a status color.
  */
 @layer base {
   :root,
   [data-theme='day'],
   .theme-sand {
-    --background: 235 230 223;
-    --foreground: 36 32 28;
-    --card: 250 248 245;
-    --card-foreground: 36 32 28;
-    --glass-alpha: 0.62;
-    --primary: 184 88 47;
+    --background: 249 249 255;
+    --foreground: 0 16 56;
+    --card: 255 255 255;
+    --card-foreground: 0 16 56;
+    --sidebar: 255 255 255;
+    --glass-alpha: 1;
+    --brand: 28 106 254;
+    --primary: 28 106 254;
     --primary-foreground: 255 255 255;
-    --secondary: 36 32 28;
-    --secondary-foreground: 250 248 245;
-    --muted: 226 220 211;
-    --muted-foreground: 94 86 76;
-    --accent: 226 220 211;
-    --accent-foreground: 36 32 28;
-    --destructive: 187 50 50;
+    --hero-from: 28 106 254;
+    --hero-to: 14 74 194;
+    --secondary: 0 16 56;
+    --secondary-foreground: 255 255 255;
+    --muted: 241 242 250;
+    --muted-foreground: 95 100 120;
+    --accent: 236 241 255;
+    --accent-foreground: 0 16 56;
+    --destructive: 187 30 30;
     --destructive-foreground: 255 255 255;
-    --border: 200 191 179;
-    --input: 140 130 118;
-    --ring: 74 63 52;
-    --texture: 120 96 72;
-    --radius: 1.25rem;
+    --border: 230 232 242;
+    --input: 134 138 154;
+    --ring: 28 106 254;
+    --shadow: 0 0 0;
+    --shadow-alpha: 0.05;
+    --radius: 0.875rem;
 
     /* Priority: P1 critical, P2 high, P3 medium, P4 low, P5 very low. */
     --priority-p1: 160 36 36;
@@ -51,88 +55,174 @@
     --priority-p5: 80 89 102;
 
     /* SLA states. Resolved states reuse within/breached hues as outlined badges. */
-    --sla-within: 20 100 60;
+    --sla-within: 14 100 58;
     --sla-approaching: 128 84 0;
     --sla-critical: 145 58 12;
     --sla-breached: 160 36 36;
-    --sla-muted: 94 86 76;
+    --sla-muted: 95 100 120;
 
     color-scheme: light;
   }
 
   [data-theme='night'] {
-    --background: 11 12 15;
-    --foreground: 243 241 238;
-    --card: 28 30 36;
-    --card-foreground: 243 241 238;
-    --glass-alpha: 0.72;
-    --primary: 176 83 44;
+    --background: 35 40 48;
+    --foreground: 255 255 255;
+    --card: 40 46 56;
+    --card-foreground: 255 255 255;
+    --sidebar: 46 52 62;
+    --glass-alpha: 1;
+    --brand: 22 181 151;
+    --primary: 11 116 97;
     --primary-foreground: 255 255 255;
-    --secondary: 243 241 238;
-    --secondary-foreground: 11 12 15;
-    --muted: 40 43 51;
-    --muted-foreground: 168 162 154;
-    --accent: 40 43 51;
-    --accent-foreground: 243 241 238;
-    --destructive: 248 113 113;
-    --destructive-foreground: 11 12 15;
-    --border: 58 61 70;
-    --input: 120 124 134;
-    --ring: 214 208 200;
-    --texture: 255 255 255;
-    --radius: 1.25rem;
+    --hero-from: 11 127 105;
+    --hero-to: 6 104 108;
+    --secondary: 58 66 78;
+    --secondary-foreground: 255 255 255;
+    --muted: 48 55 66;
+    --muted-foreground: 164 173 185;
+    --accent: 52 60 72;
+    --accent-foreground: 255 255 255;
+    --destructive: 255 138 138;
+    --destructive-foreground: 35 40 48;
+    --border: 56 63 75;
+    --input: 122 132 147;
+    --ring: 22 181 151;
+    --shadow: 0 0 0;
+    --shadow-alpha: 0.2;
+    --radius: 0.875rem;
 
-    --priority-p1: 248 113 113;
-    --priority-p2: 251 146 60;
+    --priority-p1: 255 138 138;
+    --priority-p2: 251 160 84;
     --priority-p3: 251 191 36;
-    --priority-p4: 122 167 255;
-    --priority-p5: 163 172 185;
+    --priority-p4: 140 180 255;
+    --priority-p5: 173 182 195;
 
     --sla-within: 74 222 128;
     --sla-approaching: 251 191 36;
-    --sla-critical: 251 146 60;
-    --sla-breached: 248 113 113;
-    --sla-muted: 168 162 154;
+    --sla-critical: 251 160 84;
+    --sla-breached: 255 138 138;
+    --sla-muted: 164 173 185;
 
     color-scheme: dark;
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme='day']) {
-      --background: 11 12 15;
-      --foreground: 243 241 238;
-      --card: 28 30 36;
-      --card-foreground: 243 241 238;
-      --glass-alpha: 0.72;
-      --primary: 176 83 44;
+      --background: 35 40 48;
+      --foreground: 255 255 255;
+      --card: 40 46 56;
+      --card-foreground: 255 255 255;
+      --sidebar: 46 52 62;
+      --glass-alpha: 1;
+      --brand: 22 181 151;
+      --primary: 11 116 97;
       --primary-foreground: 255 255 255;
-      --secondary: 243 241 238;
-      --secondary-foreground: 11 12 15;
-      --muted: 40 43 51;
-      --muted-foreground: 168 162 154;
-      --accent: 40 43 51;
-      --accent-foreground: 243 241 238;
-      --destructive: 248 113 113;
-      --destructive-foreground: 11 12 15;
-      --border: 58 61 70;
-      --input: 120 124 134;
-      --ring: 214 208 200;
-      --texture: 255 255 255;
-      --radius: 1.25rem;
+      --hero-from: 11 127 105;
+      --hero-to: 6 104 108;
+      --secondary: 58 66 78;
+      --secondary-foreground: 255 255 255;
+      --muted: 48 55 66;
+      --muted-foreground: 164 173 185;
+      --accent: 52 60 72;
+      --accent-foreground: 255 255 255;
+      --destructive: 255 138 138;
+      --destructive-foreground: 35 40 48;
+      --border: 56 63 75;
+      --input: 122 132 147;
+      --ring: 22 181 151;
+      --shadow: 0 0 0;
+      --shadow-alpha: 0.2;
+      --radius: 0.875rem;
 
-      --priority-p1: 248 113 113;
-      --priority-p2: 251 146 60;
+      --priority-p1: 255 138 138;
+      --priority-p2: 251 160 84;
       --priority-p3: 251 191 36;
-      --priority-p4: 122 167 255;
-      --priority-p5: 163 172 185;
+      --priority-p4: 140 180 255;
+      --priority-p5: 173 182 195;
 
       --sla-within: 74 222 128;
       --sla-approaching: 251 191 36;
-      --sla-critical: 251 146 60;
-      --sla-breached: 248 113 113;
-      --sla-muted: 168 162 154;
+      --sla-critical: 251 160 84;
+      --sla-breached: 255 138 138;
+      --sla-muted: 164 173 185;
 
       color-scheme: dark;
+    }
+  }
+
+  /*
+   * Sign-in screen: white on a dark, moving gradient. Every gradient color keeps white text at
+   * 4.5:1 or better, and the card darkens it further.
+   */
+  .auth-scene {
+    --background: 24 44 58;
+    --foreground: 255 255 255;
+    --card: 24 44 58;
+    --card-foreground: 255 255 255;
+    --muted: 62 82 100;
+    --muted-foreground: 226 234 238;
+    --primary: 255 255 255;
+    --primary-foreground: 20 48 61;
+    --accent: 62 82 100;
+    --accent-foreground: 255 255 255;
+    --destructive: 255 214 214;
+    --border: 150 170 184;
+    --input: 200 212 220;
+    --ring: 255 255 255;
+
+    color-scheme: dark;
+    background-image: linear-gradient(135deg, #1f4e5a, #44546f, #8a4a63, #1f5e5d);
+    background-size: 300% 300%;
+    animation: auth-gradient 16s ease infinite;
+  }
+
+  .auth-card {
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 1.25rem;
+    background-color: rgb(6 18 28 / 0.35);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.3);
+  }
+
+  .auth-card input {
+    background-color: rgb(255 255 255 / 0.08);
+  }
+
+  .auth-peak-far {
+    fill: rgb(43 74 102 / 0.6);
+    animation: auth-drift 11s ease-in-out infinite alternate;
+  }
+
+  .auth-peak-middle {
+    fill: rgb(29 58 75 / 0.8);
+    animation: auth-drift 19s ease-in-out infinite alternate;
+  }
+
+  .auth-peak-near {
+    fill: rgb(16 36 47 / 0.9);
+  }
+
+  @keyframes auth-gradient {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  @keyframes auth-drift {
+    to {
+      transform: translateX(-4%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .auth-scene,
+    .auth-peak-far,
+    .auth-peak-middle {
+      animation: none;
     }
   }
 
@@ -141,47 +231,46 @@
   }
 
   body {
-    @apply bg-background font-sans text-foreground antialiased;
+    @apply bg-background font-sans text-base text-foreground antialiased;
     font-feature-settings: 'tnum' 1;
-    /* Diagonal light bands + fine dot texture evoking perforated metal (ADR-018). */
-    background-image:
-      radial-gradient(rgb(var(--texture) / 0.07) 1px, transparent 1.2px),
-      linear-gradient(
-        115deg,
-        transparent 0%,
-        rgb(var(--texture) / 0.04) 30%,
-        transparent 45%,
-        rgb(var(--texture) / 0.03) 70%,
-        transparent 85%
-      );
-    background-size:
-      6px 6px,
-      100% 100%;
-    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+
+  /* Readable line length (50 to 75 characters); centered text stays centered. */
+  :where(p) {
+    max-width: 65ch;
+  }
+
+  :where(.text-center) :where(p),
+  :where(p.text-center) {
+    margin-inline: auto;
   }
 }
 
 @layer components {
-  /* Translucent glass panel with an opaque fallback (ADR-018). */
+  /* Flat solid panel with a soft shadow (ADR-020). The class name predates the redesign. */
   .glass-panel {
-    background-color: rgb(var(--card) / var(--glass-alpha));
-    border: 1px solid rgb(var(--border) / 0.8);
+    background-color: rgb(var(--card));
     border-radius: var(--radius);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
+    box-shadow: 0 0 30px rgb(var(--shadow) / var(--shadow-alpha));
   }
 
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .glass-panel {
-      background-color: rgb(var(--card));
-    }
+  .hero-panel {
+    border-radius: var(--radius);
+    background-image: linear-gradient(120deg, rgb(var(--hero-from)), rgb(var(--hero-to)));
+    color: rgb(255 255 255);
   }
+}
 
-  @media (prefers-reduced-transparency: reduce) {
-    .glass-panel {
-      background-color: rgb(var(--card));
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
+@layer utilities {
+  /* Headings and large figures are bold in the reference, never thin. */
+  .font-display.font-light {
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
 }

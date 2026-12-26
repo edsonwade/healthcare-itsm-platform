@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { PRIORITY_META } from '@/components/common';
 import { Button } from '@/components/ui/button';
+import { tr } from '@/lib/i18n';
 import {
   PRIORITY_CODES,
   TAGS_MAX,
@@ -117,7 +118,7 @@ export function TicketForm({
         >
           {PRIORITY_CODES.map((code) => (
             <option key={code} value={code}>
-              {code} {PRIORITY_META[code].label}
+              {code} {tr(PRIORITY_META[code].label)}
             </option>
           ))}
         </SelectField>
@@ -157,7 +158,7 @@ export function TicketForm({
                 onChange: () => setValue('subcategoryId', ''),
               })}
             >
-              <option value="">No category</option>
+              <option value="">{tr('No category')}</option>
               {(categories ?? [])
                 .filter((category) => category.active || category.id === defaultValues.categoryId)
                 .map((category) => (
@@ -172,7 +173,7 @@ export function TicketForm({
               error={errors.subcategoryId?.message}
               {...register('subcategoryId')}
             >
-              <option value="">No subcategory</option>
+              <option value="">{tr('No subcategory')}</option>
               {subcategories.map((sub) => (
                 <option key={sub.id} value={sub.id}>
                   {sub.name}

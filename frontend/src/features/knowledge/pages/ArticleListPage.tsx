@@ -8,6 +8,7 @@ import { primaryLinkClass, textLinkClass } from '@/features/tickets/components/l
 import { formatDateTime } from '@/features/tickets/format';
 import type { Category, PageResponse, Tag } from '@/features/tickets/types';
 import { isApiError } from '@/lib/api/apiError';
+import { tr } from '@/lib/i18n';
 import { useArticles } from '../api';
 import { ArticleFiltersBar } from '../components/ArticleFiltersBar';
 import { ArticleStatusBadge } from '../components/ArticleStatusBadge';
@@ -40,7 +41,7 @@ export function ArticleListPage() {
               </Button>
               <Link to="/knowledge/new" className={primaryLinkClass}>
                 <PlusCircle aria-hidden="true" className="size-4" />
-                New article
+                {tr('New article')}
               </Link>
             </>
           ) : undefined

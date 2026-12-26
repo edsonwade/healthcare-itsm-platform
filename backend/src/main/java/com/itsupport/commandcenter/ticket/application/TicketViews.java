@@ -19,7 +19,8 @@ final class TicketViews {
     static TicketSummaryView summary(Ticket ticket, boolean favorite) {
         return new TicketSummaryView(ticket.getId(), ticket.getEasyVistaReference().value(), ticket.getSubject(),
                 ticket.getPriorityCode(), name(ticket.getStatus()), ticket.getCategoryId(), ticket.getSubcategoryId(),
-                ticket.getReceivedAt(), ticket.getUpdatedAt(), favorite, version(ticket.getVersion()));
+                ticket.getReceivedAt(), ticket.getUpdatedAt(), favorite, version(ticket.getVersion()),
+                ticket.getRequesterName(), source(ticket.sourceDetails()));
     }
 
     static TicketCommentView comment(TicketComment comment) {

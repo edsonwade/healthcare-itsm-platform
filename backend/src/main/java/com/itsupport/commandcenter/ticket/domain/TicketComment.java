@@ -41,7 +41,7 @@ public class TicketComment extends AuditedEntity {
     public void edit(String body) {
         String text = Ticket.optionalText(body, BODY_MAX, "comment");
         if (text == null) {
-            throw new DomainRuleViolationException("The comment is required.");
+            throw new DomainRuleViolationException("ticket.comment.required");
         }
         this.body = text;
     }

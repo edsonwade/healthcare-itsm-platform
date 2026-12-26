@@ -13,14 +13,13 @@ public record EasyVistaReference(String value) {
     public EasyVistaReference {
         String stripped = value == null ? "" : value.strip();
         if (stripped.isEmpty()) {
-            throw new DomainRuleViolationException("The EasyVista reference is required.");
+            throw new DomainRuleViolationException("reference.required");
         }
         if (stripped.length() > MAX_LENGTH) {
-            throw new DomainRuleViolationException(
-                    "The EasyVista reference must have at most " + MAX_LENGTH + " characters.");
+            throw new DomainRuleViolationException("reference.length", MAX_LENGTH);
         }
         if (stripped.chars().anyMatch(Character::isISOControl)) {
-            throw new DomainRuleViolationException("The EasyVista reference contains invalid characters.");
+            throw new DomainRuleViolationException("reference.characters");
         }
         value = stripped;
     }

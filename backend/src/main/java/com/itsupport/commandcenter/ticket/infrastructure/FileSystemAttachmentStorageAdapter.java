@@ -1,5 +1,8 @@
 package com.itsupport.commandcenter.ticket.infrastructure;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
+import com.itsupport.commandcenter.shared.error.InvalidStateException;
+import com.itsupport.commandcenter.shared.error.StorageException;
 import com.itsupport.commandcenter.ticket.application.AttachmentProperties;
 import com.itsupport.commandcenter.ticket.application.AttachmentTooLargeException;
 import com.itsupport.commandcenter.ticket.application.port.AttachmentStoragePort;
@@ -7,7 +10,6 @@ import com.itsupport.commandcenter.ticket.domain.AttachmentType;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -58,10 +60,10 @@ public class FileSystemAttachmentStorageAdapter implements AttachmentStoragePort
             Files.createDirectories(configured);
             this.root = configured.toRealPath();
         } catch (IOException e) {
-            throw new UncheckedIOException("The attachment root cannot be created or read", e);
+            throw new StorageException(e, "attachment.root.unreadable");
         }
         if (!Files.isDirectory(root) || !Files.isWritable(root)) {
-            throw new IllegalStateException("The attachment root is not a writable folder");
+            throw new InvalidStateException("attachment.root.not-writable");
         }
     }
 
@@ -75,7 +77,7 @@ public class FileSystemAttachmentStorageAdapter implements AttachmentStoragePort
             Files.createDirectories(target.getParent());
             requireNoLinks(target.getParent());
         } catch (IOException e) {
-            throw new UncheckedIOException("The attachment folder cannot be created", e);
+            throw new StorageException(e, "attachment.folder.failed");
         }
         OutputStream out;
         try {
@@ -83,14 +85,14 @@ public class FileSystemAttachmentStorageAdapter implements AttachmentStoragePort
                     LinkOption.NOFOLLOW_LINKS);
         } catch (IOException e) {
             // Nothing was created (for example the file exists): there is nothing of ours to remove.
-            throw new UncheckedIOException("The attachment cannot be stored", e);
+            throw new StorageException(e, "attachment.store.failed");
         }
         try {
             return copy(content, out, key, maxBytes);
         } catch (IOException | RuntimeException e) {
             removeQuietly(target);
             if (e instanceof IOException io) {
-                throw new UncheckedIOException("The attachment cannot be stored", io);
+                throw new StorageException(io, "attachment.store.failed");
             }
             throw (RuntimeException) e;
         }
@@ -103,7 +105,7 @@ public class FileSystemAttachmentStorageAdapter implements AttachmentStoragePort
             requireNoLinks(file);
             return Files.newInputStream(file, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS);
         } catch (IOException e) {
-            throw new UncheckedIOException("The attachment cannot be read", e);
+            throw new StorageException(e, "attachment.read.failed");
         }
     }
 
@@ -157,11 +159,11 @@ public class FileSystemAttachmentStorageAdapter implements AttachmentStoragePort
     /** The file of a key, which must have the generated shape and resolve under the root. */
     private Path resolve(String storageKey) {
         if (storageKey == null || !KEY.matcher(storageKey).matches()) {
-            throw new IllegalArgumentException("Not an attachment storage key");
+            throw new InvalidArgumentException("attachment.storage.invalid");
         }
         Path file = root.resolve(storageKey).normalize();
         if (!file.startsWith(root) || file.equals(root)) {
-            throw new IllegalArgumentException("Attachment storage key escapes the root");
+            throw new InvalidArgumentException("attachment.storage.escapes");
         }
         return file;
     }
@@ -170,7 +172,7 @@ public class FileSystemAttachmentStorageAdapter implements AttachmentStoragePort
     private void requireNoLinks(Path path) {
         for (Path current = path; current != null && !current.equals(root); current = current.getParent()) {
             if (Files.isSymbolicLink(current)) {
-                throw new IllegalStateException("Symbolic links are not allowed under the attachment root");
+                throw new InvalidStateException("attachment.storage.symlink");
             }
         }
     }
@@ -187,7 +189,7 @@ public class FileSystemAttachmentStorageAdapter implements AttachmentStoragePort
         try {
             return MessageDigest.getInstance("SHA-256");
         } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 is not available", e);
+            throw new InvalidStateException(e, "attachment.digest.unavailable");
         }
     }
 }

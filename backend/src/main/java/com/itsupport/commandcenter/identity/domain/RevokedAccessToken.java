@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.identity.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -49,7 +50,7 @@ public class RevokedAccessToken implements Persistable<String> {
     public RevokedAccessToken(String jti, UUID appUserId, Instant revokedAt, Instant expiresAt) {
         Objects.requireNonNull(jti, "jti");
         if (jti.isBlank() || jti.length() > MAX_JTI_LENGTH) {
-            throw new IllegalArgumentException("jti must have 1.." + MAX_JTI_LENGTH + " characters");
+            throw new InvalidArgumentException("jti.length", MAX_JTI_LENGTH);
         }
         this.jti = jti;
         this.appUserId = Objects.requireNonNull(appUserId, "appUserId");

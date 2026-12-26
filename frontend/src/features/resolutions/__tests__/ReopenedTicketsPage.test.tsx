@@ -244,11 +244,11 @@ describe('ReopenedTicketsPage', () => {
     expect(await card(/EV-1001/)).toBeInTheDocument();
   });
 
-  it('is reached from the sidebar', async () => {
+  it('is reached from the tickets tabs', async () => {
     const user = userEvent.setup();
     serve([reopenedTicketFixture()]);
     const { router } = renderApp('/tickets');
-    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    const nav = await screen.findByRole('navigation', { name: 'Section' });
     await user.click(within(nav).getByRole('link', { name: 'Reopened' }));
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Reopened tickets' }),

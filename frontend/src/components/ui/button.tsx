@@ -1,9 +1,10 @@
-import { forwardRef, type ButtonHTMLAttributes } from 'react';
+import { Children, forwardRef, type ButtonHTMLAttributes } from 'react';
+import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 /**
- * Pill button (ADR-018). `primary` (terracotta) is for the single primary action of a view and
- * never signals status; `secondary` is the ink/white pill; `ghost` for low-emphasis actions.
+ * Button (ADR-020). `primary` (teal at night, blue by day) is for the single primary action of a
+ * view and never signals status; `secondary` is the neutral one; `ghost` for low emphasis.
  */
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 export type ButtonSize = 'sm' | 'md';
@@ -25,15 +26,16 @@ const sizeClasses: Record<ButtonSize, string> = {
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'secondary', size = 'md', type = 'button', className, ...props },
+  { variant = 'secondary', size = 'md', type = 'button', className, children, ...props },
   ref,
 ) {
+  const t = useT();
   return (
     <button
       ref={ref}
       type={type}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-150',
+        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         'disabled:pointer-events-none disabled:opacity-50',
         variantClasses[variant],
@@ -41,6 +43,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         className,
       )}
       {...props}
-    />
+    >
+      {/* Text labels are translated here, once for every button; icons pass through. */}
+      {Children.map(children, (child) => (typeof child === 'string' ? t(child) : child))}
+    </button>
   );
 });

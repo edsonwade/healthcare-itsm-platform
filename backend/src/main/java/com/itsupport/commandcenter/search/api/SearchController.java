@@ -5,6 +5,7 @@ import com.itsupport.commandcenter.search.application.SearchQueryService;
 import com.itsupport.commandcenter.search.application.port.SearchPort;
 import com.itsupport.commandcenter.search.application.query.AdvancedSearchQuery;
 import com.itsupport.commandcenter.search.application.query.SearchSource;
+import com.itsupport.commandcenter.shared.error.InvalidRequestException;
 import com.itsupport.commandcenter.shared.web.PageResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -20,12 +21,10 @@ import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 /** Advanced search (Doc §3.14) over tickets, investigations, resolutions and articles. Every signed-in role reads. */
 @RestController
@@ -73,8 +72,7 @@ public class SearchController {
             @PageableDefault(size = 20) Pageable pageable) {
         for (Sort.Order order : pageable.getSort()) {
             if (!SearchPort.SORTABLE.contains(order.getProperty())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Matches cannot be sorted by '" + order.getProperty() + "'.");
+                throw new InvalidRequestException("search.sort.unsupported", order.getProperty());
             }
         }
         AdvancedSearchQuery query = new AdvancedSearchQuery(q, source, status == null ? null : Set.copyOf(status),

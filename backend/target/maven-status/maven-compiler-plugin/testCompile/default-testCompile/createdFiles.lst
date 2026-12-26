@@ -142,6 +142,7 @@ com\itsupport\commandcenter\identity\application\AuthPropertiesTest.class
 com\itsupport\commandcenter\sla\domain\SlaTrackingTest.class
 com\itsupport\archfixture\bad\ticket\TicketHelper.class
 com\itsupport\commandcenter\db\PostgresMigrationIT.class
+com\itsupport\commandcenter\architecture\ErrorHandlingRulesTest.class
 com\itsupport\commandcenter\search\AbstractSearchIT.class
 com\itsupport\commandcenter\identity\domain\RefreshTokenTest.class
 com\itsupport\archfixture\bad\ticket\infrastructure\easyvista\ReferenceLookup.class

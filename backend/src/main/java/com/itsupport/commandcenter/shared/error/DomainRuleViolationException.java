@@ -6,7 +6,7 @@ package com.itsupport.commandcenter.shared.error;
  */
 public non-sealed class DomainRuleViolationException extends ApplicationException {
 
-    public DomainRuleViolationException(String detail) {
-        super(detail);
+    public DomainRuleViolationException(String code, Object... args) {
+        super(code, args);
     }
 }

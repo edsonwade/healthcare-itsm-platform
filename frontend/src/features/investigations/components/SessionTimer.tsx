@@ -1,6 +1,7 @@
 import { CircleCheck, Pause, Play, Square } from 'lucide-react';
 import { useId } from 'react';
 import { Button } from '@/components/ui/button';
+import { tr } from '@/lib/i18n';
 import { formatCountdown } from '@/lib/time';
 import { liveTimes, useTicker } from '../timing';
 import type { Investigation, SessionAction } from '../types';
@@ -58,7 +59,7 @@ export function SessionTimer({
       <dl className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-0.5">
           <dt id={`${id}-active`} className="text-xs font-medium text-muted-foreground">
-            Active working time
+            {tr('Active working time')}
           </dt>
           <dd>
             <span
@@ -72,7 +73,7 @@ export function SessionTimer({
         </div>
         <div className="flex flex-col gap-0.5">
           <dt id={`${id}-elapsed`} className="text-xs font-medium text-muted-foreground">
-            Elapsed time
+            {tr('Elapsed time')}
           </dt>
           <dd>
             <span
@@ -93,7 +94,7 @@ export function SessionTimer({
         ) : (
           <Pause aria-hidden="true" className="size-4" />
         )}
-        {state}
+        {tr(state)}
       </p>
       {canAct && !completed ? (
         <div className="flex flex-wrap items-center gap-2">
@@ -121,7 +122,7 @@ export function SessionTimer({
           )}
           {mySession === 'elsewhere' ? (
             <p id={`${id}-elsewhere`} className="text-xs text-muted-foreground">
-              You have a session running on another investigation. Pause or stop it first.
+              {tr('You have a session running on another investigation. Pause or stop it first.')}
             </p>
           ) : null}
         </div>
