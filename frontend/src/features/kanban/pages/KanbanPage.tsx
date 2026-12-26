@@ -31,7 +31,7 @@ const LIVE_LABEL: Record<string, string> = {
 };
 
 const errorText = (error: unknown): string =>
-  isApiError(error) ? (error.detail ?? error.title) : 'Try again.';
+  isApiError(error) ? (error.detail ?? error.title) : tr('Try again.');
 
 type PendingMove = { ticket: TicketSummary; target: 'RESOLVED' | 'REOPENED' };
 
@@ -49,8 +49,8 @@ export function KanbanPage() {
 
   const { mutate } = useMoveTicket((error, { ticket }) =>
     setMoveError(
-      `${ticket.easyVistaReference} was moved back to ` +
-        `${TICKET_STATUS_META[ticket.status].label}. ${errorText(error)}`,
+      `${ticket.easyVistaReference} ${tr('was moved back to')} ` +
+        `${tr(TICKET_STATUS_META[ticket.status].label)}. ${errorText(error)}`,
     ),
   );
 
@@ -143,15 +143,16 @@ export function KanbanPage() {
         <>
           {board.isError ? (
             <p role="alert" className="text-sm text-destructive">
-              The board could not be refreshed and may be out of date. {errorText(board.error)}
+              {tr('The board could not be refreshed and may be out of date.')}{' '}
+              {errorText(board.error)}
             </p>
           ) : null}
           {board.data.hiddenOpen > 0 ? (
             <p role="note" className="text-sm text-muted-foreground">
-              {board.data.hiddenOpen} more open tickets do not fit on the board. Filter it, or use
-              the{' '}
+              {board.data.hiddenOpen}{' '}
+              {tr('more open tickets do not fit on the board. Filter it, or use the')}{' '}
               <Link to="/tickets" className={`${textLinkClass} underline`}>
-                ticket list
+                {tr('ticket list')}
               </Link>
               .
             </p>

@@ -64,10 +64,10 @@ export function OverviewTab({ ticket, timeZone, categoryName, tags }: OverviewPr
           <When iso={ticket.resolvedAt} timeZone={timeZone} />
         </Term>
         <Term label="Created">
-          <When iso={ticket.createdAt} timeZone={timeZone} /> by {ticket.createdBy}
+          <When iso={ticket.createdAt} timeZone={timeZone} /> {tr('by')} {ticket.createdBy}
         </Term>
         <Term label="Last updated">
-          <When iso={ticket.updatedAt} timeZone={timeZone} /> by {ticket.updatedBy}
+          <When iso={ticket.updatedAt} timeZone={timeZone} /> {tr('by')} {ticket.updatedBy}
         </Term>
       </dl>
       {ticket.source ? (
@@ -126,14 +126,14 @@ export function StatusHistoryTab({ ticketId, timeZone }: { ticketId: string; tim
     return <EmptyState icon={History} title="No status changes yet" />;
   }
   return (
-    <ol className="flex flex-col gap-3" aria-label="Status history">
+    <ol className="flex flex-col gap-3" aria-label={tr('Status history')}>
       {history.data.map((entry) => (
         <li key={entry.id} className="glass-panel flex flex-col gap-1.5 p-3">
           <div className="flex flex-wrap items-center gap-2">
             {entry.previousStatus !== null ? (
               <>
                 <StatusBadge status={entry.previousStatus} />
-                <ArrowRight aria-label="to" className="size-4 text-muted-foreground" />
+                <ArrowRight aria-label={tr('to')} className="size-4 text-muted-foreground" />
               </>
             ) : (
               <span className="text-xs text-muted-foreground">{tr('Registered as')}</span>
@@ -141,11 +141,11 @@ export function StatusHistoryTab({ ticketId, timeZone }: { ticketId: string; tim
             <StatusBadge status={entry.newStatus} />
           </div>
           <p className="text-xs text-muted-foreground">
-            <When iso={entry.changedAt} timeZone={timeZone} /> by {entry.changedBy}
+            <When iso={entry.changedAt} timeZone={timeZone} /> {tr('by')} {entry.changedBy}
           </p>
           {entry.reason !== null ? (
             <p className="text-sm">
-              <span className="font-medium">Reason:</span> {entry.reason}
+              <span className="font-medium">{tr('Reason:')}</span> {entry.reason}
             </p>
           ) : null}
           {entry.note !== null ? <p className="whitespace-pre-wrap text-sm">{entry.note}</p> : null}
@@ -173,7 +173,7 @@ export function CommentsTab({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (body.trim() === '') {
-      setError('Write a comment first.');
+      setError(tr('Write a comment first.'));
       return;
     }
     setError(null);
@@ -205,12 +205,12 @@ export function CommentsTab({
           {...(canWrite && !archived ? { description: 'Add the first note below.' } : {})}
         />
       ) : (
-        <ul className="flex flex-col gap-3" aria-label="Comments">
+        <ul className="flex flex-col gap-3" aria-label={tr('Comments')}>
           {comments.data.map((comment) => (
             <li key={comment.id} className="glass-panel flex flex-col gap-1 p-3">
               <p className="text-xs text-muted-foreground">
                 {comment.createdBy} · <When iso={comment.createdAt} timeZone={timeZone} />
-                {comment.updatedAt !== comment.createdAt ? ' (edited)' : ''}
+                {comment.updatedAt !== comment.createdAt ? ` ${tr('(edited)')}` : ''}
               </p>
               <p className="whitespace-pre-wrap text-sm text-foreground">{comment.body}</p>
             </li>
@@ -223,7 +223,7 @@ export function CommentsTab({
           noValidate
           onSubmit={(event) => void submit(event)}
           className="flex flex-col gap-2"
-          aria-label="Add comment"
+          aria-label={tr('Add comment')}
         >
           <TextAreaField
             label="New comment"
@@ -259,7 +259,7 @@ export function AttachmentsTab({ ticketId, timeZone }: { ticketId: string; timeZ
     return <EmptyState icon={Paperclip} title="No attachments" />;
   }
   return (
-    <ul className="flex flex-col gap-2" aria-label="Attachments">
+    <ul className="flex flex-col gap-2" aria-label={tr('Attachments')}>
       {attachments.data.map((file) => (
         <li key={file.id} className="glass-panel flex flex-wrap items-center gap-3 p-3">
           <FileText aria-hidden="true" className="size-4 text-muted-foreground" />
