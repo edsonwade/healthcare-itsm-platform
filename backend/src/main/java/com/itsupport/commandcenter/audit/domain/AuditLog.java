@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.audit.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import com.itsupport.commandcenter.shared.persistence.CreationAuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -72,7 +73,7 @@ public class AuditLog extends CreationAuditedEntity {
         this.occurredAt = Objects.requireNonNull(occurredAt, "occurredAt");
         String cleanAction = clean(action, MAX_ACTION);
         if (cleanAction == null) {
-            throw new IllegalArgumentException("action must not be blank");
+            throw new InvalidArgumentException("audit.action.blank");
         }
         this.action = cleanAction;
         this.outcome = Objects.requireNonNull(outcome, "outcome");

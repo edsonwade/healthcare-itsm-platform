@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.sla.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
@@ -18,8 +19,7 @@ public record WorkingInterval(DayOfWeek day, int startSecond, int endSecond) {
     public WorkingInterval {
         Objects.requireNonNull(day, "day");
         if (startSecond < 0 || endSecond > SECONDS_PER_DAY || startSecond >= endSecond) {
-            throw new IllegalArgumentException("A working interval needs 0 <= start < end <= 24:00, got "
-                    + startSecond + ".." + endSecond + " s");
+            throw new InvalidArgumentException("sla.interval.invalid", startSecond, endSecond);
         }
     }
 
@@ -45,7 +45,7 @@ public record WorkingInterval(DayOfWeek day, int startSecond, int endSecond) {
         try {
             return LocalTime.parse(time).toSecondOfDay();
         } catch (DateTimeParseException invalid) {
-            throw new IllegalArgumentException("Not a wall-clock time (HH:mm): " + time, invalid);
+            throw new InvalidArgumentException(invalid, "sla.interval.time.invalid", time);
         }
     }
 }

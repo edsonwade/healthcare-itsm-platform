@@ -4,6 +4,8 @@ import { useForm } from 'react-hook-form';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { isApiError } from '@/lib/api/apiError';
+import { LanguageToggle } from '@/app/layout/LanguageToggle';
+import { useT } from '@/lib/i18n';
 import { useAuth } from '../authContext';
 import { AuthLayout } from '../components/AuthLayout';
 import { FormField } from '../components/FormField';
@@ -30,6 +32,7 @@ export function LoginPage() {
   const [params] = useSearchParams();
   const returnTo = safeReturnTo(params.get('returnTo'));
   const [formError, setFormError] = useState<string | null>(null);
+  const t = useT();
 
   const {
     register,
@@ -63,18 +66,21 @@ export function LoginPage() {
   });
 
   return (
-    <AuthLayout title="Sign in">
+    <AuthLayout title={t('Sign in')}>
       <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
+        <div className="flex justify-end">
+          <LanguageToggle />
+        </div>
         {formError !== null ? (
           <p
             role="alert"
             className="rounded-xl border border-destructive/40 px-3 py-2 text-sm text-destructive"
           >
-            {formError}
+            {t(formError)}
           </p>
         ) : null}
         <FormField
-          label="Username"
+          label={t('Username')}
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
@@ -82,14 +88,14 @@ export function LoginPage() {
           {...register('username')}
         />
         <FormField
-          label="Password"
+          label={t('Password')}
           type="password"
           autoComplete="current-password"
           error={errors.password?.message}
           {...register('password')}
         />
         <Button type="submit" variant="primary" disabled={isSubmitting} className="mt-2">
-          {isSubmitting ? 'Signing in…' : 'Sign in'}
+          {t(isSubmitting ? 'Signing in…' : 'Sign in')}
         </Button>
       </form>
     </AuthLayout>

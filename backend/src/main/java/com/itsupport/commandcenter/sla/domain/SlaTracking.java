@@ -1,5 +1,7 @@
 package com.itsupport.commandcenter.sla.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
+import com.itsupport.commandcenter.shared.error.InvalidStateException;
 import com.itsupport.commandcenter.shared.persistence.AuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -191,7 +193,7 @@ public class SlaTracking extends AuditedEntity {
         Objects.requireNonNull(now, "now");
         Objects.requireNonNull(clock, "clock");
         if ((terms == null) != (policyId == null)) {
-            throw new IllegalArgumentException("The terms must be those of the cycle's policy");
+            throw new InvalidArgumentException("sla.tracking.terms-mismatch");
         }
         Instant end = resolvedAt != null ? resolvedAt : now;
         long elapsed = Math.max(0, clock.elapsedSeconds(cycleStartedAt, end));
@@ -215,7 +217,7 @@ public class SlaTracking extends AuditedEntity {
 
     private void requireOpen() {
         if (resolvedAt != null) {
-            throw new IllegalStateException("The SLA cycle is already resolved");
+            throw new InvalidStateException("sla.tracking.resolved");
         }
     }
 

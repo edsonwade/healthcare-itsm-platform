@@ -58,7 +58,7 @@ public class ExportTicketsService {
      *                                      file may have (the limit of the import)
      */
     public ExportFile export(String format, String timeZone, TicketSearchQuery query) {
-        UUID user = actor.userId().orElseThrow(() -> new ForbiddenOperationException("Sign in to export tickets."));
+        UUID user = actor.userId().orElseThrow(() -> new ForbiddenOperationException("export.sign-in"));
         ExportFileType type = ExportFileType.valueOf(format.toUpperCase(Locale.ROOT));
         ZoneId zone = ZoneId.of(ImportPreviewService.zone(timeZone));
         Instant now = Instant.now(clock).truncatedTo(ChronoUnit.MICROS);

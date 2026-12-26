@@ -12,6 +12,7 @@ import {
 import { mapServerError } from '@/features/tickets/serverErrors';
 import type { Category, Tag } from '@/features/tickets/types';
 import { isApiError } from '@/lib/api/apiError';
+import { tr } from '@/lib/i18n';
 import {
   ARTICLE_FORM_FIELDS,
   ARTICLE_SECTIONS,
@@ -101,7 +102,7 @@ export function ArticleEditor({
         {...register('summary')}
       />
       <SelectField label="Category" error={errors.categoryId?.message} {...register('categoryId')}>
-        <option value="">No category</option>
+        <option value="">{tr('No category')}</option>
         {categories
           .filter((category) => category.active || category.id === article?.categoryId)
           .map((category) => (
@@ -212,7 +213,9 @@ function RelatedTicketsField({ related, sourceTicketId, onChange }: RelatedTicke
                 <span className="font-mono">{ticket.easyVistaReference}</span> {ticket.subject}
               </span>
               {ticket.id === sourceTicketId ? (
-                <span className="shrink-0 text-xs text-muted-foreground">Source ticket</span>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {tr('Source ticket')}
+                </span>
               ) : (
                 <Button
                   size="sm"

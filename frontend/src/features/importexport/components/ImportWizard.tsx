@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { ErrorState, LoadingSkeleton } from '@/components/common';
 import { Button } from '@/components/ui/button';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { errorText, useConfirmImport, useImportJob } from '../api';
 import { isImporting, RESULT_FILTERS } from '../rules';
@@ -24,7 +25,7 @@ function Steps({ current }: { current: number }) {
             index === current ? 'font-medium text-foreground' : 'text-muted-foreground',
           )}
         >
-          {index + 1}. {step}
+          {index + 1}. {tr(step)}
         </li>
       ))}
     </ol>
@@ -113,7 +114,7 @@ function Progress({ job }: { job: ImportJob }) {
   return (
     <div className="glass-panel flex max-w-2xl flex-col gap-3 p-6">
       <p className="text-base font-medium text-foreground" role="status">
-        Importing the tickets…
+        {tr('Importing the tickets…')}
       </p>
       <progress
         aria-label="Rows imported"

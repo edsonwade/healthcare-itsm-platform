@@ -55,18 +55,17 @@ public class ResolutionCommandService {
         Resolution original = resolutions.findById(command.resolutionId())
                 .orElseThrow(() -> NotFoundException.of("Resolution", command.resolutionId()));
         if (ARCHIVED.equals(tickets.ticket(original.getTicketId()).status())) {
-            throw new ConflictException("The ticket is archived; unarchive it to correct its resolution.");
+            throw new ConflictException("resolution.ticket.archived");
         }
         resolutions.findBySupersedesId(original.getId()).ifPresent(newer -> {
-            throw new ConflictException("This resolution was already corrected by " + newer.getId()
-                    + "; correct the newest one.");
+            throw new ConflictException("resolution.already-corrected", newer.getId());
         });
         Resolution correction;
         try {
             correction = resolutions.saveAndFlush(original.correctedBy(ids.next(),
                     new ResolutionText(command.summary(), command.rootCause(), command.solution())));
         } catch (DataIntegrityViolationException raced) {
-            throw new ConflictException("This resolution was corrected at the same time; reload it.");
+            throw new ConflictException("resolution.corrected-concurrently");
         }
         events.publishEvent(new ResolutionCorrected(correction.getTicketId(), correction.getCycleId(),
                 correction.getId(), original.getId(), clock.instant()));

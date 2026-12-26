@@ -22,18 +22,18 @@ public record AttachmentFileName(String value) {
 
     public AttachmentFileName {
         if (value == null || value.isBlank()) {
-            throw new DomainRuleViolationException("The file name is required.");
+            throw new DomainRuleViolationException("attachment.name.required");
         }
         value = value.strip();
         if (value.length() > MAX) {
-            throw new DomainRuleViolationException("The file name must have at most " + MAX + " characters.");
+            throw new DomainRuleViolationException("attachment.name.length", MAX);
         }
         if (value.contains("..") || value.equals(".")) {
-            throw new DomainRuleViolationException("The file name must not be a path.");
+            throw new DomainRuleViolationException("attachment.name.path");
         }
         value.codePoints().forEach(AttachmentFileName::requireAllowed);
         if (value.endsWith(".") || extensionOf(value).isEmpty()) {
-            throw new DomainRuleViolationException("The file name needs an extension, such as report.pdf.");
+            throw new DomainRuleViolationException("attachment.name.extension");
         }
     }
 
@@ -49,14 +49,13 @@ public record AttachmentFileName(String value) {
 
     private static void requireAllowed(int codePoint) {
         if (WINDOWS_FORBIDDEN.indexOf(codePoint) >= 0) {
-            throw new DomainRuleViolationException(
-                    "The file name must not be a path or contain any of < > : \" / \\ | ? *");
+            throw new DomainRuleViolationException("attachment.name.forbidden");
         }
         int type = Character.getType(codePoint);
         if (Character.isISOControl(codePoint) || type == Character.FORMAT || type == Character.LINE_SEPARATOR
                 || type == Character.PARAGRAPH_SEPARATOR || type == Character.UNASSIGNED
                 || type == Character.PRIVATE_USE || type == Character.SURROGATE) {
-            throw new DomainRuleViolationException("The file name contains characters that are not allowed.");
+            throw new DomainRuleViolationException("attachment.name.characters");
         }
     }
 }

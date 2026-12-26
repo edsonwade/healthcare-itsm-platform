@@ -1,6 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { ChevronLeft, ChevronRight, PlusCircle } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { DataTable, PageHeader, PriorityBadge, StatusBadge } from '@/components/common';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,9 @@ import { isApiError } from '@/lib/api/apiError';
 import { categoryNames, useCanWrite, useCategories, useTickets, useUserTimeZone } from '../api';
 import { FavoriteButton } from '../components/FavoriteButton';
 import { TicketFiltersBar } from '../components/TicketFiltersBar';
+import { TicketPanel } from '../components/TicketPanel';
 import { formatDateTime } from '../format';
+import { useT } from '@/lib/i18n';
 import {
   DEFAULT_FILTERS,
   hasActiveFilters,
@@ -18,11 +20,19 @@ import {
 import type { TicketListFilters, TicketSummary } from '../types';
 import { primaryLinkClass, textLinkClass as linkClass } from '../components/linkStyles';
 
-function columns(names: Map<string, string>, timeZone: string): ColumnDef<TicketSummary>[] {
+/**
+ * Only what tells tickets apart: everything else, EasyVista columns included, is in the panel
+ * that the subject opens.
+ */
+function columns(
+  t: (text: string) => string,
+  timeZone: string,
+  onSelect: (id: string) => void,
+): ColumnDef<TicketSummary>[] {
   return [
     {
       id: 'favorite',
-      header: () => <span className="sr-only">Favorite</span>,
+      header: () => <span className="sr-only">{t('Favorite')}</span>,
       cell: ({ row }) => (
         <FavoriteButton
           ticketId={row.original.id}
@@ -32,55 +42,42 @@ function columns(names: Map<string, string>, timeZone: string): ColumnDef<Ticket
       ),
     },
     {
-      id: 'reference',
-      header: 'Reference',
-      cell: ({ row }) => (
-        <Link to={`/tickets/${row.original.id}`} className={`${linkClass} font-mono`}>
-          {row.original.easyVistaReference}
-        </Link>
-      ),
-    },
-    {
       id: 'subject',
-      header: 'Subject',
-      cell: ({ row }) => <span className="line-clamp-2 min-w-48">{row.original.subject}</span>,
-    },
-    {
-      id: 'priority',
-      header: 'Priority',
-      cell: ({ row }) => <PriorityBadge priority={row.original.priorityCode} />,
+      header: t('Subject'),
+      cell: ({ row }) => (
+        <div className="flex min-w-56 flex-col items-start gap-1">
+          <button
+            type="button"
+            onClick={() => onSelect(row.original.id)}
+            className="rounded-sm text-left text-lg font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {row.original.subject}
+          </button>
+          <span className="text-muted-foreground">
+            <Link to={`/tickets/${row.original.id}`} className={`${linkClass} font-mono`}>
+              {row.original.easyVistaReference}
+            </Link>
+            {row.original.requesterName ? ` · ${row.original.requesterName}` : null}
+          </span>
+        </div>
+      ),
     },
     {
       id: 'status',
-      header: 'Status',
+      header: t('Status'),
       cell: ({ row }) => <StatusBadge status={row.original.status} />,
     },
     {
-      id: 'category',
-      header: 'Category',
-      cell: ({ row }) => {
-        const { subcategoryId, categoryId } = row.original;
-        const name =
-          (subcategoryId !== null ? names.get(subcategoryId) : undefined) ??
-          (categoryId !== null ? names.get(categoryId) : undefined);
-        return name ?? <span className="text-muted-foreground">—</span>;
-      },
+      id: 'priority',
+      header: t('Priority'),
+      cell: ({ row }) => <PriorityBadge priority={row.original.priorityCode} />,
     },
     {
       id: 'receivedAt',
-      header: 'Received',
+      header: t('Received'),
       cell: ({ row }) => (
         <time dateTime={row.original.receivedAt} className="whitespace-nowrap">
           {formatDateTime(row.original.receivedAt, timeZone)}
-        </time>
-      ),
-    },
-    {
-      id: 'updatedAt',
-      header: 'Updated',
-      cell: ({ row }) => (
-        <time dateTime={row.original.updatedAt} className="whitespace-nowrap">
-          {formatDateTime(row.original.updatedAt, timeZone)}
         </time>
       ),
     },
@@ -97,7 +94,14 @@ export function TicketListPage() {
   const canWrite = useCanWrite();
 
   const names = useMemo(() => categoryNames(categories.data), [categories.data]);
-  const tableColumns = useMemo(() => columns(names, timeZone), [names, timeZone]);
+  const t = useT();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const tableColumns = useMemo(() => columns(t, timeZone, setSelectedId), [t, timeZone]);
+  const selected = query.data?.content.find((ticket) => ticket.id === selectedId);
+  const selectedCategory =
+    selected === undefined
+      ? undefined
+      : (names.get(selected.subcategoryId ?? '') ?? names.get(selected.categoryId ?? ''));
 
   const changeFilters = (next: TicketListFilters) => setParams(listFiltersToParams(next));
   const page = query.data;
@@ -106,7 +110,7 @@ export function TicketListPage() {
   const registerAction = canWrite ? (
     <Link to="/tickets/new" className={primaryLinkClass}>
       <PlusCircle aria-hidden="true" className="size-4" />
-      Register ticket
+      {t('Register ticket')}
     </Link>
   ) : null;
 
@@ -114,62 +118,74 @@ export function TicketListPage() {
     <div className="flex flex-col gap-6 pt-3">
       <PageHeader
         title="Tickets"
-        description="Every ticket you track, with filters kept in the address bar."
+        description={t('Every ticket you track.')}
         actions={registerAction}
       />
       <TicketFiltersBar filters={filters} categories={categories.data} onChange={changeFilters} />
 
-      <DataTable
-        caption="Tickets"
-        captionHidden
-        columns={tableColumns}
-        data={page?.content ?? []}
-        getRowId={(row) => row.id}
-        enableSorting={false}
-        isLoading={query.isPending}
-        {...(query.isError
-          ? {
-              error: isApiError(query.error)
-                ? (query.error.detail ?? query.error.title)
-                : 'The tickets could not be loaded.',
-              onRetry: () => void query.refetch(),
+      <div className="flex flex-col items-start gap-6 xl:flex-row">
+        <div className="w-full min-w-0 flex-1">
+          <DataTable
+            caption="Tickets"
+            captionHidden
+            columns={tableColumns}
+            data={page?.content ?? []}
+            getRowId={(row) => row.id}
+            enableSorting={false}
+            isLoading={query.isPending}
+            {...(query.isError
+              ? {
+                  error: isApiError(query.error)
+                    ? (query.error.detail ?? query.error.title)
+                    : t('The tickets could not be loaded.'),
+                  onRetry: () => void query.refetch(),
+                }
+              : {})}
+            emptyTitle={t(filtered ? 'No tickets match these filters' : 'No tickets yet')}
+            emptyDescription={t(
+              filtered
+                ? 'Change or clear the filters to see more tickets.'
+                : 'Register the first ticket you received from EasyVista.',
+            )}
+            emptyAction={
+              filtered ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() =>
+                    changeFilters({
+                      ...DEFAULT_FILTERS,
+                      sort: filters.sort,
+                      direction: filters.direction,
+                    })
+                  }
+                >
+                  {t('Clear filters')}
+                </Button>
+              ) : (
+                (registerAction ?? undefined)
+              )
             }
-          : {})}
-        emptyTitle={filtered ? 'No tickets match these filters' : 'No tickets yet'}
-        emptyDescription={
-          filtered
-            ? 'Change or clear the filters to see more tickets.'
-            : 'Register the first ticket you received from EasyVista.'
-        }
-        emptyAction={
-          filtered ? (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() =>
-                changeFilters({
-                  ...DEFAULT_FILTERS,
-                  sort: filters.sort,
-                  direction: filters.direction,
-                })
-              }
-            >
-              Clear filters
-            </Button>
-          ) : (
-            (registerAction ?? undefined)
-          )
-        }
-      />
+          />
+        </div>
+        {selected ? (
+          <TicketPanel
+            ticket={selected}
+            category={selectedCategory}
+            received={formatDateTime(selected.receivedAt, timeZone)}
+            onClose={() => setSelectedId(null)}
+          />
+        ) : null}
+      </div>
 
       {page !== undefined && page.totalElements > 0 ? (
         <nav
-          aria-label="Pagination"
+          aria-label={t('Pagination')}
           className="flex flex-wrap items-center justify-between gap-3 text-sm"
         >
           <p className="text-muted-foreground" aria-live="polite">
-            Page {page.page + 1} of {Math.max(1, page.totalPages)} · {page.totalElements}{' '}
-            {page.totalElements === 1 ? 'ticket' : 'tickets'}
+            {t('Page')} {page.page + 1} {t('of')} {Math.max(1, page.totalPages)} ·{' '}
+            {page.totalElements} {t(page.totalElements === 1 ? 'ticket' : 'tickets')}
           </p>
           <div className="flex gap-2">
             <Button
@@ -179,7 +195,7 @@ export function TicketListPage() {
               onClick={() => changeFilters({ ...filters, page: filters.page - 1 })}
             >
               <ChevronLeft aria-hidden="true" className="size-4" />
-              Previous
+              {t('Previous')}
             </Button>
             <Button
               size="sm"
@@ -187,7 +203,7 @@ export function TicketListPage() {
               disabled={filters.page >= page.totalPages}
               onClick={() => changeFilters({ ...filters, page: filters.page + 1 })}
             >
-              Next
+              {t('Next')}
               <ChevronRight aria-hidden="true" className="size-4" />
             </Button>
           </div>

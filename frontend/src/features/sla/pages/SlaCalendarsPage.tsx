@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { EmptyState, ErrorState, LoadingSkeleton, PageHeader } from '@/components/common';
 import { Button } from '@/components/ui/button';
+import { tr } from '@/lib/i18n';
 import { useCanConfigureSla, useSlaCalendars } from '../api';
 import { CalendarForm } from '../components/CalendarForm';
 import { calendarToForm, emptyCalendarForm } from '../schemas';
@@ -41,7 +42,7 @@ export function SlaCalendarsPage() {
             className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ListChecks aria-hidden="true" className="size-4" />
-            SLA policies
+            {tr('SLA policies')}
           </Link>
           {canConfigure && editing === null ? (
             <Button variant="primary" onClick={() => setEditing({ kind: 'new' })}>
@@ -144,7 +145,7 @@ export function SlaCalendarsPage() {
       </ul>
       {!canConfigure ? (
         <p className="text-sm text-muted-foreground">
-          Only the owner can change business calendars.
+          {tr('Only the owner can change business calendars.')}
         </p>
       ) : null}
     </div>
@@ -164,12 +165,12 @@ function CalendarSummary({ calendar }: { calendar: SlaCalendar }) {
         {calendar.defaultCalendar ? (
           <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs text-foreground">
             <Star aria-hidden="true" className="size-3" />
-            Default
+            {tr('Default')}
           </span>
         ) : null}
       </h2>
       {byDay.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No working hours.</p>
+        <p className="text-sm text-muted-foreground">{tr('No working hours.')}</p>
       ) : (
         <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {byDay.map(({ day, windows }) => (

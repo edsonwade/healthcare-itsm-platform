@@ -1,6 +1,7 @@
 package com.itsupport.commandcenter.identity.domain;
 
 import com.itsupport.commandcenter.shared.error.DomainRuleViolationException;
+import com.itsupport.commandcenter.shared.error.Messages;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -39,23 +40,23 @@ public final class PasswordPolicy {
     public static List<String> violations(String username, String rawPassword) {
         List<String> problems = new ArrayList<>();
         if (rawPassword == null || rawPassword.isBlank()) {
-            problems.add("Password must not be blank.");
+            problems.add(Messages.get("credential.blank"));
             return problems;
         }
         int length = rawPassword.codePointCount(0, rawPassword.length());
         if (length < MIN_LENGTH) {
-            problems.add("Password must have at least " + MIN_LENGTH + " characters.");
+            problems.add(Messages.get("credential.too-short", MIN_LENGTH));
         }
         if (length > MAX_LENGTH) {
-            problems.add("Password must have at most " + MAX_LENGTH + " characters.");
+            problems.add(Messages.get("credential.too-long", MAX_LENGTH));
         }
         String lower = rawPassword.toLowerCase(Locale.ROOT);
         if (COMMON_PASSWORDS.contains(lower)) {
-            problems.add("Password is too common.");
+            problems.add(Messages.get("credential.common"));
         }
         if (username != null && !username.isBlank()
                 && lower.contains(username.strip().toLowerCase(Locale.ROOT))) {
-            problems.add("Password must not contain the username.");
+            problems.add(Messages.get("credential.has-username"));
         }
         return problems;
     }
@@ -64,7 +65,7 @@ public final class PasswordPolicy {
     public static void check(String username, String rawPassword) {
         List<String> problems = violations(username, rawPassword);
         if (!problems.isEmpty()) {
-            throw new DomainRuleViolationException(String.join(" ", problems));
+            throw new DomainRuleViolationException("credential.rejected", String.join(" ", problems));
         }
     }
 }

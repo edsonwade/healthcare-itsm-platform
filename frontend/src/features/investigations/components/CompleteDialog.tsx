@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/features/tickets/components/fields';
+import { tr } from '@/lib/i18n';
 
 export type CompleteDialogProps = {
   title: string;
@@ -46,12 +47,12 @@ export function CompleteDialog({
       <div className="flex flex-col gap-4">
         <div>
           <h2 id={`${id}-title`} className="font-display text-2xl font-light">
-            Complete investigation
+            {tr('Complete investigation')}
           </h2>
           <p className="mt-1 break-words text-sm">{title}</p>
           <p id={`${id}-description`} className="mt-1 text-sm text-muted-foreground">
-            It can no longer be edited or worked on.
-            {running ? ' Sessions still running on it stop now.' : ''}
+            {tr('It can no longer be edited or worked on.')}
+            {running ? ` ${tr('Sessions still running on it stop now.')}` : ''}
           </p>
         </div>
         {error !== null ? <FormAlert>{error}</FormAlert> : null}

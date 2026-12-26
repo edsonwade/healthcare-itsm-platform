@@ -1,6 +1,7 @@
 package com.itsupport.commandcenter.config;
 
 import com.itsupport.commandcenter.identity.application.OwnerBootstrapProperties;
+import com.itsupport.commandcenter.shared.error.NotSupportedException;
 import java.util.Map;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -48,7 +49,7 @@ public class PasswordEncoderConfig {
 
         @Override
         public String encode(CharSequence rawPassword) {
-            throw new UnsupportedOperationException("not an encoder for new hashes");
+            throw new NotSupportedException("encoder.encode.unsupported");
         }
 
         @Override

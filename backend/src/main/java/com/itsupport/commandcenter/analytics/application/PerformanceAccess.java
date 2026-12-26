@@ -30,13 +30,13 @@ class PerformanceAccess {
             case "OWNER" -> requested;
             case "ANALYST" -> {
                 UUID own = reads.analystOfUser(user.id()).orElseThrow(() ->
-                        new ForbiddenOperationException("Your account is not linked to an analyst."));
+                        new ForbiddenOperationException("performance.account-not-analyst"));
                 if (requested != null && !requested.equals(own)) {
-                    throw new ForbiddenOperationException("You may only read your own performance.");
+                    throw new ForbiddenOperationException("performance.own-only");
                 }
                 yield own;
             }
-            default -> throw new ForbiddenOperationException("You are not allowed to read performance figures.");
+            default -> throw new ForbiddenOperationException("performance.forbidden");
         };
     }
 }

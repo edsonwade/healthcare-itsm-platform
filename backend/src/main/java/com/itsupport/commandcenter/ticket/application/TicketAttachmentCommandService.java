@@ -86,7 +86,7 @@ public class TicketAttachmentCommandService {
                 maxBytes);
         removeOnRollback(stored.storageKey());
         if (stored.sizeBytes() == 0) {
-            throw new DomainRuleViolationException("The file is empty.");
+            throw new DomainRuleViolationException("attachment.empty");
         }
         requireContentMatches(type, name, stored);
 
@@ -99,14 +99,14 @@ public class TicketAttachmentCommandService {
     private AttachmentType allowedType(AttachmentFileName name) {
         Set<AttachmentType> allowed = properties.types();
         return AttachmentType.byExtension(name.extension()).filter(allowed::contains)
-                .orElseThrow(() -> new DomainRuleViolationException("Files of type ." + name.extension()
-                        + " are not accepted. Accepted: " + accepted(allowed) + "."));
+                .orElseThrow(() -> new DomainRuleViolationException("attachment.type.rejected",
+                        name.extension(), accepted(allowed)));
     }
 
     private void requireContentMatches(AttachmentType type, AttachmentFileName name, StoredFile stored) {
         String extension = name.extension().toLowerCase(Locale.ROOT);
         if (!type.matches(stored.head())) {
-            throw new DomainRuleViolationException("The file's content is not that of a ." + extension + " file.");
+            throw new DomainRuleViolationException("attachment.content.mismatch", extension);
         }
         if (type.requiredZipFolder().isPresent()) {
             List<String> entries = storage.zipEntryNames(stored.storageKey(), ZIP_ENTRY_LIMIT);
@@ -114,10 +114,10 @@ public class TicketAttachmentCommandService {
             boolean genuine = entries.contains("[Content_Types].xml")
                     && entries.stream().anyMatch(entry -> entry.startsWith(folder));
             if (!genuine) {
-                throw new DomainRuleViolationException("The file's content is not that of a ." + extension + " file.");
+                throw new DomainRuleViolationException("attachment.content.mismatch", extension);
             }
             if (entries.stream().anyMatch(entry -> entry.toLowerCase(Locale.ROOT).endsWith("vbaproject.bin"))) {
-                throw new DomainRuleViolationException("Documents with macros are not accepted.");
+                throw new DomainRuleViolationException("attachment.macros");
             }
         }
     }

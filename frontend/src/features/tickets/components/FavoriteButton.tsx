@@ -1,4 +1,5 @@
 import { Star } from 'lucide-react';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { useCanWrite, useToggleFavorite } from '../api';
 
@@ -34,7 +35,7 @@ export function FavoriteButton({ ticketId, reference, favorite, className }: Fav
       </button>
       {toggle.isError ? (
         <span role="alert" className="text-xs text-destructive">
-          Favorite not saved.
+          {tr('Favorite not saved.')}
         </span>
       ) : null}
     </span>

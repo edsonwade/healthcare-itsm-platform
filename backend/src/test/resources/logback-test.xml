@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The test run prints test results only. Tests of failure paths log errors and stack traces on
+  purpose, which hid real problems in the noise. No appender: nothing reaches the console.
+  To see the logs while debugging one test:
+  mvnw test -Dtest=SomeTest -Dlogback.configurationFile=logback-debug.xml
+-->
+<configuration>
+    <statusListener class="ch.qos.logback.core.status.NopStatusListener"/>
+    <root level="OFF"/>
+</configuration>

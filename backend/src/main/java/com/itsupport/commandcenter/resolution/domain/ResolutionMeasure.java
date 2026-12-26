@@ -12,7 +12,7 @@ public record ResolutionMeasure(long calendarSeconds, Long slaSeconds, SlaOutcom
     public ResolutionMeasure {
         Objects.requireNonNull(outcome, "outcome");
         if (calendarSeconds < 0 || (slaSeconds != null && slaSeconds < 0)) {
-            throw new DomainRuleViolationException("Resolution durations cannot be negative.");
+            throw new DomainRuleViolationException("resolution.durations.negative");
         }
     }
 }

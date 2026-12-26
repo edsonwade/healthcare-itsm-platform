@@ -1,5 +1,6 @@
 import { Gauge } from 'lucide-react';
 import { EmptyState } from '@/components/common';
+import { tr } from '@/lib/i18n';
 import { points } from '../format';
 import type { Score, ScoreComponent } from '../types';
 
@@ -33,7 +34,7 @@ export function ScoreBreakdown({ score }: { score: Score | null }) {
   return (
     <section aria-labelledby="score-heading" className="glass-panel flex flex-col gap-4 p-4">
       <h2 id="score-heading" className="font-display text-xl font-light text-foreground">
-        Performance score
+        {tr('Performance score')}
       </h2>
       {score === null ? (
         <EmptyState
@@ -65,20 +66,20 @@ export function ScoreBreakdown({ score }: { score: Score | null }) {
             aria-label="Score breakdown table"
           >
             <table className="w-full min-w-[34rem] text-left text-sm">
-              <caption className="sr-only">Score breakdown</caption>
+              <caption className="sr-only">{tr('Score breakdown')}</caption>
               <thead className="text-xs text-muted-foreground">
                 <tr>
                   <th scope="col" className="py-2 pr-4 font-medium">
-                    Component
+                    {tr('Component')}
                   </th>
                   <th scope="col" className="px-2 py-2 text-right font-medium">
-                    Value
+                    {tr('Value')}
                   </th>
                   <th scope="col" className="px-2 py-2 text-right font-medium">
-                    Weight
+                    {tr('Weight')}
                   </th>
                   <th scope="col" className="py-2 pl-2 text-right font-medium">
-                    Points
+                    {tr('Points')}
                   </th>
                 </tr>
               </thead>
@@ -86,9 +87,9 @@ export function ScoreBreakdown({ score }: { score: Score | null }) {
                 {score.breakdown.map((part) => (
                   <tr key={part.component}>
                     <th scope="row" className="py-2 pr-4 font-normal text-foreground">
-                      {COMPONENTS[part.component].label}
+                      {tr(COMPONENTS[part.component].label)}
                       <span className="block text-xs text-muted-foreground">
-                        {COMPONENTS[part.component].meaning}
+                        {tr(COMPONENTS[part.component].meaning)}
                       </span>
                     </th>
                     <td className="px-2 py-2 text-right tabular-nums">
@@ -108,7 +109,9 @@ export function ScoreBreakdown({ score }: { score: Score | null }) {
           </div>
           {unmeasured && score.overall !== null ? (
             <p className="text-xs text-muted-foreground">
-              A component without data is not guessed: its weight is shared among the others.
+              {tr(
+                'A component without data is not guessed: its weight is shared among the others.',
+              )}
             </p>
           ) : null}
         </>

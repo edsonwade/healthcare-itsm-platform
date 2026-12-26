@@ -10,6 +10,7 @@ import { ResolutionsTab } from '@/features/resolutions/components/ResolutionsTab
 import { ResolveDialog } from '@/features/resolutions/components/ResolveDialog';
 import { SimilarTicketsPanel } from '@/features/search/components/SimilarTicketsPanel';
 import { isApiError } from '@/lib/api/apiError';
+import { tr } from '@/lib/i18n';
 import {
   categoryNames,
   useCanWrite,
@@ -59,7 +60,7 @@ export function TicketDetailPage() {
   const back = (
     <Link to="/tickets" className={`${textLinkClass} inline-flex items-center gap-1 text-sm`}>
       <ArrowLeft aria-hidden="true" className="size-4" />
-      All tickets
+      {tr('All tickets')}
     </Link>
   );
 
@@ -161,7 +162,7 @@ export function TicketDetailPage() {
   return (
     <div className="flex flex-col gap-6 pt-3">
       {back}
-      <header className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+      <header className="glass-panel flex flex-col gap-3 p-6 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
           <p className="font-mono text-sm text-muted-foreground">{current.easyVistaReference}</p>
           <h1
@@ -185,7 +186,7 @@ export function TicketDetailPage() {
           {canWrite && !archived ? (
             <Link to={`/tickets/${current.id}/edit`} className={secondaryLinkClass}>
               <Pencil aria-hidden="true" className="size-4" />
-              Edit
+              {tr('Edit')}
             </Link>
           ) : null}
           {canWrite && !archived && current.allowedTargets.includes('RESOLVED') ? (

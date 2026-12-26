@@ -14,6 +14,8 @@ const config: Config = {
         border: token('border'),
         input: token('input'),
         ring: token('ring'),
+        brand: token('brand'),
+        sidebar: token('sidebar'),
         background: token('background'),
         foreground: token('foreground'),
         primary: {
@@ -57,16 +59,22 @@ const config: Config = {
       },
       borderRadius: {
         xl: 'var(--radius)',
-        lg: 'calc(var(--radius) - 8px)',
-        md: 'calc(var(--radius) - 12px)',
-        sm: 'calc(var(--radius) - 14px)',
+        lg: 'calc(var(--radius) - 4px)',
+        md: 'calc(var(--radius) - 6px)',
+        sm: 'calc(var(--radius) - 10px)',
       },
-      // Self-hosted WOFF2 files are not bundled yet (owner decision 2026-12-19): the stacks
-      // fall back to system fonts until a later task adds them.
+      // The owner's typography rules (ADR-020): Inter for text, Montserrat for headings, both
+      // self-hosted (main.tsx); nothing below 16 px; text line height 1.5 to 1.7.
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['Jost', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Consolas', 'monospace'],
+        display: ['Montserrat', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      },
+      // The two sizes under 16 px are raised to it: hierarchy comes from weight and color.
+      fontSize: {
+        xs: ['1rem', { lineHeight: '1.5' }],
+        sm: ['1rem', { lineHeight: '1.6' }],
+        base: ['1rem', { lineHeight: '1.6' }],
       },
       keyframes: {
         // Only the SLA critical state may pulse (enterprise-ui-ux skill).

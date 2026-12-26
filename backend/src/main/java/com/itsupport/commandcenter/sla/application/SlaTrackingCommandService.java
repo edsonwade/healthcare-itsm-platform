@@ -78,7 +78,7 @@ public class SlaTrackingCommandService {
         Objects.requireNonNull(cycleId, "cycleId");
         Objects.requireNonNull(startedAt, "startedAt");
         if (trackings.findByCycleId(cycleId).isPresent()) {
-            throw new ConflictException("The SLA of cycle " + cycleId + " is already being tracked.");
+            throw new ConflictException("sla.tracking.already-tracked", cycleId);
         }
         Optional<SlaPolicy> policy = Optional.empty();
         if (priorityCode != null) {

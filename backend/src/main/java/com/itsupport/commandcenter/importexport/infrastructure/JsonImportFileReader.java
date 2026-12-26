@@ -72,7 +72,7 @@ class JsonImportFileReader implements ImportFileReader {
         try {
             return JSON.readTree(text);
         } catch (JsonProcessingException invalid) {
-            throw new DomainRuleViolationException("The file is not valid JSON.");
+            throw new DomainRuleViolationException("import.json.invalid");
         }
     }
 
@@ -105,12 +105,12 @@ class JsonImportFileReader implements ImportFileReader {
             return value.asText();
         }
         if (ImportColumn.of(title).isPresent()) {
-            throw new DomainRuleViolationException("Record " + line + ": '" + title + "' is not a simple value.");
+            throw new DomainRuleViolationException("import.json.value", line, title);
         }
         return "";
     }
 
     private static DomainRuleViolationException notRecords() {
-        return new DomainRuleViolationException("The JSON file must hold one list of records.");
+        return new DomainRuleViolationException("import.json.not-a-list");
     }
 }

@@ -4,6 +4,7 @@ import { BADGE_BASE } from '@/components/common/statusMeta';
 import { ArticleStatusBadge } from '@/features/knowledge/components/ArticleStatusBadge';
 import { textLinkClass } from '@/features/tickets/components/linkStyles';
 import { formatDateTime } from '@/features/tickets/format';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { SOURCE_META } from '../sourceMeta';
 import type { SearchHit } from '../types';
@@ -25,7 +26,7 @@ export function SearchHitCard({ hit, terms, categoryName, timeZone }: SearchHitC
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className={cn(BADGE_BASE, className)}>
           <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-          <span>{label}</span>
+          <span>{tr(label)}</span>
         </span>
         <h2 className="min-w-0 break-words text-base">
           <Link to={path(hit)} className={textLinkClass}>

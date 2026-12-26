@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/features/tickets/components/fields';
+import { tr } from '@/lib/i18n';
 import { existingToChange, PREVIEW_FILTERS, ticketsToWrite } from '../rules';
 import type { DuplicateStrategy, ImportJob } from '../types';
 import { Counts } from './Counts';
@@ -74,8 +75,8 @@ export function PreviewStep({ job, confirming, error, onConfirm, onCancel }: Pre
                   onChange={() => setChosen(value)}
                 />
                 <span>
-                  <span className="font-medium text-foreground">{label}</span>
-                  <span className="block text-muted-foreground">{description}</span>
+                  <span className="font-medium text-foreground">{tr(label)}</span>
+                  <span className="block text-muted-foreground">{tr(description)}</span>
                 </span>
               </label>
             ))}
@@ -83,7 +84,7 @@ export function PreviewStep({ job, confirming, error, onConfirm, onCancel }: Pre
         ) : null}
         {job.errorRows > 0 ? (
           <p className="text-sm text-muted-foreground">
-            Rows with errors are left out. Correct them in the file and import it again.
+            {tr('Rows with errors are left out. Correct them in the file and import it again.')}
           </p>
         ) : null}
         <div className="flex flex-wrap items-center gap-3">

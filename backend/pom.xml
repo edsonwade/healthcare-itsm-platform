@@ -200,6 +200,18 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+            <!-- Sets ${org.mockito:mockito-core:jar} for the -javaagent of the test plugins. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- CommandCenterApplicationTests starts the full context, which now needs a database:
                  it uses a PostgreSQL Testcontainer, so Surefire needs the same Docker API version. -->
             <plugin>
@@ -207,8 +219,10 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <!-- JaCoCo agent for unit tests (late-bound: set by prepare-agent). -->
-                    <argLine>@{surefireArgLine}</argLine>
+                    <!-- Mockito as a declared agent: the JDK warns when it attaches itself. -->
+                    <argLine>@{surefireArgLine} -javaagent:"${org.mockito:mockito-core:jar}" -Xshare:off</argLine>
                     <systemPropertyVariables>
+                        <spring.main.banner-mode>off</spring.main.banner-mode>
                         <api.version>1.44</api.version>
                     </systemPropertyVariables>
                 </configuration>
@@ -220,8 +234,9 @@
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <configuration>
                     <!-- JaCoCo agent for integration tests (late-bound: set by prepare-agent-integration). -->
-                    <argLine>@{failsafeArgLine}</argLine>
+                    <argLine>@{failsafeArgLine} -javaagent:"${org.mockito:mockito-core:jar}" -Xshare:off</argLine>
                     <systemPropertyVariables>
+                        <spring.main.banner-mode>off</spring.main.banner-mode>
                         <!-- Docker Engine 29 rejects the API 1.32 that Testcontainers 1.21 sends by
                              default; 1.44 is supported since Docker Engine 25. -->
                         <api.version>1.44</api.version>

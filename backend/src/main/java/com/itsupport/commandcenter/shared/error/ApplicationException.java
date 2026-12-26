@@ -11,9 +11,11 @@ import java.util.Objects;
  * chosen by {@link GlobalExceptionHandler}.
  */
 public abstract sealed class ApplicationException extends RuntimeException
-        permits NotFoundException, ConflictException, DomainRuleViolationException, ForbiddenOperationException {
+        permits NotFoundException, ConflictException, DomainRuleViolationException, ForbiddenOperationException,
+        InvalidRequestException {
 
-    protected ApplicationException(String detail) {
-        super(Objects.requireNonNull(detail, "detail"));
+    /** {@code code} is a key of {@code messages.properties}; {@code args} fill its placeholders. */
+    protected ApplicationException(String code, Object... args) {
+        super(Messages.get(Objects.requireNonNull(code, "code"), args));
     }
 }

@@ -21,6 +21,6 @@ public class CurrentUserQueryService {
         return users.findById(userId)
                 .map(user -> new CurrentUserView(user.getId(), user.getUsername(), user.getDisplayName(),
                         user.getRole().name(), user.getTimeZone(), user.isPasswordChangeRequired()))
-                .orElseThrow(() -> new NotFoundException("User not found."));
+                .orElseThrow(() -> new NotFoundException("user.not-found"));
     }
 }

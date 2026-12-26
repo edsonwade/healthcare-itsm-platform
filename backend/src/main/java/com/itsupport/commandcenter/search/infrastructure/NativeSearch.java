@@ -5,6 +5,7 @@ import com.itsupport.commandcenter.search.application.port.SearchPort;
 import com.itsupport.commandcenter.search.application.query.AdvancedSearchQuery;
 import com.itsupport.commandcenter.search.application.query.SearchSource;
 import com.itsupport.commandcenter.search.domain.SearchText;
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Tuple;
@@ -213,7 +214,7 @@ abstract class NativeSearch implements SearchPort {
     private static String orderColumn(Sort.Order order) {
         String column = SORT_COLUMNS.get(order.getProperty());
         if (column == null) {
-            throw new IllegalArgumentException("Matches cannot be sorted by '" + order.getProperty() + "'.");
+            throw new InvalidArgumentException("search.sort.unsupported", order.getProperty());
         }
         return column + (order.isAscending() ? " ASC" : " DESC");
     }

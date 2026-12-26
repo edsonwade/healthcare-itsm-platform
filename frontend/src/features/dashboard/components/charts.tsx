@@ -11,6 +11,7 @@ import {
   YAxis,
 } from 'recharts';
 import { EmptyState } from '@/components/common';
+import { tr } from '@/lib/i18n';
 import { formatDuration, formatMonth, formatPercent, formatPeriod } from '../format';
 import type { MonthlyActivity, TrendPoint } from '../types';
 import { ChartFigure } from './ChartFigure';
@@ -19,10 +20,11 @@ import { ChartFigure } from './ChartFigure';
  * Thin line charts on faint grids with the latest point highlighted (ADR-018, Recharts only).
  * Colors are theme tokens; series differ by dash pattern too, never by color alone.
  */
+const BRAND = 'rgb(var(--brand))';
 const INK = 'rgb(var(--foreground))';
 const MUTED = 'rgb(var(--muted-foreground))';
 const GRID = 'rgb(var(--border) / 0.5)';
-const AXIS = { fontSize: 12, fill: MUTED };
+const AXIS = { fontSize: 16, fill: MUTED };
 const TOOLTIP_STYLE = {
   backgroundColor: 'rgb(var(--card))',
   border: '1px solid rgb(var(--border))',
@@ -60,18 +62,20 @@ export function MonthlyActivityChart({ months }: { months: MonthlyActivity[] }) 
           <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: GRID }} />
           <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
           <Tooltip contentStyle={TOOLTIP_STYLE} />
-          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Legend wrapperStyle={{ fontSize: 16 }} />
           <Line
             name="Received"
             dataKey="received"
-            stroke={INK}
-            strokeWidth={1.75}
+            type="monotone"
+            stroke={BRAND}
+            strokeWidth={2.5}
             dot={false}
             isAnimationActive={false}
           />
           <Line
             name="Resolved"
             dataKey="resolved"
+            type="monotone"
             stroke={MUTED}
             strokeWidth={1.75}
             strokeDasharray="5 4"
@@ -79,7 +83,7 @@ export function MonthlyActivityChart({ months }: { months: MonthlyActivity[] }) 
             isAnimationActive={false}
           />
           {last !== undefined ? (
-            <ReferenceDot x={last.label} y={last.received} r={4} fill={INK} stroke="none" />
+            <ReferenceDot x={last.label} y={last.received} r={6} fill={BRAND} stroke={INK} />
           ) : null}
         </LineChart>
       </ResponsiveContainer>
@@ -92,7 +96,7 @@ export function ResolutionTrendChart({ points }: { points: TrendPoint[] }) {
     return (
       <section aria-labelledby="trend-heading" className="glass-panel flex flex-col gap-3 p-4">
         <h2 id="trend-heading" className="font-display text-xl font-light text-foreground">
-          Resolution performance trend
+          {tr('Resolution performance trend')}
         </h2>
         <EmptyState
           icon={LineChartIcon}
@@ -136,13 +140,14 @@ export function ResolutionTrendChart({ points }: { points: TrendPoint[] }) {
           <Line
             name="Score"
             dataKey="overallScore"
-            stroke={INK}
-            strokeWidth={1.75}
+            type="monotone"
+            stroke={BRAND}
+            strokeWidth={2.5}
             dot={false}
             isAnimationActive={false}
           />
           {last !== undefined ? (
-            <ReferenceDot x={last.label} y={last.overallScore} r={4} fill={INK} stroke="none" />
+            <ReferenceDot x={last.label} y={last.overallScore} r={6} fill={BRAND} stroke={INK} />
           ) : null}
         </LineChart>
       </ResponsiveContainer>

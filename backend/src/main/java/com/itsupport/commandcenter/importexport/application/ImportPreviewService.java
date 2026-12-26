@@ -11,6 +11,7 @@ import com.itsupport.commandcenter.importexport.domain.ImportJobRow;
 import com.itsupport.commandcenter.importexport.domain.ImportJobRowRepository;
 import com.itsupport.commandcenter.shared.error.DomainRuleViolationException;
 import com.itsupport.commandcenter.shared.error.ForbiddenOperationException;
+import com.itsupport.commandcenter.shared.error.InvalidStateException;
 import com.itsupport.commandcenter.shared.error.NotFoundException;
 import com.itsupport.commandcenter.shared.id.UuidGenerator;
 import com.itsupport.commandcenter.ticket.application.CurrentActor;
@@ -74,15 +75,15 @@ public class ImportPreviewService {
      *                                      not an exception, it is reported with the row
      */
     public UUID preview(String originalName, byte[] content, String timeZone) {
-        UUID user = actor.userId().orElseThrow(() -> new ForbiddenOperationException("Sign in to import files."));
+        UUID user = actor.userId().orElseThrow(() -> new ForbiddenOperationException("import.sign-in"));
         String fileName = fileName(originalName);
         ImportFileType type = ImportFileType.ofFileName(fileName).orElseThrow(() ->
-                new DomainRuleViolationException("Only CSV, Excel (.xlsx) and JSON files can be imported."));
+                new DomainRuleViolationException("import.type.unsupported"));
         if (content.length == 0) {
-            throw new DomainRuleViolationException("The file is empty.");
+            throw new DomainRuleViolationException("import.file.empty");
         }
         if (content.length > properties.maxFileSize().toBytes()) {
-            throw new DomainRuleViolationException("The file is larger than the limit.");
+            throw new DomainRuleViolationException("import.file.too-large");
         }
         String zone = zone(timeZone);
         ImportTable table = ImportTable.of(readers.get(type)
@@ -112,8 +113,8 @@ public class ImportPreviewService {
         Map<String, String> folded = new HashMap<>();
         meanings.forEach((fileStatus, status) -> {
             if (!TicketImportData.statuses().contains(status)) {
-                throw new DomainRuleViolationException("The status must be one of "
-                        + String.join(", ", TicketImportData.statuses()) + ".");
+                throw new DomainRuleViolationException("import.status.invalid",
+                        String.join(", ", TicketImportData.statuses()));
             }
             folded.put(ImportColumn.fold(fileStatus), status);
         });
@@ -160,11 +161,10 @@ public class ImportPreviewService {
         String name = Objects.toString(original, "").replaceAll("\\p{Cntrl}", "");
         name = name.substring(Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\')) + 1).strip();
         if (name.isEmpty()) {
-            throw new DomainRuleViolationException("The file has no name.");
+            throw new DomainRuleViolationException("import.file.unnamed");
         }
         if (name.length() > ImportJob.FILE_NAME_MAX) {
-            throw new DomainRuleViolationException("The file name must have at most " + ImportJob.FILE_NAME_MAX
-                    + " characters.");
+            throw new DomainRuleViolationException("import.file.name.length", ImportJob.FILE_NAME_MAX);
         }
         return name;
     }
@@ -173,7 +173,7 @@ public class ImportPreviewService {
         try {
             return ZoneId.of(timeZone.strip()).getId();
         } catch (DateTimeException unknown) {
-            throw new DomainRuleViolationException("The time zone is not known (for example Europe/Lisbon).");
+            throw new DomainRuleViolationException("import.zone.unknown");
         }
     }
 
@@ -181,7 +181,7 @@ public class ImportPreviewService {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content));
         } catch (NoSuchAlgorithmException impossible) {
-            throw new IllegalStateException(impossible);
+            throw new InvalidStateException(impossible, "import.digest.unavailable");
         }
     }
 }

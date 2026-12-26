@@ -40,7 +40,7 @@ public class SlaCalendarCommandService {
         Objects.requireNonNull(command, "command");
         String name = Objects.requireNonNullElse(command.name(), "");
         if (calendars.existsByNameIgnoreCase(name.strip())) {
-            throw new ConflictException("A business calendar named '" + name.strip() + "' already exists.");
+            throw new ConflictException("sla.calendar.name-taken", name.strip());
         }
         clearOtherDefault(null, command.defaultCalendar());
         BusinessCalendar calendar = rules(() -> BusinessCalendar.create(ids.next(), name, zone(command),
@@ -54,11 +54,11 @@ public class SlaCalendarCommandService {
         BusinessCalendar calendar = calendars.findById(id)
                 .orElseThrow(() -> NotFoundException.of("Business calendar", id));
         if (command.expectedVersion() != null && !command.expectedVersion().equals(calendar.getVersion())) {
-            throw new ConflictException("The business calendar was changed since it was read. Reload and try again.");
+            throw new ConflictException("sla.calendar.stale");
         }
         String name = Objects.requireNonNullElse(command.name(), "").strip();
         if (!name.equalsIgnoreCase(calendar.getName()) && calendars.existsByNameIgnoreCase(name)) {
-            throw new ConflictException("A business calendar named '" + name + "' already exists.");
+            throw new ConflictException("sla.calendar.name-taken", name);
         }
         clearOtherDefault(id, command.defaultCalendar());
         rules(() -> {
@@ -95,8 +95,7 @@ public class SlaCalendarCommandService {
         try {
             calendars.saveAndFlush(calendar);
         } catch (DataIntegrityViolationException concurrent) {
-            throw new ConflictException("The business calendar could not be saved because it conflicts with another "
-                    + "calendar (name or default). Reload and try again.");
+            throw new ConflictException("sla.calendar.conflict");
         }
         return SlaCalendarView.of(calendar);
     }
@@ -121,7 +120,7 @@ public class SlaCalendarCommandService {
         try {
             return action.get();
         } catch (IllegalArgumentException | NullPointerException | java.time.DateTimeException invalid) {
-            throw new DomainRuleViolationException("Invalid business calendar: " + invalid.getMessage());
+            throw new DomainRuleViolationException("sla.calendar.invalid", invalid.getMessage());
         }
     }
 }

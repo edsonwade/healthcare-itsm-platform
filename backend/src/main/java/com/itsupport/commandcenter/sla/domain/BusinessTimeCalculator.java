@@ -1,5 +1,7 @@
 package com.itsupport.commandcenter.sla.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
+import com.itsupport.commandcenter.shared.error.InvalidStateException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -46,13 +48,13 @@ public final class BusinessTimeCalculator {
         Objects.requireNonNull(start, "start");
         Objects.requireNonNull(calendar, "calendar");
         if (seconds < 0) {
-            throw new IllegalArgumentException("seconds must not be negative: " + seconds);
+            throw new InvalidArgumentException("sla.seconds.negative", seconds);
         }
         if (seconds == 0) {
             return start;
         }
         if (!calendar.hasWorkingTime()) {
-            throw new IllegalStateException("The calendar has no working hours: business time never advances");
+            throw new InvalidStateException("sla.calendar.no-working-hours");
         }
         Duration remaining = Duration.ofSeconds(seconds);
         // A window of the previous date can still be running at the start (it ends at midnight or later).
@@ -64,8 +66,7 @@ public final class BusinessTimeCalculator {
             List<Span> spans = spans(day, calendar);
             if (spans.isEmpty()) {
                 if (++idleDays > MAX_IDLE_DAYS) {
-                    throw new IllegalStateException("The calendar has no working time in " + MAX_IDLE_DAYS
-                            + " days after " + start);
+                    throw new InvalidStateException("sla.calendar.no-working-time", MAX_IDLE_DAYS, start);
                 }
             } else {
                 idleDays = 0;

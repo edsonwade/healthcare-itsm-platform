@@ -78,7 +78,7 @@ public class TicketCommandService {
     public TicketView register(RegisterTicketCommand command) {
         EasyVistaReference reference = new EasyVistaReference(command.easyVistaReference());
         if (tickets.existsByEasyvistaReference(reference.value())) {
-            throw new ConflictException("A ticket with EasyVista reference '" + reference + "' already exists.");
+            throw new ConflictException("ticket.reference.taken", reference);
         }
         catalog.requireValidClassification(command.categoryId(), command.subcategoryId());
         Set<UUID> tagIds = requireKnownTags(command.tagIds());
@@ -106,7 +106,7 @@ public class TicketCommandService {
         ticket.requireEditable();
         EasyVistaReference reference = new EasyVistaReference(command.easyVistaReference());
         if (tickets.existsByEasyvistaReferenceAndIdNot(reference.value(), ticket.getId())) {
-            throw new ConflictException("A ticket with EasyVista reference '" + reference + "' already exists.");
+            throw new ConflictException("ticket.reference.taken", reference);
         }
         catalog.requireValidClassification(command.categoryId(), command.subcategoryId());
         Set<UUID> tagIds = requireKnownTags(command.tagIds());
@@ -130,7 +130,7 @@ public class TicketCommandService {
     public TicketView changeStatus(ChangeTicketStatusCommand command) {
         Objects.requireNonNull(command.target(), "target");
         if (command.target() == TicketStatus.RESOLVED && (command.reason() == null || command.reason().isBlank())) {
-            throw new DomainRuleViolationException("A resolution summary (reason) is required to resolve a ticket.");
+            throw new DomainRuleViolationException("ticket.resolve.summary-required");
         }
         Ticket ticket = load(command.ticketId(), command.expectedVersion());
         TicketStatus from = ticket.getStatus();
@@ -164,7 +164,7 @@ public class TicketCommandService {
 
     private static void requireVersion(Ticket ticket, long expectedVersion) {
         if (!Objects.equals(ticket.getVersion(), expectedVersion)) {
-            throw new ConflictException("The ticket was changed by someone else. Reload it and try again.");
+            throw new ConflictException("ticket.changed");
         }
     }
 
@@ -182,11 +182,11 @@ public class TicketCommandService {
         }
         Set<UUID> wanted = new LinkedHashSet<>(requested);
         if (wanted.contains(null)) {
-            throw new DomainRuleViolationException("A tag id is missing.");
+            throw new DomainRuleViolationException("ticket.tag.id-missing");
         }
         Set<UUID> known = catalog.tags().stream().map(TagView::id).collect(Collectors.toSet());
         if (!known.containsAll(wanted)) {
-            throw new DomainRuleViolationException("One or more tags do not exist.");
+            throw new DomainRuleViolationException("ticket.tags.unknown");
         }
         return wanted;
     }

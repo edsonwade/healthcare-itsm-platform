@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.analytics.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
@@ -24,8 +25,7 @@ public record ScoreWeights(BigDecimal sla, BigDecimal resolution, BigDecimal qua
         BigDecimal sum = List.of(sla, resolution, quality, effectiveness, workload).stream()
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         if (sum.compareTo(BigDecimal.ONE) != 0) {
-            throw new IllegalArgumentException("The weights must add up to 1; they add up to "
-                    + sum.stripTrailingZeros().toPlainString() + ".");
+            throw new InvalidArgumentException("score.weights.sum", sum.stripTrailingZeros().toPlainString());
         }
     }
 
@@ -42,10 +42,10 @@ public record ScoreWeights(BigDecimal sla, BigDecimal resolution, BigDecimal qua
     private static BigDecimal checked(BigDecimal weight, String name) {
         Objects.requireNonNull(weight, name + " weight");
         if (weight.signum() < 0 || weight.compareTo(BigDecimal.ONE) > 0) {
-            throw new IllegalArgumentException("The " + name + " weight must be between 0 and 1.");
+            throw new InvalidArgumentException("score.weight.range", name);
         }
         if (weight.stripTrailingZeros().scale() > SCALE) {
-            throw new IllegalArgumentException("The " + name + " weight must have at most 4 decimals.");
+            throw new InvalidArgumentException("score.weight.decimals", name);
         }
         return weight.setScale(SCALE);
     }

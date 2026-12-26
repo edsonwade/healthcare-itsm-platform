@@ -11,6 +11,7 @@ import {
   Clock,
   type LucideIcon,
 } from 'lucide-react';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { formatDuration, formatPercent, formatPeriod } from '../format';
 import type { DashboardResponse } from '../types';
@@ -72,26 +73,68 @@ function kpisOf(data: DashboardResponse): Kpi[] {
   ];
 }
 
+/** Striped bar of the hero card: how much of the total is resolved, also written as text. */
+function ResolvedProgress({ tickets }: { tickets: DashboardResponse['tickets'] }) {
+  const share = tickets.total === 0 ? 0 : (tickets.resolved / tickets.total) * 100;
+  return (
+    <dd className="flex flex-col gap-3">
+      <div aria-hidden="true" className="h-4 overflow-hidden rounded-full bg-white/20">
+        <div
+          className="h-full rounded-full bg-[repeating-linear-gradient(120deg,white_0_14px,rgb(255_255_255/0.6)_14px_28px)]"
+          // Dynamic value: the bar length is data (react-typescript skill allows it).
+          style={{ width: `${share}%` }}
+        />
+      </div>
+      <span className="text-sm">{`${tickets.resolved} of ${tickets.total} resolved`}</span>
+    </dd>
+  );
+}
+
 export type KpiCardsProps = { data: DashboardResponse };
 
 /** Doc §3.1 headline figures as a description list (label → value). */
 export function KpiCards({ data }: KpiCardsProps) {
   return (
-    <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-      {kpisOf(data).map(({ label, value, icon: Icon, hint, tone }) => (
-        <div key={label} className="glass-panel flex flex-col gap-1 p-4">
-          <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <Icon aria-hidden="true" className={cn('size-4', tone)} />
-            {label}
-          </dt>
-          <dd className={cn('font-display text-3xl font-light tabular-nums text-foreground', tone)}>
-            {value}
-          </dd>
-          {hint !== undefined ? (
-            <dd className="text-xs tabular-nums text-muted-foreground">{hint}</dd>
-          ) : null}
-        </div>
-      ))}
+    <dl className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6 xl:gap-6">
+      {kpisOf(data).map(({ label, value, icon: Icon, hint, tone }, index) => {
+        // The first figure is the large coloured card of the reference.
+        const hero = index === 0;
+        return (
+          <div
+            key={label}
+            className={cn(
+              'flex flex-col gap-1',
+              hero
+                ? 'hero-panel col-span-full justify-center gap-3 p-8 xl:col-span-3 xl:row-span-3'
+                : 'glass-panel p-5',
+            )}
+          >
+            <dt
+              className={cn(
+                'flex items-center gap-1.5 font-medium',
+                hero ? 'text-lg' : 'text-xs text-muted-foreground',
+              )}
+            >
+              <Icon aria-hidden="true" className={cn('size-4', tone)} />
+              {tr(label)}
+            </dt>
+            <dd
+              className={cn(
+                'font-display font-light tabular-nums',
+                hero ? 'text-5xl' : cn('text-2xl text-foreground', tone),
+              )}
+            >
+              {value}
+            </dd>
+            {hint !== undefined ? (
+              <dd className={cn('text-xs tabular-nums', !hero && 'text-muted-foreground')}>
+                {hint}
+              </dd>
+            ) : null}
+            {hero ? <ResolvedProgress tickets={data.tickets} /> : null}
+          </div>
+        );
+      })}
     </dl>
   );
 }

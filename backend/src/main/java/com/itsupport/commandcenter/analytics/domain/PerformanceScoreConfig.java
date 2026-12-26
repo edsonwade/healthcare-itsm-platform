@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.analytics.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import com.itsupport.commandcenter.shared.persistence.CreationAuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -83,7 +84,7 @@ public class PerformanceScoreConfig extends CreationAuditedEntity {
             Instant effectiveFrom) {
         Objects.requireNonNull(weights, "weights");
         if (configVersion < 1) {
-            throw new IllegalArgumentException("configVersion must be at least 1");
+            throw new InvalidArgumentException("score-config.version.invalid");
         }
         return new PerformanceScoreConfig(id, configVersion, weights, effectiveFrom);
     }

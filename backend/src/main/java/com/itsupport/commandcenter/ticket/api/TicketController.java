@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.ticket.api;
 
+import com.itsupport.commandcenter.shared.error.InvalidRequestException;
 import com.itsupport.commandcenter.shared.web.PageResponse;
 import com.itsupport.commandcenter.ticket.api.dto.ArchiveRequest;
 import com.itsupport.commandcenter.ticket.api.dto.RegisterTicketRequest;
@@ -26,7 +27,6 @@ import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,7 +37,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 /**
@@ -85,8 +84,7 @@ public class TicketController {
             @PageableDefault(size = 20, sort = "receivedAt", direction = Sort.Direction.DESC) Pageable pageable) {
         for (Sort.Order order : pageable.getSort()) {
             if (!SORTABLE.contains(order.getProperty())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Tickets cannot be sorted by '" + order.getProperty() + "'.");
+                throw new InvalidRequestException("ticket.sort.unsupported", order.getProperty());
             }
         }
         TicketSearchQuery query = new TicketSearchQuery(status == null ? null : Set.copyOf(status),

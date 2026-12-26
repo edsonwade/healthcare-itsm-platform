@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { tr } from '@/lib/i18n';
 
 export type ModalDialogProps = {
   title: string;
@@ -35,10 +36,10 @@ export function ModalDialog({ title, description, pending, onCancel, children }:
       <div className="flex flex-col gap-4">
         <div>
           <h2 id={`${id}-title`} className="font-display text-2xl font-light">
-            {title}
+            {tr(title)}
           </h2>
           <p id={`${id}-description`} className="mt-1 text-sm text-muted-foreground">
-            {description}
+            {tr(description)}
           </p>
         </div>
         {children}

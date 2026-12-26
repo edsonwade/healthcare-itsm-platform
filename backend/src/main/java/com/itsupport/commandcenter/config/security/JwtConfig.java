@@ -3,6 +3,7 @@ package com.itsupport.commandcenter.config.security;
 import com.itsupport.commandcenter.identity.application.AccessTokenValidationService;
 import com.itsupport.commandcenter.identity.application.AuthProperties;
 import com.itsupport.commandcenter.identity.infrastructure.JwtAccessTokenIssuer;
+import com.itsupport.commandcenter.shared.error.InvalidStateException;
 import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.ECKey;
@@ -62,7 +63,7 @@ public class JwtConfig {
                     + "(local profile only; tokens stop working after a restart)");
             return JwtSigningKeys.generateEphemeral();
         }
-        throw new IllegalStateException("APP_SECURITY_JWT_PRIVATE_KEY_FILE must point to the JWT signing key file");
+        throw new InvalidStateException("jwt.key.path-missing");
     }
 
     @Bean

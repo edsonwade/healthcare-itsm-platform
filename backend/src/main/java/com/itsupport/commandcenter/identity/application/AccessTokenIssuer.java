@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.identity.application;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
@@ -32,7 +33,7 @@ public interface AccessTokenIssuer {
             Objects.requireNonNull(issuedAt, "issuedAt");
             Objects.requireNonNull(expiresAt, "expiresAt");
             if (!expiresAt.isAfter(issuedAt)) {
-                throw new IllegalArgumentException("expiresAt must be after issuedAt");
+                throw new InvalidArgumentException("session.expiry.order");
             }
         }
     }

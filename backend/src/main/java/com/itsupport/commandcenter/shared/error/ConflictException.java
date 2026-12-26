@@ -6,7 +6,7 @@ package com.itsupport.commandcenter.shared.error;
  */
 public non-sealed class ConflictException extends ApplicationException {
 
-    public ConflictException(String detail) {
-        super(detail);
+    public ConflictException(String code, Object... args) {
+        super(code, args);
     }
 }

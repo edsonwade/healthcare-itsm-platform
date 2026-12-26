@@ -30,8 +30,6 @@ import org.springframework.transaction.annotation.Transactional;
 @PreAuthorize("hasRole('OWNER')")
 public class CatalogCommandService {
 
-    private static final String CHANGED_DETAIL = " was changed by someone else. Reload it and try again.";
-
     private final CategoryRepository categories;
     private final TagRepository tags;
     private final UuidGenerator ids;
@@ -74,13 +72,13 @@ public class CatalogCommandService {
     public void deleteCategory(UUID id) {
         Category category = categories.findById(id).orElseThrow(() -> NotFoundException.of("Category", id));
         if (categories.existsByParentId(id)) {
-            throw new ConflictException("The category has subcategories. Delete them first, or deactivate it.");
+            throw new ConflictException("category.has-subcategories");
         }
         try {
             categories.delete(category);
             categories.flush();
         } catch (DataIntegrityViolationException inUse) {
-            throw new ConflictException("The category is used by tickets or articles. Deactivate it instead.");
+            throw new ConflictException("category.in-use");
         }
     }
 
@@ -90,9 +88,8 @@ public class CatalogCommandService {
                 ? categories.existsByParentIdIsNullAndNameIgnoreCaseAndIdNot(stripped, ownId)
                 : categories.existsByParentIdAndNameIgnoreCaseAndIdNot(parentId, stripped, ownId);
         if (taken) {
-            throw new ConflictException(parentId == null
-                    ? "A category named '" + stripped + "' already exists."
-                    : "This category already has a subcategory named '" + stripped + "'.");
+            throw new ConflictException(parentId == null ? "category.name-taken" : "subcategory.name-taken",
+                    stripped);
         }
     }
 
@@ -120,20 +117,20 @@ public class CatalogCommandService {
             tags.delete(tag);
             tags.flush();
         } catch (DataIntegrityViolationException inUse) {
-            throw new ConflictException("The tag is used by tickets or articles. Remove it from them first.");
+            throw new ConflictException("tag.in-use");
         }
     }
 
     private void requireUniqueTagName(String name, UUID ownId) {
         String stripped = name == null ? null : name.strip();
         if (tags.existsByNameIgnoreCaseAndIdNot(stripped, ownId)) {
-            throw new ConflictException("A tag named '" + stripped + "' already exists.");
+            throw new ConflictException("tag.name-taken", stripped);
         }
     }
 
     private static void requireVersion(String what, Long stored, long expected) {
         if (!Objects.equals(stored, expected)) {
-            throw new ConflictException(what + CHANGED_DETAIL);
+            throw new ConflictException("resource.changed", what);
         }
     }
 }

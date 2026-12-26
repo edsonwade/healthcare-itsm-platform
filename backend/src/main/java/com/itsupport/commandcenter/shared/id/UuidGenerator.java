@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.shared.id;
 
+import com.itsupport.commandcenter.shared.error.InvalidStateException;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.util.Objects;
@@ -56,7 +57,7 @@ public class UuidGenerator {
             incrementCounter();
         }
         if (lastMillis < 0 || lastMillis > MAX_TIMESTAMP) {
-            throw new IllegalStateException("Clock time does not fit the 48-bit UUIDv7 timestamp");
+            throw new InvalidStateException("id.clock.overflow");
         }
         long mostSignificant = (lastMillis << 16) | VERSION_7 | randA;
         long leastSignificant = VARIANT_RFC | randB;

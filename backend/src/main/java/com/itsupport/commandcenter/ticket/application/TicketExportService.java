@@ -42,8 +42,7 @@ public class TicketExportService {
         Specification<Ticket> matching = TicketSpecifications.matching(query, actor.userId().orElse(null));
         long found = tickets.count(matching);
         if (found > maxRows) {
-            throw new DomainRuleViolationException("The export has " + found + " tickets, more than the limit of "
-                    + maxRows + ". Narrow the filters and export the parts.");
+            throw new DomainRuleViolationException("ticket.export.too-many", found, maxRows);
         }
         Map<UUID, String> categories = categoryNames();
         return tickets.findAll(matching, Sort.by(Sort.Order.desc("receivedAt"), Sort.Order.asc("id"))).stream()

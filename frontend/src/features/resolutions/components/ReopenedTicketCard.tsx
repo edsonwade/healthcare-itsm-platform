@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { PriorityBadge, SlaStateBadge, StatusBadge } from '@/components/common';
 import { textLinkClass } from '@/features/tickets/components/linkStyles';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { InvestigationSummary, PreviousCycle, ReopenedTicket, SlaPerformance } from '../types';
 import { Duration, Term, When } from './details';
@@ -53,7 +54,7 @@ export function ReopenedTicketCard({ ticket, timeZone }: ReopenedTicketCardProps
       {description !== null || errorMessage !== null ? (
         <details className="text-sm">
           <summary className="w-fit cursor-pointer rounded font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            Original problem
+            {tr('Original problem')}
           </summary>
           <dl className="mt-3 flex flex-col gap-3 border-l pl-4">
             {description !== null ? (
@@ -111,7 +112,7 @@ function ReopenCount({ count, highlighted }: { count: number; highlighted: boole
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex min-w-0 flex-col gap-2">
-      <h3 className="text-sm font-medium text-foreground">{title}</h3>
+      <h3 className="text-sm font-medium text-foreground">{tr(title)}</h3>
       {children}
     </section>
   );

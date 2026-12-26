@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { useUserTimeZone } from '@/features/tickets/api';
 import { FormAlert, InputField } from '@/features/tickets/components/fields';
+import { tr } from '@/lib/i18n';
 import { errorText, usePreviewImport } from '../api';
 import { ACCEPTED_FILES, fileProblem } from '../rules';
 
@@ -63,7 +64,9 @@ export function UploadStep({ onPreviewed }: { onPreviewed: (id: string) => void 
           <FileSearch aria-hidden="true" className="size-4" />
           {preview.isPending ? 'Reading the file…' : 'Preview'}
         </Button>
-        <p className="text-sm text-muted-foreground">Nothing is imported until you confirm.</p>
+        <p className="text-sm text-muted-foreground">
+          {tr('Nothing is imported until you confirm.')}
+        </p>
       </div>
     </form>
   );

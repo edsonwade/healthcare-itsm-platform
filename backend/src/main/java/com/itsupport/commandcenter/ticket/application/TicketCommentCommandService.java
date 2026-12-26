@@ -49,10 +49,10 @@ public class TicketCommentCommandService {
         TicketComment comment = comments.findByIdAndTicketId(command.commentId(), command.ticketId())
                 .orElseThrow(() -> NotFoundException.of("Comment", command.commentId()));
         if (!comment.isWrittenBy(actor.name())) {
-            throw new ForbiddenOperationException("Only the author can change a comment.");
+            throw new ForbiddenOperationException("ticket.comment.author-only");
         }
         if (!Objects.equals(comment.getVersion(), command.expectedVersion())) {
-            throw new ConflictException("The comment was changed by someone else. Reload it and try again.");
+            throw new ConflictException("ticket.comment.changed");
         }
         comment.edit(command.body());
         comments.flush();

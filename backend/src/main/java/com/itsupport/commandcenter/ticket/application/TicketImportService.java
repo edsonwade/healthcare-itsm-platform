@@ -1,6 +1,7 @@
 package com.itsupport.commandcenter.ticket.application;
 
 import com.itsupport.commandcenter.catalog.application.CatalogQueryService;
+import com.itsupport.commandcenter.shared.error.InvalidStateException;
 import com.itsupport.commandcenter.ticket.application.CategoryNameMatcher.Match;
 import com.itsupport.commandcenter.ticket.application.command.ChangeTicketStatusCommand;
 import com.itsupport.commandcenter.ticket.application.command.RegisterTicketCommand;
@@ -134,7 +135,8 @@ public class TicketImportService {
                 data.priorityCode(), data.receivedAt(), null, null, data.requesterName(),
                 category == null ? null : category.categoryId(),
                 category == null ? null : category.subcategoryId(), List.of())).id();
-        Ticket ticket = tickets.findById(id).orElseThrow();
+        Ticket ticket = tickets.findById(id)
+                .orElseThrow(() -> new InvalidStateException("ticket.import.not-found", id));
         ticket.recordSource(merged(data, TicketSourceDetails.EMPTY));
         tickets.flush();
         return ticket;

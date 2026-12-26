@@ -127,7 +127,7 @@ public class Resolution extends CreationAuditedEntity {
         }
         String stripped = value.strip();
         if (stripped.length() > max) {
-            throw new DomainRuleViolationException("The " + field + " must have at most " + max + " characters.");
+            throw new DomainRuleViolationException("field.max-length", field, max);
         }
         return stripped;
     }
@@ -135,7 +135,7 @@ public class Resolution extends CreationAuditedEntity {
     private static String requiredText(String value, int max, String field) {
         String text = optionalText(value, max, field);
         if (text == null) {
-            throw new DomainRuleViolationException("The " + field + " of a resolution is required.");
+            throw new DomainRuleViolationException("resolution.field.required", field);
         }
         return text;
     }

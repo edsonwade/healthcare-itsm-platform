@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.analytics.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import com.itsupport.commandcenter.shared.persistence.CreationAuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -130,7 +131,7 @@ public class PerformanceSnapshot extends CreationAuditedEntity {
             SnapshotPeriodType periodType, LocalDate periodStart, SnapshotFigures figures, BigDecimal overallScore,
             Map<ScoreComponent, BigDecimal> components, Instant computedAt) {
         if (!periodType.startOf(periodStart).equals(periodStart)) {
-            throw new IllegalArgumentException(periodStart + " is not the start of a " + periodType);
+            throw new InvalidArgumentException("performance.snapshot.period-start", periodStart, periodType);
         }
         return new PerformanceSnapshot(id, analystId, scoreConfigId, periodType, periodStart, figures, overallScore,
                 components, computedAt);

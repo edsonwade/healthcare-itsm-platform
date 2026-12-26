@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.identity.application;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import java.net.URI;
 import java.time.Duration;
 import java.util.Objects;
@@ -50,16 +51,16 @@ public record AuthProperties(String allowedOrigin, boolean refreshCookieSecure, 
             audience = requireText(audience, "app.security.jwt.audience");
             requirePositive(accessTtl, "app.security.jwt.access-ttl");
             if (accessTtl.compareTo(MAX_ACCESS_TTL) > 0) {
-                throw new IllegalArgumentException("app.security.jwt.access-ttl must be at most 15 minutes");
+                throw new InvalidArgumentException("config.access-ttl.too-long");
             }
             requirePositive(refreshTtl, "app.security.jwt.refresh-ttl");
             requirePositive(refreshIdleTtl, "app.security.jwt.refresh-idle-ttl");
             if (refreshIdleTtl.compareTo(refreshTtl) > 0) {
-                throw new IllegalArgumentException("app.security.jwt.refresh-idle-ttl must not exceed refresh-ttl");
+                throw new InvalidArgumentException("config.idle-ttl.too-long");
             }
             Objects.requireNonNull(clockSkew, "app.security.jwt.clock-skew");
             if (clockSkew.isNegative() || clockSkew.compareTo(MAX_CLOCK_SKEW) > 0) {
-                throw new IllegalArgumentException("app.security.jwt.clock-skew must be between 0 and 30 seconds");
+                throw new InvalidArgumentException("config.clock-skew.range");
             }
             privateKeyFile = privateKeyFile == null || privateKeyFile.isBlank() ? null : privateKeyFile.strip();
         }
@@ -73,7 +74,7 @@ public record AuthProperties(String allowedOrigin, boolean refreshCookieSecure, 
 
         public Lockout {
             if (maxAttempts < 1) {
-                throw new IllegalArgumentException("app.security.lockout.max-attempts must be at least 1");
+                throw new InvalidArgumentException("config.max-attempts.invalid");
             }
             requirePositive(duration, "app.security.lockout.duration");
         }
@@ -85,20 +86,20 @@ public record AuthProperties(String allowedOrigin, boolean refreshCookieSecure, 
         try {
             uri = URI.create(value);
         } catch (IllegalArgumentException invalid) {
-            throw new IllegalArgumentException("app.security.allowed-origin is not a valid origin", invalid);
+            throw new InvalidArgumentException(invalid, "config.origin.invalid");
         }
         boolean httpScheme = "https".equals(uri.getScheme()) || "http".equals(uri.getScheme());
         boolean bare = (uri.getRawPath() == null || uri.getRawPath().isEmpty()) && uri.getRawQuery() == null
                 && uri.getRawFragment() == null && uri.getRawUserInfo() == null;
         if (!httpScheme || uri.getHost() == null || !bare) {
-            throw new IllegalArgumentException("app.security.allowed-origin must be scheme://host[:port] without a path");
+            throw new InvalidArgumentException("config.origin.path");
         }
         return value;
     }
 
     private static String requireText(String value, String name) {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(name + " must be set");
+            throw new InvalidArgumentException("config.value.required", name);
         }
         return value.strip();
     }
@@ -106,7 +107,7 @@ public record AuthProperties(String allowedOrigin, boolean refreshCookieSecure, 
     private static void requirePositive(Duration value, String name) {
         Objects.requireNonNull(value, name);
         if (value.isNegative() || value.isZero()) {
-            throw new IllegalArgumentException(name + " must be positive");
+            throw new InvalidArgumentException("config.value.not-positive", name);
         }
     }
 }

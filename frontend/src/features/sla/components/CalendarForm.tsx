@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useFieldArray, useForm, type Path } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { FormAlert, InputField, SelectField } from '@/features/tickets/components/fields';
+import { tr } from '@/lib/i18n';
 import { useSaveSlaCalendar } from '../api';
 import { calendarFormSchema, calendarFormToRequest, type CalendarFormValues } from '../schemas';
 import { mapSlaServerError } from '../serverErrors';
@@ -95,7 +96,7 @@ export function CalendarForm({
       onSubmit={(event) => void onSubmit(event)}
       className="flex flex-col gap-5 rounded-xl border bg-card p-4"
     >
-      <h2 className="font-display text-xl font-light text-foreground">{title}</h2>
+      <h2 className="font-display text-xl font-light text-foreground">{tr(title)}</h2>
       {formError !== null ? <FormAlert>{formError}</FormAlert> : null}
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -115,17 +116,17 @@ export function CalendarForm({
           className="size-4 rounded border-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           {...register('defaultCalendar')}
         />
-        Default calendar (replaces the current default)
+        {tr('Default calendar (replaces the current default)')}
       </label>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 text-sm font-medium text-foreground">Working hours</legend>
+        <legend className="mb-1 text-sm font-medium text-foreground">{tr('Working hours')}</legend>
         {errors.workingHours?.message !== undefined ? (
           <p className="text-xs font-medium text-destructive">{errors.workingHours.message}</p>
         ) : null}
         {windows.fields.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No working windows: a BUSINESS clock never counts.
+            {tr('No working windows: a BUSINESS clock never counts.')}
           </p>
         ) : null}
         {windows.fields.map((field, index) => (
@@ -137,7 +138,7 @@ export function CalendarForm({
             >
               {DAYS_OF_WEEK.map((day) => (
                 <option key={day} value={day}>
-                  {DAY_LABEL[day]}
+                  {tr(DAY_LABEL[day])}
                 </option>
               ))}
             </SelectField>
@@ -175,7 +176,7 @@ export function CalendarForm({
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 text-sm font-medium text-foreground">Holidays</legend>
+        <legend className="mb-1 text-sm font-medium text-foreground">{tr('Holidays')}</legend>
         {errors.holidays?.message !== undefined ? (
           <p className="text-xs font-medium text-destructive">{errors.holidays.message}</p>
         ) : null}
@@ -198,7 +199,7 @@ export function CalendarForm({
                 className="size-4 rounded border-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 {...register(`holidays.${index}.recurringYearly`)}
               />
-              Every year
+              {tr('Every year')}
             </label>
             <Button
               variant="ghost"

@@ -3,8 +3,8 @@ package com.itsupport.commandcenter.importexport.infrastructure;
 import com.itsupport.commandcenter.importexport.application.port.ExportFileWriter;
 import com.itsupport.commandcenter.importexport.domain.ExportFileType;
 import com.itsupport.commandcenter.importexport.domain.ImportColumn;
+import com.itsupport.commandcenter.shared.error.StorageException;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -39,7 +39,7 @@ class CsvExportFileWriter implements ExportFileWriter {
                                 : row.texts().getOrDefault(column, "")).toList());
             }
         } catch (IOException failed) {
-            throw new UncheckedIOException(failed);
+            throw new StorageException(failed, "export.write.failed");
         }
         return text.toString().getBytes(StandardCharsets.UTF_8);
     }
