@@ -76,7 +76,7 @@ class CsvImportFileReader implements ImportFileReader {
             }
             return rows;
         } catch (IOException | UncheckedIOException | IllegalStateException broken) {
-            throw new DomainRuleViolationException("The CSV file cannot be read: check its quotation marks.");
+            throw new DomainRuleViolationException("import.csv.unreadable");
         }
     }
 }

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/common';
 import { Button } from '@/components/ui/button';
+import { tr } from '@/lib/i18n';
 import { useCanWrite, useCategories, useRegisterTicket, useTags, useUserTimeZone } from '../api';
 import { TicketForm } from '../components/TicketForm';
 import { emptyFormValues, toRegisterRequest } from '../schemas';
@@ -60,12 +61,12 @@ export function TicketRegisterPage() {
                 {full ? (
                   <>
                     <Zap aria-hidden="true" className="size-4" />
-                    Quick register
+                    {tr('Quick register')}
                   </>
                 ) : (
                   <>
                     <ListPlus aria-hidden="true" className="size-4" />
-                    More fields
+                    {tr('More fields')}
                   </>
                 )}
               </Button>
@@ -74,7 +75,7 @@ export function TicketRegisterPage() {
         </div>
       ) : (
         <p role="alert" className="text-sm text-muted-foreground">
-          Your role is read-only: you cannot register tickets.
+          {tr('Your role is read-only: you cannot register tickets.')}
         </p>
       )}
     </div>

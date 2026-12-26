@@ -60,6 +60,27 @@ Governance source of truth: `.project-governance/` (start with `.project-governa
     `claude --agent npm-dependency-runner` (Haiku: npm install or update). The primary agent
     hands npm install/update work to the owner for the second one, and still does rule 15 itself.
 
+17. **Analyse before asking the owner to run anything** (GOV-019, owner order, mandatory): no
+    command is handed to the owner until the agent has reviewed its own change by reading the code:
+    (a) every file changed, and every caller, constructor and import of what changed;
+    (b) every existing test and check the change can break, in every area touched (frontend,
+    backend, E2E, scripts);
+    (c) after a failure, the whole log (all failures and warnings, and others close to failing),
+    and the cause, not only the first line.
+    Then it states, before the command: what was checked, what it found and fixed, and what can
+    only be known by running. "Run it and see" is not analysis.
+
+18. **Custom exceptions, texts in `messages.properties`** (GOV-020, owner order, mandatory):
+    never construct a generic exception (`RuntimeException`, `IllegalArgumentException`,
+    `IllegalStateException`, `UnsupportedOperationException`, `UncheckedIOException`,
+    `ResponseStatusException`, no-argument `orElseThrow()`). Throw a project exception with a
+    message code from `backend/src/main/resources/messages.properties`; the text is never written
+    in Java. `ErrorHandlingRulesTest` fails the build otherwise. Follow SOLID and Clean Code
+    (`quality/CODING_STANDARDS.md`).
+19. **Clean test output** (GOV-020, owner order): a passing test run prints no stack trace, log
+    noise or JVM/agent warning. Fix the cause or the test configuration before asking the owner
+    to run.
+
 ## Where things are
 
 | Need | Read |

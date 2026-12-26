@@ -3,7 +3,9 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { EmptyState, ErrorState, LoadingSkeleton, StatusBadge } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { isApiError } from '@/lib/api/apiError';
+import { tr, useT } from '@/lib/i18n';
 import { useAddComment, useAttachments, useCanWrite, useComments, useStatusHistory } from '../api';
+import { EASYVISTA_FIELDS } from '../easyVista';
 import { formatDateTime, formatFileSize } from '../format';
 import type { Tag, Ticket } from '../types';
 import { TextAreaField } from './fields';
@@ -19,9 +21,10 @@ const errorText = (error: unknown, fallback: string) =>
   isApiError(error) ? (error.detail ?? error.title) : fallback;
 
 function Term({ label, children }: { label: string; children: ReactNode }) {
+  const t = useT();
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+      <dt className="text-xs font-medium text-muted-foreground">{t(label)}</dt>
       <dd className="text-sm text-foreground">{children}</dd>
     </div>
   );
@@ -67,26 +70,40 @@ export function OverviewTab({ ticket, timeZone, categoryName, tags }: OverviewPr
           <When iso={ticket.updatedAt} timeZone={timeZone} /> by {ticket.updatedBy}
         </Term>
       </dl>
+      {ticket.source ? (
+        <section aria-labelledby="ticket-easyvista" className="flex flex-col gap-1.5">
+          <h2 id="ticket-easyvista" className="text-sm font-medium text-foreground">
+            EasyVista
+          </h2>
+          <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {EASYVISTA_FIELDS.map(({ label, value }) => (
+              <Term key={label} label={label}>
+                {value(ticket) ?? none}
+              </Term>
+            ))}
+          </dl>
+        </section>
+      ) : null}
       <section aria-labelledby="ticket-description" className="flex flex-col gap-1.5">
         <h2 id="ticket-description" className="text-sm font-medium text-foreground">
-          Description
+          {tr('Description')}
         </h2>
         {ticket.description !== null ? (
           <p className="whitespace-pre-wrap text-sm text-foreground">{ticket.description}</p>
         ) : (
-          <p className="text-sm text-muted-foreground">No description.</p>
+          <p className="text-sm text-muted-foreground">{tr('No description.')}</p>
         )}
       </section>
       <section aria-labelledby="ticket-error-message" className="flex flex-col gap-1.5">
         <h2 id="ticket-error-message" className="text-sm font-medium text-foreground">
-          Error message
+          {tr('Error message')}
         </h2>
         {ticket.errorMessage !== null ? (
           <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-xl border bg-muted/50 p-3 font-mono text-xs text-foreground">
             {ticket.errorMessage}
           </pre>
         ) : (
-          <p className="text-sm text-muted-foreground">No error message.</p>
+          <p className="text-sm text-muted-foreground">{tr('No error message.')}</p>
         )}
       </section>
     </div>
@@ -119,7 +136,7 @@ export function StatusHistoryTab({ ticketId, timeZone }: { ticketId: string; tim
                 <ArrowRight aria-label="to" className="size-4 text-muted-foreground" />
               </>
             ) : (
-              <span className="text-xs text-muted-foreground">Registered as</span>
+              <span className="text-xs text-muted-foreground">{tr('Registered as')}</span>
             )}
             <StatusBadge status={entry.newStatus} />
           </div>

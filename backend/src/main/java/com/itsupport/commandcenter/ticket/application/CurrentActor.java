@@ -38,6 +38,6 @@ public class CurrentActor {
 
     /** The signed-in app user's id, for per-user data such as favorites. */
     public UUID requireUserId() {
-        return userId().orElseThrow(() -> new ForbiddenOperationException("Sign in to keep favorites."));
+        return userId().orElseThrow(() -> new ForbiddenOperationException("ticket.favorites.sign-in"));
     }
 }

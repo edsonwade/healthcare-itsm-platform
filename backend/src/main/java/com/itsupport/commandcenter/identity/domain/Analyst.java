@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.identity.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import com.itsupport.commandcenter.shared.persistence.AuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -42,7 +43,7 @@ public class Analyst extends AuditedEntity {
         this.appUserId = appUserId;
         Objects.requireNonNull(fullName, "fullName");
         if (fullName.isBlank()) {
-            throw new IllegalArgumentException("fullName must not be blank");
+            throw new InvalidArgumentException("analyst.full-name.blank");
         }
         this.fullName = fullName.strip();
         // Oracle stores '' as NULL: blank optional text is normalized to null on both vendors.

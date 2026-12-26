@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { EmptyState } from './EmptyState';
 import { ErrorState } from './ErrorState';
@@ -55,6 +56,7 @@ export function DataTable<TData>({
   className,
 }: DataTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>([]);
+  const t = useT();
   // TanStack Table returns new function references each render; the React Compiler lint rule
   // flags it as an incompatible library. Memoization is not relied upon here.
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -72,7 +74,7 @@ export function DataTable<TData>({
   if (error !== undefined) {
     return (
       <ErrorState
-        title={`Could not load ${caption.toLowerCase()}`}
+        title={`${t('Could not load')} ${t(caption).toLowerCase()}`}
         description={error}
         {...(onRetry !== undefined ? { onRetry } : {})}
         className={className}
@@ -81,7 +83,11 @@ export function DataTable<TData>({
   }
   if (isLoading) {
     return (
-      <LoadingSkeleton rows={5} label={`Loading ${caption.toLowerCase()}…`} className={className} />
+      <LoadingSkeleton
+        rows={5}
+        label={`${t('Loading')} ${t(caption).toLowerCase()}…`}
+        className={className}
+      />
     );
   }
   if (data.length === 0) {
@@ -99,9 +105,9 @@ export function DataTable<TData>({
     <div className={cn('glass-panel w-full overflow-x-auto', className)}>
       <table className="w-full border-collapse text-left text-sm tabular-nums">
         <caption className={cn('px-4 py-3 text-left font-medium', captionHidden && 'sr-only')}>
-          {caption}
+          {t(caption)}
         </caption>
-        <thead className="bg-muted/60">
+        <thead className="bg-sidebar">
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
@@ -109,14 +115,16 @@ export function DataTable<TData>({
                 const canSort = header.column.getCanSort();
                 const content = header.isPlaceholder
                   ? null
-                  : flexRender(header.column.columnDef.header, header.getContext());
+                  : typeof header.column.columnDef.header === 'string'
+                    ? t(header.column.columnDef.header)
+                    : flexRender(header.column.columnDef.header, header.getContext());
                 const SortIcon =
                   sorted === 'asc' ? ArrowUp : sorted === 'desc' ? ArrowDown : ArrowUpDown;
                 return (
                   <th
                     key={header.id}
                     scope="col"
-                    className="whitespace-nowrap border-b px-4 py-2.5 font-medium text-muted-foreground"
+                    className="whitespace-nowrap border-b px-6 py-6 text-base font-semibold text-foreground"
                     {...(canSort ? { 'aria-sort': sorted ? SORT_ARIA[sorted] : 'none' } : {})}
                   >
                     {canSort ? (
@@ -139,9 +147,9 @@ export function DataTable<TData>({
         </thead>
         <tbody>
           {table.getRowModel().rows.map((row) => (
-            <tr key={row.id} className="border-b last:border-b-0 hover:bg-accent/40">
+            <tr key={row.id} className="border-b last:border-b-0 hover:bg-accent">
               {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className="px-4 py-2.5 align-middle text-foreground">
+                <td key={cell.id} className="px-6 py-5 align-middle text-foreground">
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
               ))}

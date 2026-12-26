@@ -102,7 +102,7 @@ public class Investigation extends AuditedEntity {
         Objects.requireNonNull(text, "text");
         String requiredTitle = optionalText(text.title(), TITLE_MAX, "title");
         if (requiredTitle == null) {
-            throw new DomainRuleViolationException("The title is required.");
+            throw new DomainRuleViolationException("title.required");
         }
         this.title = requiredTitle;
         this.symptoms = optionalText(text.symptoms(), TEXT_MAX, "symptoms");
@@ -134,7 +134,7 @@ public class Investigation extends AuditedEntity {
             startedAt = at;
         }
         if (at.isBefore(startedAt)) {
-            throw new DomainRuleViolationException("An investigation cannot complete before it started.");
+            throw new DomainRuleViolationException("investigation.completes-early");
         }
         completedAt = at;
         status = InvestigationStatus.COMPLETED;
@@ -143,7 +143,7 @@ public class Investigation extends AuditedEntity {
     /** @throws ConflictException when the investigation is completed */
     public void requireOpen() {
         if (status == InvestigationStatus.COMPLETED) {
-            throw new ConflictException("The investigation is completed and can no longer change.");
+            throw new ConflictException("investigation.completed");
         }
     }
 
@@ -158,7 +158,7 @@ public class Investigation extends AuditedEntity {
         }
         String stripped = value.strip();
         if (stripped.length() > max) {
-            throw new DomainRuleViolationException("The " + field + " must have at most " + max + " characters.");
+            throw new DomainRuleViolationException("field.max-length", field, max);
         }
         return stripped;
     }

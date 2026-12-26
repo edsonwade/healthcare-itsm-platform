@@ -46,7 +46,7 @@ public class ScoreConfigCommandService {
         try {
             configs.saveAndFlush(created);
         } catch (DataIntegrityViolationException concurrent) {
-            throw new ConflictException("Other score weights were published at the same time. Reload and try again.");
+            throw new ConflictException("score-config.published-concurrently");
         }
         return ScoreConfigView.of(created);
     }
@@ -58,7 +58,7 @@ public class ScoreConfigCommandService {
                     new PriorityWeights(command.p1Weight(), command.p2Weight(), command.p3Weight(),
                             command.p4Weight(), command.p5Weight()));
         } catch (IllegalArgumentException | NullPointerException invalid) {
-            throw new DomainRuleViolationException("Invalid score weights: " + invalid.getMessage());
+            throw new DomainRuleViolationException("score.weights.invalid", invalid.getMessage());
         }
     }
 }

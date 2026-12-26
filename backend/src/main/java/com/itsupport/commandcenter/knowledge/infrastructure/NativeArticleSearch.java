@@ -2,6 +2,7 @@ package com.itsupport.commandcenter.knowledge.infrastructure;
 
 import com.itsupport.commandcenter.knowledge.application.port.ArticleSearchPort;
 import com.itsupport.commandcenter.knowledge.application.query.ArticleSearchQuery;
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Tuple;
@@ -112,7 +113,7 @@ abstract class NativeArticleSearch implements ArticleSearchPort {
     private static String orderColumn(Sort.Order order) {
         String column = SORT_COLUMNS.get(order.getProperty());
         if (column == null) {
-            throw new IllegalArgumentException("Articles cannot be sorted by '" + order.getProperty() + "'.");
+            throw new InvalidArgumentException("knowledge.sort.unsupported", order.getProperty());
         }
         return column + (order.isAscending() ? " ASC" : " DESC");
     }

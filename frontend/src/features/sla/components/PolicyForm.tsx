@@ -4,6 +4,7 @@ import { useForm, useWatch, type Path } from 'react-hook-form';
 import { PRIORITY_META } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { FormAlert, InputField, SelectField } from '@/features/tickets/components/fields';
+import { tr } from '@/lib/i18n';
 import { usePublishSlaPolicy } from '../api';
 import { policyFormSchema, policyFormToRequest, type PolicyFormValues } from '../schemas';
 import { mapSlaServerError } from '../serverErrors';
@@ -86,15 +87,15 @@ export function PolicyForm({ defaultValues, calendars, onPublished, onCancel }: 
       <input type="hidden" {...register('priorityCode')} />
 
       <fieldset className="grid gap-4 md:grid-cols-2">
-        <legend className="sr-only">Timing</legend>
+        <legend className="sr-only">{tr('Timing')}</legend>
         <SelectField
           label="Timing mode"
           required
           error={errors.timingMode?.message}
           {...register('timingMode')}
         >
-          <option value="CALENDAR">Calendar time (every hour counts)</option>
-          <option value="BUSINESS">Business hours (working time only)</option>
+          <option value="CALENDAR">{tr('Calendar time (every hour counts)')}</option>
+          <option value="BUSINESS">{tr('Business hours (working time only)')}</option>
         </SelectField>
         {timingMode === 'BUSINESS' ? (
           <SelectField
@@ -104,7 +105,7 @@ export function PolicyForm({ defaultValues, calendars, onPublished, onCancel }: 
             hint={calendars.length === 0 ? 'Create a business calendar first.' : undefined}
             {...register('calendarId')}
           >
-            <option value="">Choose a calendar…</option>
+            <option value="">{tr('Choose a calendar…')}</option>
             {calendars.map((calendar) => (
               <option key={calendar.id} value={calendar.id}>
                 {calendar.name} ({calendar.zoneId})
@@ -115,7 +116,7 @@ export function PolicyForm({ defaultValues, calendars, onPublished, onCancel }: 
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <legend className="mb-2 text-sm font-medium text-foreground">Targets</legend>
+        <legend className="mb-2 text-sm font-medium text-foreground">{tr('Targets')}</legend>
         <InputField
           label="Resolution target — hours"
           inputMode="numeric"
@@ -146,7 +147,7 @@ export function PolicyForm({ defaultValues, calendars, onPublished, onCancel }: 
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-3">
-        <legend className="mb-2 text-sm font-medium text-foreground">Thresholds</legend>
+        <legend className="mb-2 text-sm font-medium text-foreground">{tr('Thresholds')}</legend>
         <InputField
           label="Approaching at (% consumed)"
           inputMode="numeric"
@@ -175,7 +176,7 @@ export function PolicyForm({ defaultValues, calendars, onPublished, onCancel }: 
           className="size-4 rounded border-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           {...register('waitingPausesClock')}
         />
-        Time in Waiting pauses the SLA clock
+        {tr('Time in Waiting pauses the SLA clock')}
       </label>
 
       <div className="flex flex-wrap justify-end gap-2">

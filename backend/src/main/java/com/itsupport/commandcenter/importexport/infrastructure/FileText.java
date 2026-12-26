@@ -21,7 +21,7 @@ final class FileText {
         String text = text(content);
         String body = text.startsWith("\uFEFF") ? text.substring(1) : text;
         if (body.indexOf('\0') >= 0) {
-            throw new DomainRuleViolationException("The file is not a text file.");
+            throw new DomainRuleViolationException("import.text.invalid");
         }
         return body;
     }

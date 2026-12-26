@@ -29,6 +29,18 @@ export type TicketSummary = {
   updatedAt: string;
   favorite: boolean;
   version: number;
+  requesterName?: string | null;
+  source?: TicketSource | null;
+};
+
+/** The remaining EasyVista list columns, filled by import (backend `TicketSourceView`). */
+export type TicketSource = {
+  requesterEmail: string | null;
+  entityName: string | null;
+  supportTechnician: string | null;
+  delayState: string | null;
+  releaseNumber: string | null;
+  additionalInfo: string | null;
 };
 
 /** `GET /tickets/{id}` (backend `TicketResponse`). */
@@ -58,6 +70,7 @@ export type Ticket = {
   updatedAt: string;
   updatedBy: string;
   version: number;
+  source?: TicketSource | null;
 };
 
 /** Body of `POST /tickets`; quick registration sends only the first four fields. */

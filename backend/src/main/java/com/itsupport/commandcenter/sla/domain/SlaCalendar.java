@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.sla.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -43,13 +44,13 @@ public final class SlaCalendar {
         List<WorkingInterval> sorted = intervals.stream().sorted(BY_DAY_AND_START).toList();
         for (int i = 1; i < sorted.size(); i++) {
             if (sorted.get(i - 1).overlaps(sorted.get(i))) {
-                throw new IllegalArgumentException("Working intervals overlap: " + sorted.get(i - 1) + " and "
-                        + sorted.get(i));
+                throw new InvalidArgumentException("sla.calendar.intervals.overlap", sorted.get(i - 1),
+                        sorted.get(i));
             }
         }
         List<Holiday> days = List.copyOf(holidays);
         if (days.stream().map(Holiday::date).distinct().count() != days.size()) {
-            throw new IllegalArgumentException("Two holidays share a date");
+            throw new InvalidArgumentException("sla.calendar.holidays.shared-date");
         }
         return new SlaCalendar(zone, sorted, days);
     }

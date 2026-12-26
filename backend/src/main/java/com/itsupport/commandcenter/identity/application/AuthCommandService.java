@@ -83,14 +83,14 @@ public class AuthCommandService {
         if (found.isEmpty()) {
             passwordEncoder.matches(password, timingDecoyHash);
             publish(SecurityEvent.Type.LOGIN_FAILED, null, username, now);
-            throw new AuthenticationFailedException(AuthenticationFailedException.LOGIN_DETAIL);
+            throw new AuthenticationFailedException(AuthenticationFailedException.LOGIN_CODE);
         }
         AppUser user = found.get();
         if (!user.canAuthenticateAt(now)) {
             // Locked or disabled: the attempt does not extend the lock and the password is not checked.
             passwordEncoder.matches(password, timingDecoyHash);
             publish(SecurityEvent.Type.LOGIN_FAILED, user.getId(), username, now);
-            throw new AuthenticationFailedException(AuthenticationFailedException.LOGIN_DETAIL);
+            throw new AuthenticationFailedException(AuthenticationFailedException.LOGIN_CODE);
         }
         if (!passwordEncoder.matches(password, user.getPasswordHash())) {
             AuthProperties.Lockout lockout = properties.lockout();
@@ -100,7 +100,7 @@ public class AuthCommandService {
                 LOG.warn("Account locked after {} failed sign-ins (user {})", lockout.maxAttempts(), user.getId());
                 publish(SecurityEvent.Type.ACCOUNT_LOCKED, user.getId(), username, now);
             }
-            throw new AuthenticationFailedException(AuthenticationFailedException.LOGIN_DETAIL);
+            throw new AuthenticationFailedException(AuthenticationFailedException.LOGIN_CODE);
         }
         user.recordSuccessfulLogin(now);
         if (passwordEncoder.upgradeEncoding(user.getPasswordHash())) {
@@ -118,7 +118,7 @@ public class AuthCommandService {
     public AuthTokens refresh(String rawRefreshToken) {
         Instant now = now();
         RefreshToken current = findRefreshToken(rawRefreshToken)
-                .orElseThrow(() -> new AuthenticationFailedException(AuthenticationFailedException.REFRESH_DETAIL));
+                .orElseThrow(() -> new AuthenticationFailedException(AuthenticationFailedException.REFRESH_CODE));
         if (!current.isActive(now)) {
             if (current.getRevokeReason() == RevokeReason.ROTATED) {
                 revokeFamily(current.getFamilyId(), now, RevokeReason.REUSE_DETECTED);
@@ -126,16 +126,16 @@ public class AuthCommandService {
                 LOG.warn("Refresh token reuse detected; token family revoked (user {})", current.getAppUserId());
                 publish(SecurityEvent.Type.REFRESH_TOKEN_REUSE_DETECTED, current.getAppUserId(), null, now);
             }
-            throw new AuthenticationFailedException(AuthenticationFailedException.REFRESH_DETAIL);
+            throw new AuthenticationFailedException(AuthenticationFailedException.REFRESH_CODE);
         }
         AppUser user = users.findById(current.getAppUserId())
-                .orElseThrow(() -> new AuthenticationFailedException(AuthenticationFailedException.REFRESH_DETAIL));
+                .orElseThrow(() -> new AuthenticationFailedException(AuthenticationFailedException.REFRESH_CODE));
         if (!user.isEnabled()) {
             revokeFamily(current.getFamilyId(), now, RevokeReason.USER_DISABLED);
-            throw new AuthenticationFailedException(AuthenticationFailedException.REFRESH_DETAIL);
+            throw new AuthenticationFailedException(AuthenticationFailedException.REFRESH_CODE);
         }
         if (user.isLockedAt(now)) {
-            throw new AuthenticationFailedException(AuthenticationFailedException.REFRESH_DETAIL);
+            throw new AuthenticationFailedException(AuthenticationFailedException.REFRESH_CODE);
         }
         String raw = TokenHashing.newRawToken();
         RefreshToken successor = current.rotate(ids.next(), TokenHashing.sha256Hex(raw), now,
@@ -174,7 +174,7 @@ public class AuthCommandService {
     public AuthTokens changePassword(ChangePasswordCommand command) {
         passwordCommands.changePassword(command);
         Instant now = now();
-        AppUser user = users.findById(command.userId()).orElseThrow(() -> new NotFoundException("User not found."));
+        AppUser user = users.findById(command.userId()).orElseThrow(() -> new NotFoundException("user.not-found"));
         for (RefreshToken token : refreshTokens.findByAppUserIdAndRevokedAtIsNull(user.getId())) {
             token.revoke(now, RevokeReason.PASSWORD_CHANGED);
         }

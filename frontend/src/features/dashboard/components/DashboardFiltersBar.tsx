@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { useId } from 'react';
 import { PRIORITY_META, type PriorityCode } from '@/components/common';
 import { Button } from '@/components/ui/button';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { hasActiveFilters, isRangeValid, PRIORITY_CODES } from '../schemas';
 import type { DashboardFilters } from '../types';
@@ -34,7 +35,7 @@ export function DashboardFiltersBar({ filters, onChange }: DashboardFiltersBarPr
       <div className="flex flex-wrap items-end gap-4">
         <div className="flex flex-col gap-1">
           <label htmlFor={`${id}-from`} className="text-xs font-medium text-muted-foreground">
-            From
+            {tr('From')}
           </label>
           <input
             id={`${id}-from`}
@@ -46,7 +47,7 @@ export function DashboardFiltersBar({ filters, onChange }: DashboardFiltersBarPr
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor={`${id}-to`} className="text-xs font-medium text-muted-foreground">
-            To
+            {tr('To')}
           </label>
           <input
             id={`${id}-to`}
@@ -60,7 +61,9 @@ export function DashboardFiltersBar({ filters, onChange }: DashboardFiltersBarPr
         </div>
 
         <fieldset className="flex flex-col gap-1">
-          <legend className="mb-1 text-xs font-medium text-muted-foreground">Priority</legend>
+          <legend className="mb-1 text-xs font-medium text-muted-foreground">
+            {tr('Priority')}
+          </legend>
           <div className="flex flex-wrap gap-2">
             {PRIORITY_CODES.map((code) => {
               const meta = PRIORITY_META[code];
@@ -83,7 +86,7 @@ export function DashboardFiltersBar({ filters, onChange }: DashboardFiltersBarPr
                   />
                   <Icon aria-hidden="true" className="size-3.5" />
                   <span>
-                    <span className="font-mono">{code}</span> {meta.label}
+                    <span className="font-mono">{code}</span> {tr(meta.label)}
                   </span>
                 </label>
               );
@@ -104,7 +107,7 @@ export function DashboardFiltersBar({ filters, onChange }: DashboardFiltersBarPr
       </div>
       {rangeError !== null ? (
         <p id={`${id}-range-error`} role="alert" className="text-sm text-destructive">
-          {rangeError}
+          {tr(rangeError)}
         </p>
       ) : null}
     </section>

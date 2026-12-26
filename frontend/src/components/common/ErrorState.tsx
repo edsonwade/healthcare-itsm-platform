@@ -1,5 +1,6 @@
 import { RefreshCw, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export type ErrorStateProps = {
@@ -19,6 +20,7 @@ export function ErrorState({
   retryLabel = 'Try again',
   className,
 }: ErrorStateProps) {
+  const t = useT();
   return (
     <div
       role="alert"
@@ -28,14 +30,14 @@ export function ErrorState({
       )}
     >
       <TriangleAlert aria-hidden="true" className="size-8 text-destructive" />
-      <p className="font-display text-lg font-light text-foreground">{title}</p>
+      <p className="font-display text-lg font-light text-foreground">{t(title)}</p>
       {description !== undefined ? (
-        <p className="max-w-md text-sm text-muted-foreground">{description}</p>
+        <p className="max-w-md text-sm text-muted-foreground">{t(description)}</p>
       ) : null}
       {onRetry !== undefined ? (
         <Button variant="secondary" size="sm" onClick={onRetry} className="mt-1">
           <RefreshCw aria-hidden="true" className="size-4" />
-          {retryLabel}
+          {t(retryLabel)}
         </Button>
       ) : null}
     </div>

@@ -63,8 +63,7 @@ public class SlaPolicyCommandService {
         try {
             policies.saveAndFlush(created);
         } catch (DataIntegrityViolationException concurrent) {
-            throw new ConflictException("Another version of this SLA policy was published at the same time. "
-                    + "Reload and try again.");
+            throw new ConflictException("sla.policy.published-concurrently");
         }
         return SlaPolicyView.of(created);
     }
@@ -85,7 +84,7 @@ public class SlaPolicyCommandService {
                     command.targetResolutionSeconds(), command.waitingPausesClock(), command.warningPct(),
                     command.criticalPct(), command.escalationThresholds());
         } catch (IllegalArgumentException | NullPointerException invalid) {
-            throw new DomainRuleViolationException("Invalid SLA policy: " + invalid.getMessage());
+            throw new DomainRuleViolationException("sla.policy.invalid", invalid.getMessage());
         }
     }
 }

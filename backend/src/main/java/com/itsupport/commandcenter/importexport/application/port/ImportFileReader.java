@@ -38,10 +38,10 @@ public interface ImportFileReader {
     List<Row> read(byte[] content, int maxRows);
 
     static DomainRuleViolationException tooManyRows() {
-        return new DomainRuleViolationException("The file has too many rows. Split it and import the parts.");
+        return new DomainRuleViolationException("import.reader.too-many-rows");
     }
 
     static DomainRuleViolationException tooManyColumns() {
-        return new DomainRuleViolationException("The file has more than " + MAX_COLUMNS + " columns.");
+        return new DomainRuleViolationException("import.reader.too-many-columns", MAX_COLUMNS);
     }
 }

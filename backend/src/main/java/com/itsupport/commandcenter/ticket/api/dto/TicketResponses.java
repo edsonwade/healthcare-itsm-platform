@@ -36,12 +36,12 @@ public final class TicketResponses {
     /** One row of the ticket list. */
     public record TicketSummaryResponse(UUID id, String easyVistaReference, String subject, String priorityCode,
             String status, UUID categoryId, UUID subcategoryId, Instant receivedAt, Instant updatedAt,
-            boolean favorite, long version) {
+            boolean favorite, long version, String requesterName, TicketSourceView source) {
 
         public static TicketSummaryResponse from(TicketSummaryView view) {
             return new TicketSummaryResponse(view.id(), view.easyVistaReference(), view.subject(),
                     view.priorityCode(), view.status(), view.categoryId(), view.subcategoryId(), view.receivedAt(),
-                    view.updatedAt(), view.favorite(), view.version());
+                    view.updatedAt(), view.favorite(), view.version(), view.requesterName(), view.source());
         }
     }
 

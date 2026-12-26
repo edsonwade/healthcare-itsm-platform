@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { categoryNames, useCategories, useTags, useUserTimeZone } from '@/features/tickets/api';
 import type { PageResponse } from '@/features/tickets/types';
 import { isApiError } from '@/lib/api/apiError';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { useSearch } from '../api';
 import { SearchFiltersBar } from '../components/SearchFiltersBar';
@@ -103,8 +104,8 @@ function Results({ page, filters, updating, categories, timeZone, onChange }: Re
     >
       <p role="status" className="text-sm text-muted-foreground">
         {updating
-          ? 'Searching…'
-          : `${total.toLocaleString('en')} ${total === 1 ? 'result' : 'results'}`}
+          ? tr('Searching…')
+          : `${total.toLocaleString('en')} ${tr(total === 1 ? 'result' : 'results')}`}
       </p>
       {total === 0 ? (
         <EmptyState

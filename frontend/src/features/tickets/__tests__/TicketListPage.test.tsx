@@ -50,7 +50,6 @@ describe('TicketListPage', () => {
     expect(first.getByText('VPN drops every hour')).toBeInTheDocument();
     expect(first.getByText('High')).toBeInTheDocument();
     expect(first.getByText('In progress')).toBeInTheDocument();
-    expect(await first.findByText('Network / VPN')).toBeInTheDocument();
     expect(first.getByText('15 Dec 2026, 09:30')).toBeInTheDocument();
     expect(first.getByRole('button', { name: 'Add EV-1001 to favorites' })).toHaveAttribute(
       'aria-pressed',
@@ -63,6 +62,22 @@ describe('TicketListPage', () => {
       'true',
     );
     expect(screen.getByText(/Page 1 of 1 · 2 tickets/)).toBeInTheDocument();
+  });
+
+  it('opens the details beside the list from the subject, and closes them', async () => {
+    const user = userEvent.setup();
+    renderApp('/tickets');
+    await user.click(await screen.findByRole('button', { name: 'VPN drops every hour' }));
+    const panel = screen.getByRole('region', { name: 'VPN drops every hour' });
+    expect(await within(panel).findByText('Network / VPN')).toBeInTheDocument();
+    expect(within(panel).getByText('Email do Requerente')).toBeInTheDocument();
+    expect(within(panel).getByRole('link', { name: 'Open the ticket' })).toHaveAttribute(
+      'href',
+      `/tickets/${TICKET_ID}`,
+    );
+
+    await user.click(within(panel).getByRole('button', { name: 'Close details' }));
+    expect(screen.queryByRole('region', { name: 'VPN drops every hour' })).not.toBeInTheDocument();
   });
 
   it('sends the URL filters to the API and keeps filter changes in the URL', async () => {
@@ -83,6 +98,7 @@ describe('TicketListPage', () => {
     await waitFor(() => expect(currentUrl(router)).toContain('q=printer'));
     await waitFor(() => expect(seen.at(-1)).toContain('q=printer'));
 
+    await user.click(screen.getByText('More filters'));
     await user.click(screen.getByRole('checkbox', { name: 'Favorites only' }));
     await waitFor(() => expect(currentUrl(router)).toContain('favorites=true'));
   });
@@ -151,7 +167,7 @@ describe('TicketListPage', () => {
     document.documentElement.dataset.theme = theme;
     renderApp('/tickets');
     await screen.findByRole('table', { name: 'Tickets' });
-    await screen.findByText('Network / VPN');
+    await userEvent.click(screen.getByRole('button', { name: 'VPN drops every hour' }));
     expect(await axeViolations(document.body)).toEqual([]);
   });
 });

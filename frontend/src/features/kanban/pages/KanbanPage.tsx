@@ -13,6 +13,7 @@ import { useCanWrite, useUserTimeZone } from '@/features/tickets/api';
 import { secondaryLinkClass, textLinkClass } from '@/features/tickets/components/linkStyles';
 import type { TicketSummary } from '@/features/tickets/types';
 import { isApiError } from '@/lib/api/apiError';
+import { tr } from '@/lib/i18n';
 import { useBoard, useMoveTicket } from '../api';
 import { KanbanBoard } from '../components/KanbanBoard';
 import { KanbanFiltersBar } from '../components/KanbanFiltersBar';
@@ -105,7 +106,7 @@ export function KanbanPage() {
                 aria-hidden="true"
                 className={`size-2 rounded-full ${live === 'open' ? 'bg-emerald-500' : 'bg-amber-500'}`}
               />
-              {LIVE_LABEL[live]}
+              {tr(LIVE_LABEL[live])}
             </span>
           ) : undefined
         }
@@ -166,7 +167,7 @@ export function KanbanPage() {
               action={
                 !filtered && canWrite ? (
                   <Link to="/tickets/new" className={secondaryLinkClass}>
-                    Register ticket
+                    {tr('Register ticket')}
                   </Link>
                 ) : undefined
               }

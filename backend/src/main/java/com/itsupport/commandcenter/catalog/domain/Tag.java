@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.catalog.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import com.itsupport.commandcenter.shared.persistence.AuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -42,11 +43,11 @@ public class Tag extends AuditedEntity {
         Objects.requireNonNull(name, "name");
         String stripped = name.strip();
         if (stripped.isEmpty() || stripped.length() > NAME_MAX) {
-            throw new IllegalArgumentException("name must have 1 to " + NAME_MAX + " characters");
+            throw new InvalidArgumentException("field.name.length", NAME_MAX);
         }
         String color = colorToken == null || colorToken.isBlank() ? null : colorToken.strip();
         if (color != null && color.length() > COLOR_TOKEN_MAX) {
-            throw new IllegalArgumentException("colorToken must have at most " + COLOR_TOKEN_MAX + " characters");
+            throw new InvalidArgumentException("tag.color.length", COLOR_TOKEN_MAX);
         }
         this.name = stripped;
         this.colorToken = color;

@@ -1,37 +1,21 @@
-import { useDraggable } from '@dnd-kit/core';
+import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { GripVertical } from 'lucide-react';
 import { memo, type ReactNode, type SyntheticEvent } from 'react';
 import { Link } from 'react-router';
-import {
-  PriorityBadge,
-  SlaCountdown,
-  TICKET_STATUS_META,
-  type PriorityCode,
-} from '@/components/common';
+import { PriorityBadge, SlaCountdown, TICKET_STATUS_META } from '@/components/common';
 import { useTicketSla } from '@/features/sla/api';
 import { SLA_SETTINGS_HREF } from '@/features/sla/components/TicketSlaCountdown';
 import { textLinkClass } from '@/features/tickets/components/linkStyles';
 import type { TicketSummary } from '@/features/tickets/types';
+import { tr } from '@/lib/i18n';
 import { formatDuration } from '@/lib/time';
 import { cn } from '@/lib/utils';
-import type { CardDragData } from '../dnd';
+import type { CardDragData, CardDropData } from '../dnd';
 import { boardTargets, moveControlId } from '../lifecycle';
 import type { BoardStatus } from '../types';
 
-const PRIORITY_EDGE: Record<PriorityCode, string> = {
-  P1: 'border-l-priority-p1',
-  P2: 'border-l-priority-p2',
-  P3: 'border-l-priority-p3',
-  P4: 'border-l-priority-p4',
-  P5: 'border-l-priority-p5',
-};
-
-const cardClass = (ticket: TicketSummary, extra: string) =>
-  cn(
-    'flex flex-col gap-2 rounded-lg border border-l-4 border-border bg-card p-3 text-sm text-card-foreground',
-    PRIORITY_EDGE[ticket.priorityCode],
-    extra,
-  );
+const cardClass = (extra: string) =>
+  cn('flex flex-col gap-3 rounded-xl bg-muted p-4 text-sm text-foreground', extra);
 
 const secondsBetween = (fromIso: string, toMs: number): number =>
   Math.max(0, (toMs - Date.parse(fromIso)) / 1000);
@@ -45,10 +29,10 @@ function LiveDetails({ ticket, now, timeZone }: LiveDetailsProps) {
 
   let elapsed: string | null = null;
   if (ticket.status !== 'RESOLVED') {
-    elapsed = `Open for ${formatDuration(secondsBetween(ticket.receivedAt, now))}`;
+    elapsed = `${tr('Open for')} ${formatDuration(secondsBetween(ticket.receivedAt, now))}`;
   } else if (current !== null && current.resolvedAt !== null) {
     const seconds = secondsBetween(ticket.receivedAt, Date.parse(current.resolvedAt));
-    elapsed = `Resolved after ${formatDuration(seconds)}`;
+    elapsed = `${tr('Resolved after')} ${formatDuration(seconds)}`;
   }
 
   let countdown: ReactNode;
@@ -72,19 +56,19 @@ function LiveDetails({ ticket, now, timeZone }: LiveDetailsProps) {
     // Compact on purpose: one failing endpoint must not fill the board with error panels.
     countdown = (
       <span className="text-xs text-destructive">
-        SLA could not be loaded.{' '}
+        {tr('SLA could not be loaded.')}{' '}
         <button
           type="button"
           className={cn(textLinkClass, 'underline')}
           aria-label={`Retry loading the SLA of ${ticket.easyVistaReference}`}
           onClick={() => void sla.refetch()}
         >
-          Retry
+          {tr('Retry')}
         </button>
       </span>
     );
   } else {
-    countdown = <span className="text-xs text-muted-foreground">Loading SLA…</span>;
+    countdown = <span className="text-xs text-muted-foreground">{tr('Loading SLA…')}</span>;
   }
 
   return (
@@ -132,17 +116,30 @@ export const TicketCard = memo(function TicketCard({
     disabled: !canWrite || moving,
   });
 
+  // The card is also a place: another card of its column can be dropped here.
+  const { setNodeRef: setDropRef, isOver } = useDroppable({
+    id: ticket.id,
+    data: {
+      cardStatus: ticket.status,
+      reference: ticket.easyVistaReference,
+    } satisfies CardDropData,
+    disabled: !canWrite,
+  });
+
   return (
     <article
-      ref={setNodeRef}
+      ref={(node) => {
+        setNodeRef(node);
+        setDropRef(node);
+      }}
       aria-label={`${ticket.easyVistaReference} ${ticket.subject}`}
       aria-busy={moving}
       className={cardClass(
-        ticket,
         cn(
           canWrite && !moving && 'cursor-grab',
           moving && 'opacity-70',
           isDragging && 'opacity-40',
+          isOver && !isDragging && 'ring-2 ring-brand',
         ),
       )}
       {...listeners}
@@ -172,6 +169,9 @@ export const TicketCard = memo(function TicketCard({
       <div>
         <PriorityBadge priority={ticket.priorityCode} />
       </div>
+      {ticket.requesterName ? (
+        <p className="break-words text-muted-foreground">{ticket.requesterName}</p>
+      ) : null}
       <LiveDetails ticket={ticket} now={now} timeZone={timeZone} />
       {canWrite ? (
         <select
@@ -182,14 +182,15 @@ export const TicketCard = memo(function TicketCard({
           onMouseDown={keepFromDragging}
           onTouchStart={keepFromDragging}
           onChange={(event) => onMove(ticket, event.target.value as BoardStatus)}
-          className="h-8 w-full rounded-md border border-input bg-background px-1 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          // From 768 px up the card is dragged; the menu stays for keyboard and screen readers.
+          className="h-8 w-full rounded-md border border-input bg-background px-1 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:sr-only md:focus:not-sr-only"
         >
           <option value="" disabled>
             {moving ? 'Moving…' : 'Move to…'}
           </option>
           {boardTargets(ticket.status).map((target) => (
             <option key={target} value={target}>
-              {TICKET_STATUS_META[target].label}
+              {tr(TICKET_STATUS_META[target].label)}
             </option>
           ))}
         </select>
@@ -201,7 +202,7 @@ export const TicketCard = memo(function TicketCard({
 /** The copy that follows the pointer; the real card stays in its column until the drop. */
 export function TicketCardPreview({ ticket }: { ticket: TicketSummary }) {
   return (
-    <div className={cardClass(ticket, 'cursor-grabbing shadow-lg')}>
+    <div className={cardClass('cursor-grabbing shadow-lg ring-2 ring-brand')}>
       <span className="font-mono text-xs font-medium">{ticket.easyVistaReference}</span>
       <p className="line-clamp-3 break-words">{ticket.subject}</p>
       <div>

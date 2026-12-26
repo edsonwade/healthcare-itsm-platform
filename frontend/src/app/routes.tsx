@@ -31,6 +31,8 @@ export const routes: RouteObject[] = [
       </AuthProvider>
     ),
     errorElement: <RouteErrorPage />,
+    // Shown while the first lazy page loads; empty on purpose, it lasts an instant.
+    hydrateFallbackElement: <></>,
     children: [
       {
         path: '/login',

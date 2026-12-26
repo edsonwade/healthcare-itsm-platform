@@ -3,6 +3,7 @@ import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { PRIORITY_META, TICKET_STATUS_META } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { PRIORITY_CODES, SEARCH_MAX } from '@/features/tickets/schemas';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { BOARD_STATUSES } from '../lifecycle';
 import { DEFAULT_KANBAN_FILTERS, hasActiveKanbanFilters, KANBAN_SORTS } from '../schemas';
@@ -75,13 +76,13 @@ export function KanbanFiltersBar({ filters, onChange }: KanbanFiltersBarProps) {
         >
           <div className="flex min-w-0 flex-col gap-1">
             <label htmlFor={`${id}-q`} className={labelClass}>
-              Search the board
+              {tr('Search the board')}
             </label>
             <input
               id={`${id}-q`}
               type="search"
               maxLength={SEARCH_MAX}
-              placeholder="Reference or subject"
+              placeholder={tr('Reference or subject')}
               className={cn(inputClass, 'w-64 max-w-full')}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -94,7 +95,7 @@ export function KanbanFiltersBar({ filters, onChange }: KanbanFiltersBarProps) {
         </form>
         <div className="flex flex-col gap-1">
           <label htmlFor={`${id}-sort`} className={labelClass}>
-            Order cards by
+            {tr('Order cards by')}
           </label>
           <select
             id={`${id}-sort`}
@@ -104,7 +105,7 @@ export function KanbanFiltersBar({ filters, onChange }: KanbanFiltersBarProps) {
           >
             {KANBAN_SORTS.map(({ value, label }) => (
               <option key={value} value={value}>
-                {label}
+                {tr(label)}
               </option>
             ))}
           </select>
@@ -113,7 +114,7 @@ export function KanbanFiltersBar({ filters, onChange }: KanbanFiltersBarProps) {
 
       <div className="flex flex-wrap items-start gap-6">
         <fieldset>
-          <legend className={cn(labelClass, 'mb-1')}>Priority</legend>
+          <legend className={cn(labelClass, 'mb-1')}>{tr('Priority')}</legend>
           <div className="flex flex-wrap gap-2">
             {PRIORITY_CODES.map((code) => (
               <FilterChip
@@ -128,13 +129,13 @@ export function KanbanFiltersBar({ filters, onChange }: KanbanFiltersBarProps) {
                   })
                 }
               >
-                <span className="font-mono">{code}</span> {PRIORITY_META[code].label}
+                <span className="font-mono">{code}</span> {tr(PRIORITY_META[code].label)}
               </FilterChip>
             ))}
           </div>
         </fieldset>
         <fieldset>
-          <legend className={cn(labelClass, 'mb-1')}>Status</legend>
+          <legend className={cn(labelClass, 'mb-1')}>{tr('Status')}</legend>
           <div className="flex flex-wrap gap-2">
             {BOARD_STATUSES.map((status) => (
               <FilterChip
@@ -149,7 +150,7 @@ export function KanbanFiltersBar({ filters, onChange }: KanbanFiltersBarProps) {
                   })
                 }
               >
-                {TICKET_STATUS_META[status].label}
+                {tr(TICKET_STATUS_META[status].label)}
               </FilterChip>
             ))}
           </div>

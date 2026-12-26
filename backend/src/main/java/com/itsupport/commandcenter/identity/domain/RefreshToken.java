@@ -1,5 +1,7 @@
 package com.itsupport.commandcenter.identity.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
+import com.itsupport.commandcenter.shared.error.InvalidStateException;
 import com.itsupport.commandcenter.shared.persistence.CreationAuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -74,14 +76,14 @@ public class RefreshToken extends CreationAuditedEntity {
         this.appUserId = Objects.requireNonNull(appUserId, "appUserId");
         this.familyId = Objects.requireNonNull(familyId, "familyId");
         if (!TokenHashing.isSha256Hex(tokenHash)) {
-            throw new IllegalArgumentException("tokenHash must be the lower-case hex SHA-256 of the token");
+            throw new InvalidArgumentException("refresh.hash.invalid");
         }
         this.tokenHash = tokenHash;
         this.issuedAt = Objects.requireNonNull(issuedAt, "issuedAt");
         this.expiresAt = Objects.requireNonNull(expiresAt, "expiresAt");
         this.idleExpiresAt = Objects.requireNonNull(idleExpiresAt, "idleExpiresAt");
         if (!expiresAt.isAfter(issuedAt) || !idleExpiresAt.isAfter(issuedAt) || idleExpiresAt.isAfter(expiresAt)) {
-            throw new IllegalArgumentException("refresh token expiry must be after issue, idle expiry within it");
+            throw new InvalidArgumentException("refresh.expiry.invalid");
         }
     }
 
@@ -102,7 +104,7 @@ public class RefreshToken extends CreationAuditedEntity {
     public RefreshToken rotate(UUID successorId, String successorHash, Instant now, Duration idleTtl) {
         requirePositive(idleTtl, "idleTtl");
         if (!isActive(now)) {
-            throw new IllegalStateException("refresh token is not active");
+            throw new InvalidStateException("refresh.inactive");
         }
         RefreshToken successor = new RefreshToken(successorId, appUserId, familyId, successorHash, now, expiresAt,
                 earliest(now.plus(idleTtl), expiresAt));
@@ -134,7 +136,7 @@ public class RefreshToken extends CreationAuditedEntity {
     private static void requirePositive(Duration duration, String name) {
         Objects.requireNonNull(duration, name);
         if (duration.isNegative() || duration.isZero()) {
-            throw new IllegalArgumentException(name + " must be positive");
+            throw new InvalidArgumentException("config.value.not-positive", name);
         }
     }
 

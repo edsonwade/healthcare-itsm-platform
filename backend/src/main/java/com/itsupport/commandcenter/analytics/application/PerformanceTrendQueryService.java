@@ -57,11 +57,10 @@ public class PerformanceTrendQueryService {
         LocalDate last = query.to() == null ? calendar.lastClosed(type) : type.startOf(query.to());
         LocalDate first = query.from() == null ? type.plus(last, 1 - DEFAULT_PERIODS) : type.startOf(query.from());
         if (first.isAfter(last)) {
-            throw new DomainRuleViolationException("The start date must be on or before the end date.");
+            throw new DomainRuleViolationException("period.start-after-end");
         }
         if (!last.isBefore(first.plusYears(PerformanceQueryService.MAX_YEARS))) {
-            throw new DomainRuleViolationException("The period must not be longer than "
-                    + PerformanceQueryService.MAX_YEARS + " years.");
+            throw new DomainRuleViolationException("period.too-long", PerformanceQueryService.MAX_YEARS);
         }
 
         Map<LocalDate, PerformanceSnapshot> found = snapshots.find(type, analystId, first, last).stream()

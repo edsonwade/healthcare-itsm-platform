@@ -52,13 +52,13 @@ public final class TicketLifecycle {
      */
     public static void requireAllowed(TicketStatus from, TicketStatus to) {
         if (Objects.requireNonNull(from, "from") == Objects.requireNonNull(to, "to")) {
-            throw new ConflictException("The ticket is already " + from + ".");
+            throw new ConflictException("ticket.status.unchanged", from);
         }
         if (from == ARCHIVED) {
-            throw new ConflictException("The ticket is archived. Unarchive it before changing its status.");
+            throw new ConflictException("ticket.archived.status");
         }
         if (!isAllowed(from, to)) {
-            throw new ConflictException("A ticket cannot move from " + from + " to " + to + ".");
+            throw new ConflictException("ticket.status.not-allowed", from, to);
         }
     }
 

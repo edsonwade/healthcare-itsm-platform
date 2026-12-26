@@ -68,10 +68,10 @@ public class ResolutionCycle extends AuditedEntity {
     public ResolutionCycle openNext(UUID id, String reason, Instant at) {
         Objects.requireNonNull(at, "at");
         if (isOpen()) {
-            throw new ConflictException("Resolution cycle " + cycleNumber + " is still open.");
+            throw new ConflictException("cycle.still-open", cycleNumber);
         }
         if (at.isBefore(closedAt)) {
-            throw new DomainRuleViolationException("A cycle cannot open before the previous one closed.");
+            throw new DomainRuleViolationException("cycle.opens-early");
         }
         return new ResolutionCycle(id, ticketId, cycleNumber + 1, at, requireReason(reason));
     }
@@ -86,12 +86,11 @@ public class ResolutionCycle extends AuditedEntity {
 
     private static String requireReason(String reason) {
         if (reason == null || reason.isBlank()) {
-            throw new DomainRuleViolationException("A reason is required to reopen a ticket.");
+            throw new DomainRuleViolationException("ticket.reopen.reason-required");
         }
         String text = reason.strip();
         if (text.length() > REOPEN_REASON_MAX) {
-            throw new DomainRuleViolationException("The reopening reason is longer than " + REOPEN_REASON_MAX
-                    + " characters.");
+            throw new DomainRuleViolationException("cycle.reason.length", REOPEN_REASON_MAX);
         }
         return text;
     }
@@ -105,10 +104,10 @@ public class ResolutionCycle extends AuditedEntity {
     public void close(Instant at) {
         Objects.requireNonNull(at, "at");
         if (!isOpen()) {
-            throw new ConflictException("Resolution cycle " + cycleNumber + " is already closed.");
+            throw new ConflictException("cycle.already-closed", cycleNumber);
         }
         if (at.isBefore(openedAt)) {
-            throw new DomainRuleViolationException("A cycle cannot close before it opened.");
+            throw new DomainRuleViolationException("cycle.closes-early");
         }
         this.closedAt = at;
     }

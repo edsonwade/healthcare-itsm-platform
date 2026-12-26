@@ -9,6 +9,7 @@ import com.itsupport.commandcenter.resolution.domain.ResolutionMeasure;
 import com.itsupport.commandcenter.resolution.domain.ResolutionRepository;
 import com.itsupport.commandcenter.resolution.domain.ResolutionText;
 import com.itsupport.commandcenter.resolution.domain.SlaOutcome;
+import com.itsupport.commandcenter.shared.error.InvalidStateException;
 import com.itsupport.commandcenter.shared.id.UuidGenerator;
 import com.itsupport.commandcenter.ticket.application.CurrentActor;
 import java.time.Instant;
@@ -123,8 +124,8 @@ public class ResolutionCycleCommandService {
         SlaOutcome outcome = switch (stored.state()) {
             case "RESOLVED_WITHIN_SLA" -> SlaOutcome.RESOLVED_WITHIN_SLA;
             case "RESOLVED_OUTSIDE_SLA" -> SlaOutcome.RESOLVED_OUTSIDE_SLA;
-            default -> throw new IllegalStateException("The SLA of cycle " + cycle.getId()
-                    + " was not resolved with the ticket (state " + stored.state() + ").");
+            default -> throw new InvalidStateException("resolution.sla.not-resolved", cycle.getId(),
+                    stored.state());
         };
         return new ResolutionMeasure(calendarSeconds, stored.consumedSeconds(), outcome);
     }

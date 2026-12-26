@@ -54,10 +54,10 @@ public class PerformanceQueryService {
         LocalDate to = query.to() == null ? today : query.to();
         LocalDate from = query.from() == null ? to.withDayOfMonth(1) : query.from();
         if (from.isAfter(to)) {
-            throw new DomainRuleViolationException("The start date must be on or before the end date.");
+            throw new DomainRuleViolationException("period.start-after-end");
         }
         if (!to.isBefore(from.plusYears(MAX_YEARS))) {
-            throw new DomainRuleViolationException("The period must not be longer than " + MAX_YEARS + " years.");
+            throw new DomainRuleViolationException("period.too-long", MAX_YEARS);
         }
         return new PerformancePeriod(from, to.isAfter(today) && !from.isAfter(today) ? today : to);
     }

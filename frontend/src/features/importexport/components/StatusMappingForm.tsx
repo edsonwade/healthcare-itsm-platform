@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { TICKET_STATUS_META, type TicketStatus } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { FormAlert, SelectField } from '@/features/tickets/components/fields';
+import { tr } from '@/lib/i18n';
 import { errorText, useMapStatuses } from '../api';
 import { MAPPABLE_STATUSES } from '../rules';
 
@@ -38,10 +39,10 @@ export function StatusMappingForm({ jobId, unknownStatuses }: Props) {
     >
       <div>
         <h3 id="unknown-statuses" className="text-base font-medium text-foreground">
-          What do these statuses mean?
+          {tr('What do these statuses mean?')}
         </h3>
         <p className="text-sm text-muted-foreground">
-          Rows with a status that is not known are errors until you say what it stands for.
+          {tr('Rows with a status that is not known are errors until you say what it stands for.')}
         </p>
       </div>
       {mapStatuses.isError ? <FormAlert>{errorText(mapStatuses.error)}</FormAlert> : null}
@@ -53,10 +54,10 @@ export function StatusMappingForm({ jobId, unknownStatuses }: Props) {
             value={meanings.get(fileStatus) ?? ''}
             onChange={(event) => choose(fileStatus, event.target.value)}
           >
-            <option value="">Not decided</option>
+            <option value="">{tr('Not decided')}</option>
             {MAPPABLE_STATUSES.map((status) => (
               <option key={status} value={status}>
-                {TICKET_STATUS_META[status].label}
+                {tr(TICKET_STATUS_META[status].label)}
               </option>
             ))}
           </SelectField>
