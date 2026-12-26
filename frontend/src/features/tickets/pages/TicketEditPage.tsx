@@ -7,6 +7,7 @@ import {
   useTags,
   useTicket,
   useUpdateTicket,
+  useUploadAttachment,
   useUserTimeZone,
 } from '../api';
 import { TicketForm } from '../components/TicketForm';
@@ -20,6 +21,7 @@ export function TicketEditPage() {
   const canWrite = useCanWrite();
   const ticket = useTicket(id);
   const update = useUpdateTicket(id);
+  const uploadAttachment = useUploadAttachment(id);
   const categories = useCategories();
   const tags = useTags();
 
@@ -66,6 +68,7 @@ export function TicketEditPage() {
             submitLabel="Save changes"
             onCancel={() => void navigate(`/tickets/${current.id}`)}
             onReload={() => void ticket.refetch()}
+            onImagePaste={(file) => void uploadAttachment.mutateAsync(file)}
             submit={async (values) => {
               await update.mutateAsync(toUpdateRequest(values, timeZone, current.version));
               await navigate(`/tickets/${current.id}`);
