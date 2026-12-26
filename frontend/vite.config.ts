@@ -31,7 +31,7 @@ export default defineConfig({
     environment: 'jsdom',
     // The axe checks of whole pages take up to 5 s with every test file running at once, right at
     // Vitest's default limit: they failed or passed by the load of the machine.
-    testTimeout: 15_000,
+    testTimeout: 30_000,
     // Newer Node versions have their own localStorage and warn about it; tests use jsdom's.
     execArgv: process.allowedNodeEnvironmentFlags.has('--experimental-webstorage')
       ? ['--no-experimental-webstorage']
