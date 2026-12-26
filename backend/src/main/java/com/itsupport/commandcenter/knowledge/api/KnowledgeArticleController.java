@@ -12,6 +12,7 @@ import com.itsupport.commandcenter.knowledge.application.KnowledgeQueryService;
 import com.itsupport.commandcenter.knowledge.application.command.ArticleCommands.CreateArticleFromTicketCommand;
 import com.itsupport.commandcenter.knowledge.application.port.ArticleSearchPort;
 import com.itsupport.commandcenter.knowledge.application.query.ArticleSearchQuery;
+import com.itsupport.commandcenter.shared.error.InvalidRequestException;
 import com.itsupport.commandcenter.shared.web.PageResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,7 +28,6 @@ import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,7 +37,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 /**
@@ -75,8 +74,7 @@ public class KnowledgeArticleController {
             @PageableDefault(size = 20) Pageable pageable) {
         for (Sort.Order order : pageable.getSort()) {
             if (!ArticleSearchPort.SORTABLE.contains(order.getProperty())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Articles cannot be sorted by '" + order.getProperty() + "'.");
+                throw new InvalidRequestException("knowledge.sort.unsupported", order.getProperty());
             }
         }
         ArticleSearchQuery query = new ArticleSearchQuery(q, status == null ? null : Set.copyOf(status), categoryId,

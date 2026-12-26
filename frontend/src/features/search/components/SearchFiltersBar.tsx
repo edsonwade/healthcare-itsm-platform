@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { categoryNames } from '@/features/tickets/api';
 import { PRIORITY_CODES, TICKET_STATUSES } from '@/features/tickets/schemas';
 import type { Category, Tag } from '@/features/tickets/types';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import {
   clearFilters,
@@ -42,7 +43,7 @@ function FilterSelect({ label, children, ...props }: FilterSelectProps) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <label htmlFor={id} className={labelClass}>
-        {label}
+        {tr(label)}
       </label>
       <select id={id} className={cn(inputClass, 'max-w-full')} {...props}>
         {children}
@@ -71,7 +72,7 @@ function DayField({ label, value, invalid, errorId, onChange }: DayFieldProps) {
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className={labelClass}>
-        {label}
+        {tr(label)}
       </label>
       <input
         id={id}
@@ -102,7 +103,7 @@ type ChipsProps<T extends string> = {
 function Chips<T extends string>({ legend, options, selected, meta, onChange }: ChipsProps<T>) {
   return (
     <fieldset className="flex min-w-0 flex-col gap-1">
-      <legend className={cn(labelClass, 'mb-1')}>{legend}</legend>
+      <legend className={cn(labelClass, 'mb-1')}>{tr(legend)}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => {
           const { label, code, icon: Icon, className } = meta(option);
@@ -127,7 +128,7 @@ function Chips<T extends string>({ legend, options, selected, meta, onChange }: 
               <Icon aria-hidden="true" className="size-3.5" />
               <span>
                 {code !== undefined ? <span className="font-mono">{code} </span> : null}
-                {label}
+                {tr(label)}
               </span>
             </label>
           );
@@ -166,7 +167,7 @@ export function SearchFiltersBar({ filters, categories, tags, onChange }: Search
         className="flex flex-col gap-1"
       >
         <label htmlFor={`${id}-q`} className={labelClass}>
-          Search
+          {tr('Search')}
         </label>
         <div className="flex gap-2">
           <input
@@ -184,8 +185,9 @@ export function SearchFiltersBar({ filters, categories, tags, onChange }: Search
           </Button>
         </div>
         <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-          Every word must match. Use &quot;quotes&quot; for a phrase, or between alternatives, -word
-          to exclude.
+          {tr(
+            'Every word must match. Use "quotes" for a phrase, or between alternatives, -word to exclude.',
+          )}
         </p>
       </form>
 
@@ -217,7 +219,7 @@ export function SearchFiltersBar({ filters, categories, tags, onChange }: Search
           value={filters.categoryId ?? ''}
           onChange={(event) => change({ categoryId: event.target.value || null })}
         >
-          <option value="">All categories</option>
+          <option value="">{tr('All categories')}</option>
           {[...categoryNames(categories)].map(([categoryId, name]) => (
             <option key={categoryId} value={categoryId}>
               {name}
@@ -229,7 +231,7 @@ export function SearchFiltersBar({ filters, categories, tags, onChange }: Search
           value={filters.tagId ?? ''}
           onChange={(event) => change({ tagId: event.target.value || null })}
         >
-          <option value="">All tags</option>
+          <option value="">{tr('All tags')}</option>
           {(tags ?? []).map((tag) => (
             <option key={tag.id} value={tag.id}>
               {tag.name}
@@ -257,7 +259,7 @@ export function SearchFiltersBar({ filters, categories, tags, onChange }: Search
         >
           {SORTS.map((sort) => (
             <option key={sort.value} value={sort.value}>
-              {sort.label}
+              {tr(sort.label)}
             </option>
           ))}
         </FilterSelect>
@@ -267,7 +269,7 @@ export function SearchFiltersBar({ filters, categories, tags, onChange }: Search
             checked={filters.includeArchived}
             onChange={(event) => change({ includeArchived: event.target.checked })}
           />
-          Include archived
+          {tr('Include archived')}
         </label>
         {hasActiveFilters(filters) ? (
           <Button
@@ -283,7 +285,7 @@ export function SearchFiltersBar({ filters, categories, tags, onChange }: Search
       </div>
       {rangeInvalid ? (
         <p id={rangeErrorId} role="alert" className="text-sm text-destructive">
-          The first day is after the last one. Change one of them to search.
+          {tr('The first day is after the last one. Change one of them to search.')}
         </p>
       ) : null}
     </section>

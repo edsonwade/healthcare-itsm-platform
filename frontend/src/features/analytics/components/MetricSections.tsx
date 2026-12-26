@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { PriorityBadge } from '@/components/common';
+import { tr } from '@/lib/i18n';
 import { duration, percent } from '../format';
 import type { PerformanceResponse } from '../types';
 
@@ -18,16 +19,18 @@ function MetricSection({
   return (
     <section aria-labelledby={id} className="glass-panel flex flex-col gap-4 p-4">
       <h2 id={id} className="font-display text-xl font-light text-foreground">
-        {title}
+        {tr(title)}
       </h2>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
         {metrics.map(({ label, value, hint }) => (
           <div key={label} className="flex flex-col gap-0.5">
-            <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+            <dt className="text-xs font-medium text-muted-foreground">{tr(label)}</dt>
             <dd className="font-display text-2xl font-light tabular-nums text-foreground">
               {value}
             </dd>
-            {hint !== undefined ? <dd className="text-xs text-muted-foreground">{hint}</dd> : null}
+            {hint !== undefined ? (
+              <dd className="text-xs text-muted-foreground">{tr(hint)}</dd>
+            ) : null}
           </div>
         ))}
       </dl>
@@ -78,21 +81,21 @@ export function SlaSection({ data }: { data: PerformanceResponse['sla'] }) {
       {data.byPriority.length > 0 ? (
         <table className="w-full text-left text-sm">
           <caption className="pb-1 text-left text-xs font-medium text-muted-foreground">
-            Compliance by priority
+            {tr('Compliance by priority')}
           </caption>
           <thead className="text-xs text-muted-foreground">
             <tr>
               <th scope="col" className="py-1 font-medium">
-                Priority
+                {tr('Priority')}
               </th>
               <th scope="col" className="py-1 text-right font-medium">
-                Within
+                {tr('Within')}
               </th>
               <th scope="col" className="py-1 text-right font-medium">
-                Outside
+                {tr('Outside')}
               </th>
               <th scope="col" className="py-1 text-right font-medium">
-                Compliance
+                {tr('Compliance')}
               </th>
             </tr>
           </thead>

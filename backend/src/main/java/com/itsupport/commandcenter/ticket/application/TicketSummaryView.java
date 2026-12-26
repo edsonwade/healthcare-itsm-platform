@@ -15,5 +15,7 @@ public record TicketSummaryView(
         Instant receivedAt,
         Instant updatedAt,
         boolean favorite,
-        long version) {
+        long version,
+        String requesterName,
+        TicketSourceView source) {
 }

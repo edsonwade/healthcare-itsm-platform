@@ -6,6 +6,7 @@ import {
   type TextareaHTMLAttributes,
   type InputHTMLAttributes,
 } from 'react';
+import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 /*
@@ -25,6 +26,7 @@ type ShellProps = {
 function FieldShell({ label, error, hint, required, id, children }: ShellProps) {
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
+  const t = useT();
   const describedBy =
     [hint !== undefined ? hintId : null, error !== undefined ? errorId : null]
       .filter((value) => value !== null)
@@ -32,7 +34,7 @@ function FieldShell({ label, error, hint, required, id, children }: ShellProps) 
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium text-foreground">
-        {label}
+        {t(label)}
         {required === true ? (
           <span aria-hidden="true" className="ml-0.5 text-destructive">
             *
@@ -42,12 +44,12 @@ function FieldShell({ label, error, hint, required, id, children }: ShellProps) 
       {children(describedBy)}
       {hint !== undefined ? (
         <p id={hintId} className="text-xs text-muted-foreground">
-          {hint}
+          {t(hint)}
         </p>
       ) : null}
       {error !== undefined ? (
         <p id={errorId} className="text-xs font-medium text-destructive">
-          {error}
+          {t(error)}
         </p>
       ) : null}
     </div>

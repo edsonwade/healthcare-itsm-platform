@@ -19,6 +19,12 @@ if (typeof HTMLDialogElement !== 'undefined') {
   };
 }
 
+// jsdom has no canvas: axe asks for one and jsdom prints "Not implemented" before giving nothing.
+// Giving nothing directly keeps the same result without the noise.
+if (typeof HTMLCanvasElement !== 'undefined') {
+  HTMLCanvasElement.prototype.getContext = () => null;
+}
+
 // Network is mocked for every jsdom test: an unmocked request is a test failure.
 beforeAll(() => {
   server.listen({ onUnhandledRequest: 'error' });

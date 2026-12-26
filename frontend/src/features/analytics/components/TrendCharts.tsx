@@ -32,7 +32,7 @@ import type { Direction, PeriodCount, PeriodLength, TrendPoint, TrendsResponse }
 const INK = 'rgb(var(--foreground))';
 const MUTED = 'rgb(var(--muted-foreground))';
 const GRID = 'rgb(var(--border) / 0.5)';
-const AXIS = { fontSize: 12, fill: MUTED };
+const AXIS = { fontSize: 16, fill: MUTED };
 const TOOLTIP_STYLE = {
   backgroundColor: 'rgb(var(--card))',
   border: '1px solid rgb(var(--border))',
@@ -75,7 +75,7 @@ function Lines({ labels, series, format, outOf100, wholeNumbers, axisWidth = 48 
           contentStyle={TOOLTIP_STYLE}
           formatter={(value) => (typeof value === 'number' ? format(value) : NO_VALUE)}
         />
-        {series.length > 1 ? <Legend wrapperStyle={{ fontSize: 12 }} /> : null}
+        {series.length > 1 ? <Legend wrapperStyle={{ fontSize: 16 }} /> : null}
         {series.map(({ name }, index) => (
           <Line
             key={name}

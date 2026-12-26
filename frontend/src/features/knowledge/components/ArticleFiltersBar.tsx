@@ -2,6 +2,7 @@ import { Search, X } from 'lucide-react';
 import { useId, useState, type FormEvent, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { Button } from '@/components/ui/button';
 import type { Category, Tag } from '@/features/tickets/types';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { DEFAULT_FILTERS, hasActiveFilters, SEARCH_MAX } from '../schemas';
 import { ARTICLE_STATUS_META } from '../statusMeta';
@@ -30,7 +31,7 @@ function FilterSelect({ label, children, ...props }: FilterSelectProps) {
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className={labelClass}>
-        {label}
+        {tr(label)}
       </label>
       <select id={id} className={inputClass} {...props}>
         {children}
@@ -66,7 +67,7 @@ export function ArticleFiltersBar({ filters, categories, tags, onChange }: Artic
         className="flex min-w-0 max-w-full flex-col gap-1"
       >
         <label htmlFor={`${id}-q`} className={labelClass}>
-          Search
+          {tr('Search')}
         </label>
         <div className="flex gap-2">
           <input
@@ -84,8 +85,9 @@ export function ArticleFiltersBar({ filters, categories, tags, onChange }: Artic
           </Button>
         </div>
         <p id={`${id}-hint`} className="max-w-sm text-xs text-muted-foreground">
-          Every word must match. Use &quot;quotes&quot; for a phrase, or between alternatives, -word
-          to exclude.
+          {tr(
+            'Every word must match. Use "quotes" for a phrase, or between alternatives, -word to exclude.',
+          )}
         </p>
       </form>
 
@@ -98,10 +100,10 @@ export function ArticleFiltersBar({ filters, categories, tags, onChange }: Artic
           })
         }
       >
-        <option value="">Drafts and published</option>
+        <option value="">{tr('Drafts and published')}</option>
         {(['DRAFT', 'PUBLISHED', 'ARCHIVED'] as const).map((status) => (
           <option key={status} value={status}>
-            {ARTICLE_STATUS_META[status].label}
+            {tr(ARTICLE_STATUS_META[status].label)}
           </option>
         ))}
       </FilterSelect>
@@ -111,7 +113,7 @@ export function ArticleFiltersBar({ filters, categories, tags, onChange }: Artic
         value={filters.categoryId ?? ''}
         onChange={(event) => change({ categoryId: event.target.value || null })}
       >
-        <option value="">All categories</option>
+        <option value="">{tr('All categories')}</option>
         {(categories ?? []).map((category) => (
           <option key={category.id} value={category.id}>
             {category.name}
@@ -124,7 +126,7 @@ export function ArticleFiltersBar({ filters, categories, tags, onChange }: Artic
         value={filters.tagId ?? ''}
         onChange={(event) => change({ tagId: event.target.value || null })}
       >
-        <option value="">All tags</option>
+        <option value="">{tr('All tags')}</option>
         {(tags ?? []).map((tag) => (
           <option key={tag.id} value={tag.id}>
             {tag.name}
@@ -138,16 +140,16 @@ export function ArticleFiltersBar({ filters, categories, tags, onChange }: Artic
         onChange={(event) => change({ sort: event.target.value as ArticleSort })}
       >
         {filters.q === '' ? (
-          <option value="">Last updated</option>
+          <option value="">{tr('Last updated')}</option>
         ) : (
           <>
-            <option value="">Most relevant</option>
-            <option value="updatedAt">Last updated</option>
+            <option value="">{tr('Most relevant')}</option>
+            <option value="updatedAt">{tr('Last updated')}</option>
           </>
         )}
-        <option value="createdAt">Newest</option>
-        <option value="publishedAt">Last published</option>
-        <option value="title">Title</option>
+        <option value="createdAt">{tr('Newest')}</option>
+        <option value="publishedAt">{tr('Last published')}</option>
+        <option value="title">{tr('Title')}</option>
       </FilterSelect>
 
       {hasActiveFilters(filters) ? (

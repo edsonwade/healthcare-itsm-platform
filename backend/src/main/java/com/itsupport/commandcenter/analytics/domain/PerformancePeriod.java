@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.analytics.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -13,7 +14,7 @@ public record PerformancePeriod(LocalDate from, LocalDate to) {
 
     public PerformancePeriod {
         if (from.isAfter(to)) {
-            throw new IllegalArgumentException("The period ends before it starts");
+            throw new InvalidArgumentException("performance.period.reversed");
         }
     }
 

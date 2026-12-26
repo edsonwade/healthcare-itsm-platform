@@ -77,10 +77,10 @@ public class TicketTimeEntry extends CreationAuditedEntity {
     public void exit(Instant at) {
         Objects.requireNonNull(at, "at");
         if (!isOpen()) {
-            throw new DomainRuleViolationException("The time entry is already closed.");
+            throw new DomainRuleViolationException("time-entry.closed");
         }
         if (at.isBefore(enteredAt)) {
-            throw new DomainRuleViolationException("A ticket cannot leave a stage before it entered it.");
+            throw new DomainRuleViolationException("time-entry.leaves-early");
         }
         this.exitedAt = at;
         this.durationSeconds = Duration.between(enteredAt, at).toSeconds();

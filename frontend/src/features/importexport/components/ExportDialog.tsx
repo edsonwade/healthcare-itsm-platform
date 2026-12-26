@@ -6,6 +6,7 @@ import { ModalDialog } from '@/features/knowledge/components/ModalDialog';
 import { useCategories } from '@/features/tickets/api';
 import { FormAlert, InputField, SelectField } from '@/features/tickets/components/fields';
 import { PRIORITY_CODES, SEARCH_MAX, TICKET_STATUSES } from '@/features/tickets/schemas';
+import { tr } from '@/lib/i18n';
 import { errorText, useExportTickets } from '../api';
 import type { ExportRequest } from '../types';
 
@@ -45,7 +46,7 @@ export function ExportDialog({ onClose, onExported }: Props) {
       <form onSubmit={submit} className="flex flex-col gap-4">
         {exportTickets.isError ? <FormAlert>{errorText(exportTickets.error)}</FormAlert> : null}
         <fieldset className="flex flex-wrap gap-4 text-sm">
-          <legend className="mb-1.5 text-sm font-medium text-foreground">File</legend>
+          <legend className="mb-1.5 text-sm font-medium text-foreground">{tr('File')}</legend>
           {(['xlsx', 'csv'] as const).map((format) => (
             <label key={format} className="inline-flex items-center gap-2">
               <input
@@ -69,7 +70,7 @@ export function ExportDialog({ onClose, onExported }: Props) {
           value={request.categoryId ?? ''}
           onChange={(event) => change({ categoryId: event.target.value || null })}
         >
-          <option value="">All categories</option>
+          <option value="">{tr('All categories')}</option>
           {(categories.data ?? []).map((category) => (
             <option key={category.id} value={category.id}>
               {category.name}
@@ -79,14 +80,14 @@ export function ExportDialog({ onClose, onExported }: Props) {
         <CheckboxGroup
           legend="Status"
           options={TICKET_STATUSES}
-          labelOf={(status) => TICKET_STATUS_META[status].label}
+          labelOf={(status) => tr(TICKET_STATUS_META[status].label)}
           selected={request.statuses}
           onChange={(statuses) => change({ statuses })}
         />
         <CheckboxGroup
           legend="Priority"
           options={PRIORITY_CODES}
-          labelOf={(code) => `${code} ${PRIORITY_META[code].label}`}
+          labelOf={(code) => `${code} ${tr(PRIORITY_META[code].label)}`}
           selected={request.priorities}
           onChange={(priorities) => change({ priorities })}
         />
@@ -98,11 +99,12 @@ export function ExportDialog({ onClose, onExported }: Props) {
             disabled={request.statuses.length > 0}
             onChange={(event) => change({ includeArchived: event.target.checked })}
           />
-          Include archived
+          {tr('Include archived')}
         </label>
         <p className="text-sm text-muted-foreground">
-          The file holds names and email addresses: keep it safe. Each export is recorded in the
-          audit log.
+          {tr(
+            'The file holds names and email addresses: keep it safe. Each export is recorded in the audit log.',
+          )}
         </p>
         <div className="flex justify-end gap-2">
           <Button variant="ghost" disabled={exportTickets.isPending} onClick={onClose}>
@@ -135,7 +137,7 @@ function CheckboxGroup<T extends string>({
 }: CheckboxGroupProps<T>) {
   return (
     <fieldset className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
-      <legend className="mb-1.5 text-sm font-medium text-foreground">{legend}</legend>
+      <legend className="mb-1.5 text-sm font-medium text-foreground">{tr(legend)}</legend>
       {options.map((option) => (
         <label key={option} className="inline-flex items-center gap-2">
           <input

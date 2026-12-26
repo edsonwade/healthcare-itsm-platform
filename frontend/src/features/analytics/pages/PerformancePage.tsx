@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router';
 import { EmptyState, ErrorState, LoadingSkeleton, PageHeader } from '@/components/common';
 import { useCategories } from '@/features/tickets/api';
 import { isApiError } from '@/lib/api/apiError';
+import { tr } from '@/lib/i18n';
 import { useCanReadPerformance, usePerformance, useTrends } from '../api';
 import {
   QualitySection,
@@ -137,7 +138,7 @@ function Trends({ filters }: { filters: PerformanceFilters }) {
     >
       <div className="flex flex-col gap-1">
         <h2 id="trends-heading" className="font-display text-2xl font-light text-foreground">
-          Trends
+          {tr('Trends')}
         </h2>
         <p className="text-sm text-muted-foreground">
           Stored results of {filters.period === 'WEEK' ? 'weeks' : 'months'} that have ended; new

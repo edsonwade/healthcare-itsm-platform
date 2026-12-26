@@ -41,8 +41,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     static final String TYPE_PREFIX = "urn:itsupport:problem:";
-    static final String INTERNAL_DETAIL = "An unexpected error occurred. Quote the traceId when you report it.";
-    static final String ACCESS_DENIED_DETAIL = "You are not allowed to do this.";
+    static final String INTERNAL_DETAIL = Messages.get("error.internal");
+    static final String ACCESS_DENIED_DETAIL = Messages.get("error.access-denied");
 
     private static final Logger LOG = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
@@ -67,6 +67,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case ConflictException e -> HttpStatus.CONFLICT;
             case DomainRuleViolationException e -> HttpStatus.UNPROCESSABLE_ENTITY;
             case ForbiddenOperationException e -> HttpStatus.FORBIDDEN;
+            case InvalidRequestException e -> HttpStatus.BAD_REQUEST;
         };
         return problem(ex, status, ex.getMessage(), request);
     }
@@ -83,13 +84,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(OptimisticLockingFailureException.class)
     ResponseEntity<Object> handleOptimisticLock(OptimisticLockingFailureException ex, WebRequest request) {
-        return problem(ex, HttpStatus.CONFLICT,
-                "The resource was changed by someone else. Reload it and try again.", request);
+        return problem(ex, HttpStatus.CONFLICT, Messages.get("error.concurrent-change"), request);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<Object> handleDataIntegrity(DataIntegrityViolationException ex, WebRequest request) {
-        return problem(ex, HttpStatus.CONFLICT, "The request conflicts with existing data.", request);
+        return problem(ex, HttpStatus.CONFLICT, Messages.get("error.data-conflict"), request);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
@@ -98,7 +98,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .map(v -> new FieldViolation(lastNode(v.getPropertyPath().toString()), v.getMessage()))
                 .sorted(Comparator.comparing(FieldViolation::field))
                 .toList();
-        ProblemDetail body = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "The request has invalid values.");
+        ProblemDetail body = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                Messages.get("error.invalid-values"));
         body.setProperty("errors", errors);
         return handleExceptionInternal(ex, body, new HttpHeaders(), HttpStatus.BAD_REQUEST, request);
     }
@@ -112,7 +113,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         ProblemDetail body = ex.getBody();
-        body.setDetail("The request has invalid fields.");
+        body.setDetail(Messages.get("error.invalid-fields"));
         body.setProperty("errors", fieldErrors(ex.getBindingResult()));
         return handleExceptionInternal(ex, body, headers, status, request);
     }
@@ -126,7 +127,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                                 error.getDefaultMessage())))
                 .toList();
         ProblemDetail body = ex.getBody();
-        body.setDetail("The request has invalid values.");
+        body.setDetail(Messages.get("error.invalid-values"));
         body.setProperty("errors", errors);
         return handleExceptionInternal(ex, body, headers, status, request);
     }

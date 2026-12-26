@@ -96,7 +96,7 @@ public class ImportJob extends AuditedEntity {
     /** @throws ConflictException (409) when the import was already confirmed */
     public void requirePreviewed() {
         if (status != ImportJobStatus.PREVIEWED) {
-            throw new ConflictException("This import was already confirmed.");
+            throw new ConflictException("import.already-confirmed");
         }
     }
 
@@ -109,7 +109,7 @@ public class ImportJob extends AuditedEntity {
     public void start(DuplicateStrategy strategy, Instant at) {
         requirePreviewed();
         if (validRows == 0) {
-            throw new DomainRuleViolationException("The file has no valid row to import.");
+            throw new DomainRuleViolationException("import.no-valid-row");
         }
         this.duplicateStrategy = Objects.requireNonNull(strategy, "strategy");
         this.confirmedAt = at;

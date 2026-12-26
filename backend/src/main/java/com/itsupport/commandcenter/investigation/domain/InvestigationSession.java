@@ -79,10 +79,10 @@ public class InvestigationSession extends CreationAuditedEntity {
         Objects.requireNonNull(kind, "kind");
         Objects.requireNonNull(at, "at");
         if (!isRunning()) {
-            throw new ConflictException("The session has already ended.");
+            throw new ConflictException("investigation.session.ended");
         }
         if (at.isBefore(startedAt)) {
-            throw new DomainRuleViolationException("A session cannot end before it started.");
+            throw new DomainRuleViolationException("investigation.session.ends-early");
         }
         this.stoppedAt = at;
         this.endKind = kind;

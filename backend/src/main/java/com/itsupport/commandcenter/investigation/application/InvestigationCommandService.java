@@ -77,10 +77,10 @@ public class InvestigationCommandService {
     public InvestigationView record(RecordInvestigationCommand command) {
         TicketView ticket = tickets.ticket(command.ticketId());
         if (ARCHIVED.equals(ticket.status())) {
-            throw new ConflictException("The ticket is archived; unarchive it to investigate it.");
+            throw new ConflictException("investigation.ticket.archived");
         }
-        UUID cycleId = context.currentCycleId(ticket.id()).orElseThrow(() -> new ConflictException(
-                "The ticket has no resolution cycle yet, so an investigation cannot be recorded."));
+        UUID cycleId = context.currentCycleId(ticket.id()).orElseThrow(
+                () -> new ConflictException("investigation.no-cycle"));
         UUID analystId = actor.userId().flatMap(context::analystIdOfUser).orElse(null);
         Investigation investigation = investigations.saveAndFlush(
                 Investigation.record(ids.next(), ticket.id(), cycleId, analystId, text(command.fields())));
@@ -128,8 +128,8 @@ public class InvestigationCommandService {
         investigation.requireOpen();
         sessions.findByAppUserIdAndStoppedAtIsNull(user).ifPresent(running -> {
             throw new ConflictException(running.getInvestigationId().equals(investigationId)
-                    ? "You are already working on this investigation."
-                    : "You already have a running session on another investigation. Pause or stop it first.");
+                    ? "investigation.session.already-here"
+                    : "investigation.session.elsewhere");
         });
         Instant now = now();
         investigation.markWorkStarted(now);
@@ -137,7 +137,7 @@ public class InvestigationCommandService {
         try {
             session = sessions.saveAndFlush(InvestigationSession.start(ids.next(), investigationId, user, now));
         } catch (DataIntegrityViolationException raced) {
-            throw new ConflictException("You already have a running session. Pause or stop it first.");
+            throw new ConflictException("investigation.session.running");
         }
         investigations.flush();
         events.publishEvent(new InvestigationSessionStarted(investigationId, session.getId(),
@@ -168,7 +168,7 @@ public class InvestigationCommandService {
         Investigation investigation = load(investigationId);
         InvestigationSession running = sessions
                 .findByInvestigationIdAndAppUserIdAndStoppedAtIsNull(investigationId, user)
-                .orElseThrow(() -> new ConflictException("You have no running session on this investigation."));
+                .orElseThrow(() -> new ConflictException("investigation.session.none"));
         Instant now = now();
         end(investigation, running, kind, now);
         return InvestigationViews.session(running, now);
@@ -189,14 +189,13 @@ public class InvestigationCommandService {
     private Investigation load(UUID id, long expectedVersion) {
         Investigation investigation = load(id);
         if (!Objects.equals(investigation.getVersion(), expectedVersion)) {
-            throw new ConflictException("The investigation was changed by someone else. Reload it and try again.");
+            throw new ConflictException("investigation.changed");
         }
         return investigation;
     }
 
     private UUID requireUser() {
-        return actor.userId().orElseThrow(() -> new ForbiddenOperationException(
-                "Sign in with a user account to work on an investigation."));
+        return actor.userId().orElseThrow(() -> new ForbiddenOperationException("investigation.sign-in"));
     }
 
     private InvestigationView view(Investigation investigation, Instant asOf) {

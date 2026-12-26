@@ -1,4 +1,5 @@
 import { forwardRef, useId, type InputHTMLAttributes } from 'react';
+import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export type FormFieldProps = InputHTMLAttributes<HTMLInputElement> & {
@@ -17,6 +18,7 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(function F
   const inputId = id ?? generatedId;
   const hintId = `${inputId}-hint`;
   const errorId = `${inputId}-error`;
+  const t = useT();
   const describedBy = [hint !== undefined ? hintId : null, error !== undefined ? errorId : null]
     .filter((v) => v !== null)
     .join(' ');
@@ -24,7 +26,7 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(function F
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={inputId} className="text-sm font-medium text-foreground">
-        {label}
+        {t(label)}
       </label>
       <input
         ref={ref}
@@ -41,12 +43,12 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(function F
       />
       {hint !== undefined ? (
         <p id={hintId} className="text-xs text-muted-foreground">
-          {hint}
+          {t(hint)}
         </p>
       ) : null}
       {error !== undefined ? (
         <p id={errorId} className="text-xs font-medium text-destructive">
-          {error}
+          {t(error)}
         </p>
       ) : null}
     </div>

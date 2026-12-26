@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.sla.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import com.itsupport.commandcenter.shared.persistence.CreationAuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -70,7 +71,7 @@ public class CalendarHoliday extends CreationAuditedEntity {
         }
         String stripped = description.strip();
         if (stripped.length() > DESCRIPTION_MAX) {
-            throw new IllegalArgumentException("description must have at most " + DESCRIPTION_MAX + " characters");
+            throw new InvalidArgumentException("field.description.length", DESCRIPTION_MAX);
         }
         return stripped;
     }

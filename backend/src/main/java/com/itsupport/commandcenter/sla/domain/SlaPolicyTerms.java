@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.sla.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -29,23 +30,22 @@ public record SlaPolicyTerms(UUID priorityId, UUID calendarId, SlaTimingMode tim
         Objects.requireNonNull(priorityId, "priorityId");
         Objects.requireNonNull(timingMode, "timingMode");
         if (timingMode == SlaTimingMode.BUSINESS && calendarId == null) {
-            throw new IllegalArgumentException("A BUSINESS policy needs a business calendar");
+            throw new InvalidArgumentException("sla.policy.calendar-required");
         }
         if (targetResolutionSeconds <= 0) {
-            throw new IllegalArgumentException("targetResolutionSeconds must be positive");
+            throw new InvalidArgumentException("sla.policy.resolution-target");
         }
         if (targetResponseSeconds != null && targetResponseSeconds <= 0) {
-            throw new IllegalArgumentException("targetResponseSeconds must be positive when set");
+            throw new InvalidArgumentException("sla.policy.response-target");
         }
         if (warningPct <= 0 || warningPct >= criticalPct || criticalPct > 100) {
-            throw new IllegalArgumentException("Thresholds must satisfy 0 < warningPct < criticalPct <= 100");
+            throw new InvalidArgumentException("sla.policy.thresholds");
         }
         escalationThresholds = escalationThresholds == null ? List.of() : List.copyOf(escalationThresholds);
         int previous = 0;
         for (int threshold : escalationThresholds) {
             if (threshold <= previous || threshold > ESCALATION_MAX) {
-                throw new IllegalArgumentException(
-                        "Escalation thresholds must be ascending, distinct and between 1 and " + ESCALATION_MAX);
+                throw new InvalidArgumentException("sla.policy.escalations", ESCALATION_MAX);
             }
             previous = threshold;
         }

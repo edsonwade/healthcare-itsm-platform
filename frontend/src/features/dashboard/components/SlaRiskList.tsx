@@ -1,6 +1,7 @@
 import { ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router';
 import { EmptyState, PriorityBadge, SlaStateBadge } from '@/components/common';
+import { tr } from '@/lib/i18n';
 import { formatDateTime, formatDuration } from '../format';
 import type { SlaRisk } from '../types';
 
@@ -16,7 +17,7 @@ export function SlaRiskList({ risks, timeZone, now }: SlaRiskListProps) {
   return (
     <section aria-labelledby="sla-risk-heading" className="glass-panel flex flex-col gap-3 p-4">
       <h2 id="sla-risk-heading" className="font-display text-xl font-light text-foreground">
-        SLA risk
+        {tr('SLA risk')}
       </h2>
       {risks.length === 0 ? (
         <EmptyState

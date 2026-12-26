@@ -1,6 +1,7 @@
 package com.itsupport.commandcenter.catalog.domain;
 
 import com.itsupport.commandcenter.shared.error.DomainRuleViolationException;
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import com.itsupport.commandcenter.shared.persistence.AuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -62,7 +63,7 @@ public class Category extends AuditedEntity {
             int sortOrder) {
         Objects.requireNonNull(parent, "parent");
         if (parent.isSubcategory()) {
-            throw new DomainRuleViolationException("A subcategory can only be added to a top-level category.");
+            throw new DomainRuleViolationException("subcategory.parent-not-top-level");
         }
         return new Category(id, parent.getId(), name, description, sortOrder);
     }
@@ -86,15 +87,15 @@ public class Category extends AuditedEntity {
         Objects.requireNonNull(name, "name");
         String stripped = name.strip();
         if (stripped.isEmpty() || stripped.length() > NAME_MAX) {
-            throw new IllegalArgumentException("name must have 1 to " + NAME_MAX + " characters");
+            throw new InvalidArgumentException("field.name.length", NAME_MAX);
         }
         // Oracle stores '' as NULL: blank optional text is normalized to null on both vendors.
         String text = description == null || description.isBlank() ? null : description.strip();
         if (text != null && text.length() > DESCRIPTION_MAX) {
-            throw new IllegalArgumentException("description must have at most " + DESCRIPTION_MAX + " characters");
+            throw new InvalidArgumentException("field.description.length", DESCRIPTION_MAX);
         }
         if (sortOrder < 0) {
-            throw new IllegalArgumentException("sortOrder must not be negative");
+            throw new InvalidArgumentException("category.sort-order.negative");
         }
         this.name = stripped;
         this.description = text;

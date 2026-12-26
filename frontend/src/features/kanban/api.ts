@@ -132,6 +132,8 @@ const toSummary = (ticket: Ticket): TicketSummary => ({
   updatedAt: ticket.updatedAt,
   favorite: ticket.favorite,
   version: ticket.version,
+  requesterName: ticket.requesterName,
+  source: ticket.source ?? null,
 });
 
 /**

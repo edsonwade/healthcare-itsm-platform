@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.sla.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -99,7 +100,7 @@ public final class SlaDeadlineCalculator {
     public Instant addSeconds(Instant start, long seconds) {
         Objects.requireNonNull(start, "start");
         if (seconds < 0) {
-            throw new IllegalArgumentException("seconds must not be negative: " + seconds);
+            throw new InvalidArgumentException("sla.seconds.negative", seconds);
         }
         return mode == SlaTimingMode.BUSINESS
                 ? BUSINESS_TIME.addBusinessSeconds(start, seconds, calendar)

@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.config.security;
 
+import com.itsupport.commandcenter.shared.error.InvalidStateException;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.Curve;
@@ -47,7 +48,7 @@ public final class JwtSigningKeys {
         try {
             pem = Files.readString(file, StandardCharsets.US_ASCII);
         } catch (IOException | SecurityException unreadable) {
-            throw new IllegalStateException("JWT signing key file cannot be read: " + file);
+            throw new InvalidStateException("jwt.key.unreadable", file);
         }
         ECPrivateKey privateKey;
         try {
@@ -58,7 +59,7 @@ public final class JwtSigningKeys {
             byte[] der = Base64.getDecoder().decode(base64);
             privateKey = (ECPrivateKey) KeyFactory.getInstance("EC").generatePrivate(new PKCS8EncodedKeySpec(der));
         } catch (IllegalArgumentException | GeneralSecurityException | ClassCastException invalid) {
-            throw new IllegalStateException("JWT signing key file is not a PKCS#8 PEM EC private key: " + file);
+            throw new InvalidStateException("jwt.key.format", file);
         }
         return toJwk(privateKey, derivePublicKey(privateKey, file));
     }
@@ -71,7 +72,7 @@ public final class JwtSigningKeys {
             KeyPair pair = generator.generateKeyPair();
             return toJwk((ECPrivateKey) pair.getPrivate(), (ECPublicKey) pair.getPublic());
         } catch (GeneralSecurityException unavailable) {
-            throw new IllegalStateException("Cannot generate a P-256 key pair", unavailable);
+            throw new InvalidStateException(unavailable, "jwt.key.generation");
         }
     }
 
@@ -79,7 +80,7 @@ public final class JwtSigningKeys {
         ECNamedCurveParameterSpec p256 = ECNamedCurveTable.getParameterSpec(CURVE_NAME);
         BigInteger order = privateKey.getParams().getOrder();
         if (!p256.getN().equals(order) || privateKey.getParams().getCurve().getField().getFieldSize() != 256) {
-            throw new IllegalStateException("JWT signing key must be on curve P-256 (ES256): " + file);
+            throw new InvalidStateException("jwt.key.curve", file);
         }
         org.bouncycastle.math.ec.ECPoint q = p256.getG().multiply(privateKey.getS()).normalize();
         ECPoint w = new ECPoint(q.getAffineXCoord().toBigInteger(), q.getAffineYCoord().toBigInteger());
@@ -87,7 +88,7 @@ public final class JwtSigningKeys {
             return (ECPublicKey) KeyFactory.getInstance("EC")
                     .generatePublic(new ECPublicKeySpec(w, privateKey.getParams()));
         } catch (GeneralSecurityException invalid) {
-            throw new IllegalStateException("JWT signing key file holds an invalid EC key: " + file);
+            throw new InvalidStateException("jwt.key.invalid", file);
         }
     }
 
@@ -101,7 +102,7 @@ public final class JwtSigningKeys {
                     .keyID(kid)
                     .build();
         } catch (JOSEException invalid) {
-            throw new IllegalStateException("Cannot build the JWT signing key", invalid);
+            throw new InvalidStateException(invalid, "jwt.key.build");
         }
     }
 }

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { categoryNames } from '@/features/tickets/api';
 import { PRIORITY_CODES } from '@/features/tickets/schemas';
 import type { Category } from '@/features/tickets/types';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { DEFAULT_FILTERS, hasActiveFilters, isRangeValid } from '../schemas';
 import type { PerformanceFilters, PeriodLength, ResolutionStatus } from '../types';
@@ -24,7 +25,7 @@ function Field({ id, label, children }: { id: string; label: string; children: R
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-xs font-medium text-muted-foreground">
-        {label}
+        {tr(label)}
       </label>
       {children}
     </div>
@@ -78,7 +79,7 @@ export function PerformanceFiltersBar({
             value={filters.categoryId ?? ''}
             onChange={(event) => change({ categoryId: event.target.value || null })}
           >
-            <option value="">All categories</option>
+            <option value="">{tr('All categories')}</option>
             {[...categoryNames(categories)].map(([categoryId, name]) => (
               <option key={categoryId} value={categoryId}>
                 {name}
@@ -95,9 +96,9 @@ export function PerformanceFiltersBar({
               change({ resolutionStatus: (event.target.value || null) as ResolutionStatus | null })
             }
           >
-            <option value="">All tickets</option>
-            <option value="RESOLVED">Resolved now</option>
-            <option value="UNRESOLVED">Not resolved now</option>
+            <option value="">{tr('All tickets')}</option>
+            <option value="RESOLVED">{tr('Resolved now')}</option>
+            <option value="UNRESOLVED">{tr('Not resolved now')}</option>
           </select>
         </Field>
         <Field id={`${id}-period`} label="Group by">
@@ -107,15 +108,17 @@ export function PerformanceFiltersBar({
             value={filters.period}
             onChange={(event) => change({ period: event.target.value as PeriodLength })}
           >
-            <option value="MONTH">Month</option>
-            <option value="WEEK">Week</option>
+            <option value="MONTH">{tr('Month')}</option>
+            <option value="WEEK">{tr('Week')}</option>
           </select>
         </Field>
       </div>
 
       <div className="flex flex-wrap items-end gap-4">
         <fieldset className="flex flex-col gap-1">
-          <legend className="mb-1 text-xs font-medium text-muted-foreground">Priority</legend>
+          <legend className="mb-1 text-xs font-medium text-muted-foreground">
+            {tr('Priority')}
+          </legend>
           <div className="flex flex-wrap gap-2">
             {PRIORITY_CODES.map((code) => {
               const meta = PRIORITY_META[code];
@@ -138,7 +141,7 @@ export function PerformanceFiltersBar({
                   />
                   <Icon aria-hidden="true" className="size-3.5" />
                   <span>
-                    <span className="font-mono">{code}</span> {meta.label}
+                    <span className="font-mono">{code}</span> {tr(meta.label)}
                   </span>
                 </label>
               );
@@ -159,7 +162,7 @@ export function PerformanceFiltersBar({
 
       {valid ? null : (
         <p id={`${id}-range-error`} role="alert" className="text-sm text-destructive">
-          The start date must be on or before the end date.
+          {tr('The start date must be on or before the end date.')}
         </p>
       )}
     </section>

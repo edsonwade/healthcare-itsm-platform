@@ -9,6 +9,7 @@ import { FormAlert } from '@/features/tickets/components/fields';
 import { secondaryLinkClass, textLinkClass } from '@/features/tickets/components/linkStyles';
 import { formatDateTime } from '@/features/tickets/format';
 import { isApiError } from '@/lib/api/apiError';
+import { tr } from '@/lib/i18n';
 import { useArticle, useChangeArticleStatus, type ArticleAction } from '../api';
 import { ArticleStatusBadge } from '../components/ArticleStatusBadge';
 import { Markdown } from '../components/Markdown';
@@ -28,7 +29,7 @@ export function ArticleDetailPage() {
         className={`${textLinkClass} inline-flex items-center gap-1 self-start text-sm`}
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
-        All articles
+        {tr('All articles')}
       </Link>
       {article.data !== undefined ? (
         // The key drops a message or an open dialog when another article is shown.
@@ -119,7 +120,7 @@ function ArticleView({ article }: { article: Article }) {
                 </Button>
                 <Link to={`/knowledge/${article.id}/edit`} className={secondaryLinkClass}>
                   <Pencil aria-hidden="true" className="size-4" />
-                  Edit
+                  {tr('Edit')}
                 </Link>
               </>
             )}
@@ -147,13 +148,13 @@ function ArticleView({ article }: { article: Article }) {
           {filled.map(({ field, label }) => (
             <section key={field} aria-labelledby={`article-${field}`} className="min-w-0">
               <h2 id={`article-${field}`} className="mb-2 font-display text-xl font-light">
-                {label}
+                {tr(label)}
               </h2>
               <Markdown source={article[field] ?? ''} />
             </section>
           ))}
           {filled.length === 0 && article.summary === null ? (
-            <p className="text-sm text-muted-foreground">This article has no text yet.</p>
+            <p className="text-sm text-muted-foreground">{tr('This article has no text yet.')}</p>
           ) : null}
           {canWrite && article.status === 'DRAFT' && filled.length > 0 && empty.length > 0 ? (
             <p className="text-sm text-muted-foreground">
@@ -192,7 +193,7 @@ function ArticleView({ article }: { article: Article }) {
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+      <dt className="text-xs font-medium text-muted-foreground">{tr(label)}</dt>
       <dd className="break-words text-sm">{children}</dd>
     </div>
   );
@@ -223,10 +224,10 @@ function ArticleFacts({ article }: { article: Article }) {
       </dl>
       <section aria-labelledby="article-tickets">
         <h2 id="article-tickets" className="mb-2 text-sm font-medium">
-          Related tickets
+          {tr('Related tickets')}
         </h2>
         {article.relatedTickets.length === 0 ? (
-          <p className="text-sm text-muted-foreground">None.</p>
+          <p className="text-sm text-muted-foreground">{tr('None.')}</p>
         ) : (
           <ul aria-labelledby="article-tickets" className="flex flex-col gap-3">
             {article.relatedTickets.map((ticket) => (
@@ -240,7 +241,7 @@ function ArticleFacts({ article }: { article: Article }) {
                 <span className="break-words text-muted-foreground">{ticket.subject}</span>
                 {ticket.id === article.sourceTicketId ? (
                   <span className="text-xs text-muted-foreground">
-                    This article was created from it
+                    {tr('This article was created from it')}
                   </span>
                 ) : null}
               </li>

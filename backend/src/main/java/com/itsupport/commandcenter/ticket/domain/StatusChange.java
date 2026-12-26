@@ -17,7 +17,7 @@ public record StatusChange(UUID historyId, Instant at, String actor, String reas
         Objects.requireNonNull(at, "at");
         actor = Ticket.optionalText(actor, TicketStatusHistory.ACTOR_MAX, "actor");
         if (actor == null) {
-            throw new DomainRuleViolationException("The actor of a status change is required.");
+            throw new DomainRuleViolationException("ticket.actor.required");
         }
         reason = Ticket.optionalText(reason, TicketStatusHistory.REASON_MAX, "reason");
         note = Ticket.optionalText(note, TicketStatusHistory.NOTE_MAX, "note");

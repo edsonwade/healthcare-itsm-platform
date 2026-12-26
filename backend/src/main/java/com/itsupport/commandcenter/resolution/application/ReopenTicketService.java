@@ -6,6 +6,7 @@ import com.itsupport.commandcenter.resolution.domain.ResolutionCycle;
 import com.itsupport.commandcenter.resolution.domain.ResolutionCycleRepository;
 import com.itsupport.commandcenter.shared.error.ConflictException;
 import com.itsupport.commandcenter.shared.error.DomainRuleViolationException;
+import com.itsupport.commandcenter.shared.error.InvalidStateException;
 import com.itsupport.commandcenter.shared.error.NotFoundException;
 import com.itsupport.commandcenter.ticket.application.TicketCommandService;
 import com.itsupport.commandcenter.ticket.application.command.ChangeTicketStatusCommand;
@@ -45,7 +46,7 @@ public class ReopenTicketService {
         tickets.changeStatus(ChangeTicketStatusCommand.of(command.ticketId(), command.expectedVersion(),
                 ResolutionTicketEventListener.REOPENED, command.reason(), command.note()));
         ResolutionCycle opened = cycles.findByTicketIdAndClosedAtIsNull(command.ticketId())
-                .orElseThrow(() -> new IllegalStateException("Reopening opened no resolution cycle."));
+                .orElseThrow(() -> new InvalidStateException("resolution.reopen.no-cycle"));
         return ResolutionViews.cycle(opened, List.of(), opened.getOpenedAt());
     }
 }

@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router';
 import { EmptyState, ErrorState, LoadingSkeleton, PageHeader } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { isApiError } from '@/lib/api/apiError';
+import { tr } from '@/lib/i18n';
 import { useDashboard } from '../api';
 import { DashboardFiltersBar } from '../components/DashboardFiltersBar';
 import { KpiCards } from '../components/KpiCards';
@@ -112,7 +113,7 @@ function DashboardBody({ filters, query, onClearFilters }: DashboardBodyProps) {
             to="/tickets/new"
             className="inline-flex h-8 items-center gap-2 rounded-full bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            Register a ticket
+            {tr('Register a ticket')}
           </Link>
         }
       />

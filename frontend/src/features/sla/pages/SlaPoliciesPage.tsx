@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/features/tickets/components/fields';
 import { formatDuration } from '@/lib/time';
+import { tr } from '@/lib/i18n';
 import {
   useCanConfigureSla,
   usePriorities,
@@ -48,7 +49,7 @@ export function SlaPoliciesPage() {
           className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <CalendarClock aria-hidden="true" className="size-4" />
-          Business calendars
+          {tr('Business calendars')}
         </Link>
       }
     />
@@ -118,7 +119,7 @@ export function SlaPoliciesPage() {
                   <div className="flex flex-wrap items-center gap-3">
                     <PriorityBadge priority={priority.code} />
                     {policy === undefined ? (
-                      <span className="text-sm text-sla-muted">SLA not configured</span>
+                      <span className="text-sm text-sla-muted">{tr('SLA not configured')}</span>
                     ) : (
                       <PolicySummary
                         policy={policy}
@@ -198,7 +199,9 @@ export function SlaPoliciesPage() {
         </ul>
       )}
       {!canConfigure ? (
-        <p className="text-sm text-muted-foreground">Only the owner can change SLA policies.</p>
+        <p className="text-sm text-muted-foreground">
+          {tr('Only the owner can change SLA policies.')}
+        </p>
       ) : null}
     </div>
   );
@@ -230,7 +233,7 @@ function PolicySummary({
     <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
       {items.map(([term, value]) => (
         <div key={term} className="flex gap-1">
-          <dt className="text-muted-foreground">{term}:</dt>
+          <dt className="text-muted-foreground">{tr(term)}:</dt>
           <dd className="font-mono tabular-nums text-foreground">{value}</dd>
         </div>
       ))}

@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.ticket.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import com.itsupport.commandcenter.shared.persistence.CreationAuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -52,11 +53,11 @@ public class TicketAttachment extends CreationAuditedEntity {
         this.contentType = Objects.requireNonNull(type, "type").contentType();
         this.storageKey = Objects.requireNonNull(storageKey, "storageKey");
         if (sizeBytes <= 0) {
-            throw new IllegalArgumentException("sizeBytes must be positive");
+            throw new InvalidArgumentException("attachment.size.invalid");
         }
         this.sizeBytes = sizeBytes;
         if (sha256Checksum == null || !SHA256_HEX.matcher(sha256Checksum).matches()) {
-            throw new IllegalArgumentException("sha256Checksum must be 64 lower-case hex digits");
+            throw new InvalidArgumentException("attachment.checksum.invalid");
         }
         this.sha256Checksum = sha256Checksum;
     }

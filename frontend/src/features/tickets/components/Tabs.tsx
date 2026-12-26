@@ -1,4 +1,5 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export type TabItem<K extends string> = { key: K; label: string; content: ReactNode };
@@ -46,7 +47,7 @@ export function Tabs<K extends string>({ label, tabs, selected, onSelect }: Tabs
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="tablist" aria-label={label} className="flex flex-wrap gap-1 border-b">
+      <div role="tablist" aria-label={tr(label)} className="flex flex-wrap gap-1 border-b">
         {tabs.map((tab, index) => {
           const isSelected = tab.key === active?.key;
           return (
@@ -72,7 +73,7 @@ export function Tabs<K extends string>({ label, tabs, selected, onSelect }: Tabs
                   : 'border-transparent text-muted-foreground hover:text-foreground',
               )}
             >
-              {tab.label}
+              {tr(tab.label)}
             </button>
           );
         })}

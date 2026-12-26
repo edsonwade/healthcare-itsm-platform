@@ -1,3 +1,4 @@
+import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export type LoadingSkeletonProps = {
@@ -10,9 +11,10 @@ export type LoadingSkeletonProps = {
 
 /** Skeleton placeholder for a loading data view; pulse disabled under prefers-reduced-motion. */
 export function LoadingSkeleton({ rows = 3, label = 'Loading…', className }: LoadingSkeletonProps) {
+  const t = useT();
   return (
     <div role="status" aria-busy="true" className={cn('flex flex-col gap-3', className)}>
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{t(label)}</span>
       {Array.from({ length: rows }, (_, index) => (
         <div
           key={index}

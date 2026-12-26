@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { isApiError } from '@/lib/api/apiError';
+import { useT } from '@/lib/i18n';
 import { useAuth } from '../authContext';
 import { AuthLayout } from '../components/AuthLayout';
 import { FormField } from '../components/FormField';
@@ -27,6 +28,7 @@ export function ChangePasswordPage() {
   const { state, changePassword, signOut } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const t = useT();
   const returnTo = safeReturnTo(params.get('returnTo'));
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -63,10 +65,10 @@ export function ChangePasswordPage() {
   });
 
   return (
-    <AuthLayout title={forced ? 'Choose a new password' : 'Change password'}>
+    <AuthLayout title={t(forced ? 'Choose a new password' : 'Change password')}>
       {forced ? (
         <p className="mb-4 text-sm text-muted-foreground">
-          Your password must be changed before you can continue.
+          {t('Your password must be changed before you can continue.')}
         </p>
       ) : null}
       <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">

@@ -1,5 +1,6 @@
 package com.itsupport.commandcenter.identity.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
 import com.itsupport.commandcenter.shared.persistence.AuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -133,7 +134,7 @@ public class AppUser extends AuditedEntity {
     public boolean recordFailedLogin(Instant now, int maxAttempts, Duration lockDuration) {
         Objects.requireNonNull(now, "now");
         if (maxAttempts < 1 || lockDuration == null || lockDuration.isNegative() || lockDuration.isZero()) {
-            throw new IllegalArgumentException("maxAttempts must be >= 1 and lockDuration positive");
+            throw new InvalidArgumentException("lockout.policy.invalid");
         }
         if (lockedUntil != null && !isLockedAt(now)) {
             lockedUntil = null;
@@ -158,7 +159,7 @@ public class AppUser extends AuditedEntity {
     private static String requireText(String value, String name) {
         Objects.requireNonNull(value, name);
         if (value.isBlank()) {
-            throw new IllegalArgumentException(name + " must not be blank");
+            throw new InvalidArgumentException("user.field.blank", name);
         }
         return value;
     }

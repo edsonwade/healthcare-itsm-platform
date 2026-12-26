@@ -9,6 +9,7 @@ import com.itsupport.commandcenter.importexport.domain.ImportJobRow;
 import com.itsupport.commandcenter.importexport.domain.ImportJobRowRepository;
 import com.itsupport.commandcenter.importexport.domain.ImportJobRowRepository.Count;
 import com.itsupport.commandcenter.importexport.domain.ImportRowStatus;
+import com.itsupport.commandcenter.shared.error.InvalidStateException;
 import com.itsupport.commandcenter.shared.error.NotFoundException;
 import com.itsupport.commandcenter.ticket.application.CurrentActor;
 import com.itsupport.commandcenter.ticket.application.TicketImportKind;
@@ -105,7 +106,9 @@ class ImportJobWriter {
     }
 
     public void fail(UUID rowId, String why) {
-        rows.findById(rowId).orElseThrow().failed(why);
+        rows.findById(rowId)
+                .orElseThrow(() -> new InvalidStateException("import.row.not-found", rowId))
+                .failed(why);
     }
 
     /** Closes the import and announces it. */

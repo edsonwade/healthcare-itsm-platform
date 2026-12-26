@@ -1,5 +1,7 @@
 package com.itsupport.commandcenter.identity.domain;
 
+import com.itsupport.commandcenter.shared.error.InvalidArgumentException;
+import com.itsupport.commandcenter.shared.error.InvalidStateException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -38,13 +40,13 @@ public final class TokenHashing {
     public static String sha256Hex(String rawToken) {
         Objects.requireNonNull(rawToken, "rawToken");
         if (rawToken.isEmpty()) {
-            throw new IllegalArgumentException("rawToken must not be empty");
+            throw new InvalidArgumentException("hashing.input.empty");
         }
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             return HexFormat.of().formatHex(digest.digest(rawToken.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException impossible) {
-            throw new IllegalStateException("SHA-256 is required by every Java runtime", impossible);
+            throw new InvalidStateException(impossible, "hashing.unavailable");
         }
     }
 

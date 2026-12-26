@@ -165,7 +165,7 @@ public class Ticket extends AuditedEntity {
     /** Archived tickets are read-only until unarchived. */
     public void requireEditable() {
         if (status == TicketStatus.ARCHIVED) {
-            throw new ConflictException("The ticket is archived. Unarchive it before changing it.");
+            throw new ConflictException("ticket.archived");
         }
     }
 
@@ -184,7 +184,7 @@ public class Ticket extends AuditedEntity {
     public void classify(UUID categoryId, UUID subcategoryId) {
         requireEditable();
         if (subcategoryId != null && categoryId == null) {
-            throw new DomainRuleViolationException("A subcategory needs its category.");
+            throw new DomainRuleViolationException("subcategory.needs-category");
         }
         this.categoryId = categoryId;
         this.subcategoryId = subcategoryId;
@@ -217,7 +217,7 @@ public class Ticket extends AuditedEntity {
         TicketStatus previous = status;
         TicketLifecycle.requireAllowed(previous, target);
         if (target == TicketStatus.REOPENED && change.reason() == null) {
-            throw new DomainRuleViolationException("A reason is required to reopen a ticket.");
+            throw new DomainRuleViolationException("ticket.reopen.reason-required");
         }
         Instant at = change.at();
         if (previous == TicketStatus.NEW && firstResponseAt == null) {
@@ -249,7 +249,7 @@ public class Ticket extends AuditedEntity {
     public TicketStatusHistory unarchive(StatusChange change) {
         Objects.requireNonNull(change, "change");
         if (status != TicketStatus.ARCHIVED) {
-            throw new ConflictException("Only an archived ticket can be unarchived.");
+            throw new ConflictException("ticket.unarchive.not-archived");
         }
         TicketStatus restored = statusBeforeArchive;
         status = restored;
@@ -267,7 +267,7 @@ public class Ticket extends AuditedEntity {
 
     private static String priority(String code) {
         if (code == null || !PRIORITY_CODE.matcher(code).matches()) {
-            throw new DomainRuleViolationException("The priority must be one of P1, P2, P3, P4, P5.");
+            throw new DomainRuleViolationException("ticket.priority.invalid");
         }
         return code;
     }
@@ -275,7 +275,7 @@ public class Ticket extends AuditedEntity {
     static String requiredText(String value, int max, String field) {
         String text = optionalText(value, max, field);
         if (text == null) {
-            throw new DomainRuleViolationException("The " + field + " is required.");
+            throw new DomainRuleViolationException("ticket.field.required", field);
         }
         return text;
     }
@@ -287,7 +287,7 @@ public class Ticket extends AuditedEntity {
         }
         String stripped = value.strip();
         if (stripped.length() > max) {
-            throw new DomainRuleViolationException("The " + field + " must have at most " + max + " characters.");
+            throw new DomainRuleViolationException("field.max-length", field, max);
         }
         return stripped;
     }
