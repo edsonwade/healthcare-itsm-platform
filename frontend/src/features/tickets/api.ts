@@ -138,6 +138,23 @@ export function useUpdateTicket(id: string) {
   });
 }
 
+export function useUploadAttachment(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => {
+      const form = new FormData();
+      form.append('file', file);
+      return http<TicketAttachment>(`${ticketPath(id)}/attachments`, {
+        method: 'POST',
+        body: form,
+      });
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ticketKeys.attachments(id) });
+    },
+  });
+}
+
 /** Marks or unmarks a favorite (both idempotent, 204). */
 export function useToggleFavorite() {
   const queryClient = useQueryClient();
