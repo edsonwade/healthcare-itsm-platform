@@ -8,9 +8,9 @@
  * token classes only, never raw colors, and never branch on theme: only these variables change.
  *
  * Themes:
- *   - day (neutral dark, charcoal glass panels): `:root` default, `[data-theme='day']`,
- *     and `.theme-sand`.
- *   - night (cool dark slate panels): `[data-theme='night']`, and the OS dark preference
+ *   - day (warm cream glassmorphism): `:root` default, `[data-theme='day']`,
+ *     and `.theme-sand`. Light cream background, glass panels with blur.
+ *   - night (neutral dark glassmorphism): `[data-theme='night']`, and the OS dark preference
  *     when no explicit theme is set. The two night blocks must stay identical
  *     (checked by src/styles/__tests__/tokens.test.ts).
  *
@@ -21,79 +21,79 @@
   :root,
   [data-theme='day'],
   .theme-sand {
-    --background: 24 24 24;
-    --foreground: 230 230 230;
-    --card: 38 38 38;
-    --card-foreground: 230 230 230;
-    --sidebar: 30 30 30;
-    --glass-alpha: 0.72;
-    --brand: 255 255 255;
-    --primary: 255 255 255;
-    --primary-foreground: 18 18 18;
-    --hero-from: 48 48 48;
-    --hero-to: 34 34 34;
-    --secondary: 52 52 52;
-    --secondary-foreground: 230 230 230;
-    --muted: 46 46 46;
-    --muted-foreground: 160 160 160;
-    --accent: 50 50 50;
-    --accent-foreground: 230 230 230;
-    --destructive: 255 138 138;
-    --destructive-foreground: 24 24 24;
-    --border: 58 58 58;
-    --input: 120 120 120;
-    --ring: 255 255 255;
-    --shadow: 0 0 0;
-    --shadow-alpha: 0.3;
+    --background: 237 232 223;
+    --foreground: 40 38 32;
+    --card: 250 246 238;
+    --card-foreground: 40 38 32;
+    --sidebar: 232 227 218;
+    --glass-alpha: 0.35;
+    --brand: 50 45 38;
+    --primary: 195 185 168;
+    --primary-foreground: 42 38 30;
+    --hero-from: 225 218 205;
+    --hero-to: 240 235 226;
+    --secondary: 228 222 212;
+    --secondary-foreground: 50 45 38;
+    --muted: 222 216 206;
+    --muted-foreground: 85 80 68;
+    --accent: 230 224 215;
+    --accent-foreground: 45 42 35;
+    --destructive: 190 40 40;
+    --destructive-foreground: 255 255 255;
+    --border: 200 192 178;
+    --input: 125 118 105;
+    --ring: 50 45 38;
+    --shadow: 170 160 142;
+    --shadow-alpha: 0.1;
     --radius: 0.75rem;
-    --scene-a: 24 24 24;
-    --scene-b: 28 28 28;
-    --scene-c: 26 26 26;
+    --scene-a: 240 236 228;
+    --scene-b: 230 224 214;
+    --scene-c: 235 230 221;
 
-    --priority-p1: 255 138 138;
-    --priority-p2: 251 160 84;
-    --priority-p3: 251 191 36;
-    --priority-p4: 100 165 255;
-    --priority-p5: 150 155 165;
+    --priority-p1: 175 35 35;
+    --priority-p2: 145 78 5;
+    --priority-p3: 115 88 0;
+    --priority-p4: 30 85 170;
+    --priority-p5: 90 95 110;
 
-    --sla-within: 72 200 130;
-    --sla-approaching: 251 191 36;
-    --sla-critical: 251 160 84;
-    --sla-breached: 255 138 138;
-    --sla-muted: 160 160 160;
+    --sla-within: 10 105 42;
+    --sla-approaching: 115 88 0;
+    --sla-critical: 145 78 5;
+    --sla-breached: 175 35 35;
+    --sla-muted: 100 95 85;
 
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   [data-theme='night'] {
-    --background: 26 26 26;
-    --foreground: 230 230 230;
-    --card: 42 42 42;
-    --card-foreground: 230 230 230;
-    --sidebar: 32 32 32;
-    --glass-alpha: 0.72;
-    --brand: 255 255 255;
-    --primary: 255 255 255;
+    --background: 16 16 16;
+    --foreground: 230 228 222;
+    --card: 32 32 32;
+    --card-foreground: 230 228 222;
+    --sidebar: 22 22 22;
+    --glass-alpha: 0.55;
+    --brand: 235 232 225;
+    --primary: 235 232 225;
     --primary-foreground: 18 18 18;
-    --hero-from: 50 50 50;
-    --hero-to: 35 35 35;
-    --secondary: 55 55 55;
-    --secondary-foreground: 230 230 230;
-    --muted: 48 48 48;
-    --muted-foreground: 160 160 160;
-    --accent: 52 52 52;
-    --accent-foreground: 230 230 230;
+    --hero-from: 42 42 42;
+    --hero-to: 28 28 28;
+    --secondary: 45 45 45;
+    --secondary-foreground: 230 228 222;
+    --muted: 40 40 40;
+    --muted-foreground: 155 152 145;
+    --accent: 48 48 48;
+    --accent-foreground: 230 228 222;
     --destructive: 255 138 138;
-    --destructive-foreground: 26 26 26;
-    --border: 60 60 60;
-    --input: 120 120 120;
-    --ring: 255 255 255;
+    --destructive-foreground: 20 20 20;
+    --border: 55 55 55;
+    --input: 120 118 112;
+    --ring: 230 228 222;
     --shadow: 0 0 0;
-    --shadow-alpha: 0.3;
+    --shadow-alpha: 0.35;
     --radius: 0.75rem;
-    --scene-a: 26 26 26;
-    --scene-b: 30 30 30;
-    --scene-c: 28 28 28;
+    --scene-a: 18 18 18;
+    --scene-b: 24 24 24;
+    --scene-c: 20 20 20;
 
     --priority-p1: 255 138 138;
     --priority-p2: 251 160 84;
@@ -105,41 +105,41 @@
     --sla-approaching: 251 191 36;
     --sla-critical: 251 160 84;
     --sla-breached: 255 138 138;
-    --sla-muted: 160 160 160;
+    --sla-muted: 160 158 152;
 
     color-scheme: dark;
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme='day']) {
-      --background: 26 26 26;
-      --foreground: 230 230 230;
-      --card: 42 42 42;
-      --card-foreground: 230 230 230;
-      --sidebar: 32 32 32;
-      --glass-alpha: 0.72;
-      --brand: 255 255 255;
-      --primary: 255 255 255;
+      --background: 16 16 16;
+      --foreground: 230 228 222;
+      --card: 32 32 32;
+      --card-foreground: 230 228 222;
+      --sidebar: 22 22 22;
+      --glass-alpha: 0.55;
+      --brand: 235 232 225;
+      --primary: 235 232 225;
       --primary-foreground: 18 18 18;
-      --hero-from: 50 50 50;
-      --hero-to: 35 35 35;
-      --secondary: 55 55 55;
-      --secondary-foreground: 230 230 230;
-      --muted: 48 48 48;
-      --muted-foreground: 160 160 160;
-      --accent: 52 52 52;
-      --accent-foreground: 230 230 230;
+      --hero-from: 42 42 42;
+      --hero-to: 28 28 28;
+      --secondary: 45 45 45;
+      --secondary-foreground: 230 228 222;
+      --muted: 40 40 40;
+      --muted-foreground: 155 152 145;
+      --accent: 48 48 48;
+      --accent-foreground: 230 228 222;
       --destructive: 255 138 138;
-      --destructive-foreground: 26 26 26;
-      --border: 60 60 60;
-      --input: 120 120 120;
-      --ring: 255 255 255;
+      --destructive-foreground: 20 20 20;
+      --border: 55 55 55;
+      --input: 120 118 112;
+      --ring: 230 228 222;
       --shadow: 0 0 0;
-      --shadow-alpha: 0.3;
+      --shadow-alpha: 0.35;
       --radius: 0.75rem;
-      --scene-a: 26 26 26;
-      --scene-b: 30 30 30;
-      --scene-c: 28 28 28;
+      --scene-a: 18 18 18;
+      --scene-b: 24 24 24;
+      --scene-c: 20 20 20;
 
       --priority-p1: 255 138 138;
       --priority-p2: 251 160 84;
@@ -151,59 +151,63 @@
       --sla-approaching: 251 191 36;
       --sla-critical: 251 160 84;
       --sla-breached: 255 138 138;
-      --sla-muted: 160 160 160;
+      --sla-muted: 160 158 152;
 
       color-scheme: dark;
     }
   }
 
-  /*
-   * Sign-in screen: white on a dark, moving gradient. Every gradient color keeps white text at
-   * 4.5:1 or better, and the card darkens it further.
-   */
+  /* Sign-in screen (ADR-020): glassmorphism card over a cream gradient. */
   .auth-scene {
-    --background: 22 22 22;
-    --foreground: 230 230 230;
-    --card: 36 36 36;
-    --card-foreground: 230 230 230;
-    --muted: 48 48 48;
-    --muted-foreground: 170 170 170;
-    --primary: 255 255 255;
-    --primary-foreground: 18 18 18;
-    --accent: 52 52 52;
-    --accent-foreground: 230 230 230;
-    --destructive: 255 180 180;
-    --border: 80 80 80;
-    --input: 140 140 140;
-    --ring: 255 255 255;
+    --background: 237 232 223;
+    --foreground: 40 38 32;
+    --card: 250 246 238;
+    --card-foreground: 40 38 32;
+    --muted: 222 216 206;
+    --muted-foreground: 85 80 68;
+    --primary: 195 185 168;
+    --primary-foreground: 42 38 30;
+    --accent: 230 224 215;
+    --accent-foreground: 45 42 35;
+    --destructive: 190 40 40;
+    --border: 200 192 178;
+    --input: 125 118 105;
+    --ring: 50 45 38;
 
-    color-scheme: dark;
-    background-color: #1a1a1a;
+    color-scheme: light;
+    background-color: #ede8df;
     background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E"),
-      linear-gradient(145deg, #1a1a1a, #252520 40%, #1e1e22 70%, #1a1a1a);
+      radial-gradient(ellipse 900px 800px at 20% 35%, rgb(215 200 175 / 0.5), transparent 60%),
+      radial-gradient(ellipse 700px 900px at 80% 30%, rgb(205 190 165 / 0.45), transparent 55%),
+      radial-gradient(ellipse 800px 600px at 50% 80%, rgb(220 205 180 / 0.4), transparent 55%),
+      radial-gradient(ellipse 700px 500px at 25% 15%, rgb(210 195 170 / 0.45), transparent 55%);
   }
 
-  /* The signed-in screens: gradient with stone texture. */
+  /* The signed-in screens: gradient blobs with subtle texture. */
   .app-scene {
     background-color: rgb(var(--background));
     background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E"),
-      linear-gradient(145deg, rgb(var(--scene-a)), rgb(var(--scene-b)) 50%, rgb(var(--scene-c)));
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse 800px 700px at 15% 40%, rgb(var(--scene-b) / 0.6), transparent 55%),
+      radial-gradient(ellipse 600px 800px at 85% 25%, rgb(var(--scene-b) / 0.5), transparent 50%),
+      radial-gradient(ellipse 700px 500px at 50% 80%, rgb(var(--scene-c) / 0.4), transparent 50%);
     background-attachment: fixed;
   }
 
   .auth-card {
-    border: 1px solid rgb(255 255 255 / 0.1);
-    border-radius: 0.75rem;
-    background-color: rgb(30 30 30 / 0.75);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 16px 48px rgb(0 0 0 / 0.4);
+    border: 1px solid rgb(var(--foreground) / 0.1);
+    border-radius: 1rem;
+    background-color: rgb(var(--card) / 0.35);
+    backdrop-filter: blur(20px) saturate(1.2);
+    box-shadow:
+      0 4px 24px rgb(var(--shadow) / 0.08),
+      inset 0 1px 0 rgb(255 255 255 / 0.3);
   }
 
   .auth-card input {
-    background-color: rgb(255 255 255 / 0.06);
-    border-color: rgb(255 255 255 / 0.1);
+    background-color: rgb(var(--card) / 0.4);
+    border-color: rgb(var(--foreground) / 0.1);
+    backdrop-filter: blur(8px);
   }
 
   * {
@@ -236,14 +240,16 @@
     background-color: rgb(var(--card) / var(--glass-alpha));
     border: 1px solid rgb(var(--foreground) / 0.08);
     border-radius: var(--radius);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 8px 30px rgb(var(--shadow) / var(--shadow-alpha));
+    backdrop-filter: blur(16px) saturate(1.1);
+    box-shadow:
+      0 4px 24px rgb(var(--shadow) / var(--shadow-alpha)),
+      inset 0 1px 0 rgb(255 255 255 / 0.08);
   }
 
   .hero-panel {
     border-radius: var(--radius);
     background-image: linear-gradient(120deg, rgb(var(--hero-from)), rgb(var(--hero-to)));
-    color: rgb(255 255 255);
+    color: rgb(var(--foreground));
   }
 }
 
