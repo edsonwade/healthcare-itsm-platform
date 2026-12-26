@@ -17,8 +17,22 @@ import {
   listFiltersToParams,
   parseListFilters,
 } from '../schemas';
-import type { TicketListFilters, TicketSummary } from '../types';
+import type { SortDirection, TicketListFilters, TicketSortField, TicketSummary } from '../types';
 import { primaryLinkClass, textLinkClass as linkClass } from '../components/linkStyles';
+
+const SORT_FIELD_LABELS: Record<TicketSortField, string> = {
+  receivedAt: 'Received',
+  updatedAt: 'Updated',
+  priorityCode: 'Priority',
+  status: 'Status',
+  subject: 'Subject',
+  easyvistaReference: 'Reference',
+};
+
+const DIRECTION_LABELS: Record<SortDirection, string> = {
+  desc: 'Newest first',
+  asc: 'Oldest first',
+};
 
 /**
  * Only what tells tickets apart: everything else, EasyVista columns included, is in the panel
@@ -122,6 +136,42 @@ export function TicketListPage() {
         actions={registerAction}
       />
       <TicketFiltersBar filters={filters} categories={categories.data} onChange={changeFilters} />
+
+      <div className="flex items-center gap-3 text-sm">
+        <label htmlFor="ticket-sort-field" className="text-muted-foreground">
+          {t('Sort by')}
+        </label>
+        <select
+          id="ticket-sort-field"
+          value={filters.sort}
+          onChange={(e) =>
+            changeFilters({ ...filters, sort: e.target.value as TicketSortField, page: 1 })
+          }
+          className="rounded-md border border-border bg-card px-2.5 py-1.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        >
+          {Object.entries(SORT_FIELD_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {t(label)}
+            </option>
+          ))}
+        </select>
+
+        <select
+          id="ticket-sort-direction"
+          aria-label={t('Sort direction')}
+          value={filters.direction}
+          onChange={(e) =>
+            changeFilters({ ...filters, direction: e.target.value as SortDirection, page: 1 })
+          }
+          className="rounded-md border border-border bg-card px-2.5 py-1.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        >
+          {Object.entries(DIRECTION_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {t(label)}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <div className="flex flex-col items-start gap-6 xl:flex-row">
         <div className="w-full min-w-0 flex-1">
