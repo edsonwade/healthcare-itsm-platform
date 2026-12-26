@@ -65,6 +65,8 @@ const PT = {
   'Sort by': 'Ordenar por',
   'Sort direction': 'Sentido da ordenação',
   Updated: 'Actualizado',
+  'Newest first': 'Mais recente primeiro',
+  'Oldest first': 'Mais antigo primeiro',
   Descending: 'Decrescente',
   Ascending: 'Crescente',
   'Favorites only': 'Só favoritos',
