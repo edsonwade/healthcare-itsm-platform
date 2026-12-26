@@ -80,6 +80,12 @@ Governance source of truth: `.project-governance/` (start with `.project-governa
 19. **Clean test output** (GOV-020, owner order): a passing test run prints no stack trace, log
     noise or JVM/agent warning. Fix the cause or the test configuration before asking the owner
     to run.
+20. **Self-validate before handing commands to the owner** (GOV-021, owner order, mandatory):
+    after every code change, before writing any validation or test command for the owner to run,
+    the agent must re-read every changed file and check: all imports correct and used, no unused
+    variables or parameters, no dead code, formatting consistent, types correct, nothing that
+    can break at lint/typecheck/test/build. Fix every issue found. Only after that give the
+    commands. "Run it and see" without self-review is forbidden.
 
 ## Where things are
 

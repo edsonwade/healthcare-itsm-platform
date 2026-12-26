@@ -68,9 +68,6 @@ export function LoginPage() {
   return (
     <AuthLayout title={t('Sign in')}>
       <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
-        <div className="flex justify-end">
-          <LanguageToggle />
-        </div>
         {formError !== null ? (
           <p
             role="alert"
@@ -97,6 +94,9 @@ export function LoginPage() {
         <Button type="submit" variant="primary" disabled={isSubmitting} className="mt-2">
           {t(isSubmitting ? 'Signing in…' : 'Sign in')}
         </Button>
+        <div className="flex justify-center">
+          <LanguageToggle />
+        </div>
       </form>
     </AuthLayout>
   );

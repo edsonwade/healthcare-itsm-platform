@@ -42,7 +42,7 @@ export function AppShell() {
   };
 
   return (
-    <div className="flex min-h-screen">
+    <div className="app-scene flex min-h-screen">
       <a
         href="#main-content"
         className={cn(
@@ -58,26 +58,26 @@ export function AppShell() {
         aria-label={t('Main')}
         hidden={!sidebarOpen}
         className={cn(
-          'shrink-0 flex-col rounded-br-3xl bg-sidebar py-8 shadow-[0_0_30px_rgb(var(--shadow)/var(--shadow-alpha))]',
-          sidebarOpen ? 'flex w-52 xl:w-72' : 'hidden',
+          'm-3 shrink-0 flex-col self-start rounded-xl border border-foreground/8 bg-card/70 py-4 backdrop-blur-md shadow-[0_8px_30px_rgb(var(--shadow)/var(--shadow-alpha))] md:sticky md:top-3 md:min-h-[calc(100vh-1.5rem)]',
+          sidebarOpen ? 'flex w-48 xl:w-56' : 'hidden',
         )}
       >
         <Link
           to="/kanban"
           className={cn(
-            'mx-6 mb-10 flex items-center gap-3 rounded-md text-lg font-bold leading-tight',
+            'mx-4 mb-6 flex items-center gap-2.5 rounded-md text-base font-bold leading-tight',
             focusRing,
           )}
         >
           <span
             aria-hidden="true"
-            className="flex size-10 shrink-0 -rotate-12 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+            className="flex size-8 shrink-0 -rotate-12 items-center justify-center rounded-lg bg-primary text-primary-foreground"
           >
-            <Ticket className="size-5" />
+            <Ticket className="size-4" />
           </span>
           Command Center
         </Link>
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-1 px-2">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = item === section;
@@ -87,14 +87,14 @@ export function AppShell() {
                   to={item.to}
                   {...(active ? { 'aria-current': 'page' as const } : {})}
                   className={cn(
-                    'flex items-center gap-4 border-r-4 py-4 pl-6 pr-4 text-base transition-colors duration-150',
+                    'flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors duration-150',
                     active
-                      ? 'border-r-brand bg-gradient-to-r from-transparent to-brand/15 font-semibold text-foreground'
-                      : 'border-r-transparent font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+                      ? 'bg-primary font-semibold text-primary-foreground shadow-md'
+                      : 'font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                     focusRing,
                   )}
                 >
-                  <Icon aria-hidden="true" className="size-5 shrink-0" />
+                  <Icon aria-hidden="true" className="size-4 shrink-0" />
                   {t(item.label)}
                 </Link>
               </li>
@@ -104,7 +104,7 @@ export function AppShell() {
       </nav>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center gap-3 px-4 py-6 xl:px-10">
+        <header className="flex flex-wrap items-center gap-2 px-4 py-3 xl:px-6">
           <Button
             variant="ghost"
             aria-label={t(sidebarOpen ? 'Hide navigation' : 'Show navigation')}
@@ -131,13 +131,13 @@ export function AppShell() {
                 type="search"
                 placeholder={t('Search here')}
                 className={cn(
-                  'h-14 w-full rounded-xl border border-border bg-card pl-6 pr-12 text-sm text-foreground placeholder:text-muted-foreground',
+                  'h-10 w-full rounded-full border border-foreground/8 bg-card/60 pl-4 pr-10 text-sm text-foreground placeholder:text-muted-foreground backdrop-blur-sm',
                   focusRing,
                 )}
               />
               <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute right-5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               />
             </div>
           </form>
@@ -146,7 +146,7 @@ export function AppShell() {
             variant="primary"
             aria-keyshortcuts="N"
             onClick={() => void navigate(QUICK_REGISTER_PATH)}
-            className="h-14 rounded-xl"
+            className="rounded-full"
           >
             <Plus aria-hidden="true" className="size-4" />
             {t('Quick register')}
@@ -159,7 +159,7 @@ export function AppShell() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 px-4 pb-8 outline-none xl:px-10"
+          className="min-w-0 flex-1 px-4 pb-6 outline-none xl:px-6"
         >
           {tabs ? (
             <nav aria-label={t('Section')} className="mb-4">
@@ -170,7 +170,7 @@ export function AppShell() {
                       to={tab.to}
                       {...(tab.to === pathname ? { 'aria-current': 'page' as const } : {})}
                       className={cn(
-                        'inline-flex rounded-full border px-5 py-2 text-base font-medium',
+                        'inline-flex rounded-full border px-4 py-1.5 text-sm font-medium',
                         tab.to === pathname
                           ? 'border-primary bg-primary text-primary-foreground'
                           : 'border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground',

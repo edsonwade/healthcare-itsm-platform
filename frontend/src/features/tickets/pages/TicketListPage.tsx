@@ -49,7 +49,7 @@ function columns(
           <button
             type="button"
             onClick={() => onSelect(row.original.id)}
-            className="rounded-sm text-left text-lg font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-sm text-left text-base font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {row.original.subject}
           </button>

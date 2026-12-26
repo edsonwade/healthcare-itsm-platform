@@ -84,7 +84,7 @@ export function TicketForm({
   return (
     <form
       noValidate
-      aria-label={mode === 'register' ? 'Register ticket' : 'Edit ticket'}
+      aria-label={tr(mode === 'register' ? 'Register ticket' : 'Edit ticket')}
       onSubmit={(event) => void onSubmit(event)}
       className="flex flex-col gap-5"
     >
@@ -134,7 +134,7 @@ export function TicketForm({
           label="Received at"
           type="datetime-local"
           required
-          hint={`Time zone: ${timeZone}`}
+          hint={`${tr('Time zone:')} ${timeZone}`}
           error={errors.receivedAt?.message}
           {...register('receivedAt')}
         />
@@ -199,9 +199,9 @@ export function TicketForm({
               aria-describedby={errors.tagIds !== undefined ? 'ticket-tags-error' : undefined}
             >
               <legend className="mb-1 text-sm font-medium text-foreground">
-                Tags{' '}
+                {tr('Tags')}{' '}
                 <span className="text-xs font-normal text-muted-foreground">
-                  (up to {TAGS_MAX})
+                  ({tr('up to')} {TAGS_MAX})
                 </span>
               </legend>
               <div className="flex flex-wrap gap-2">
