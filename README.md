@@ -10,7 +10,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
 ![Oracle](https://img.shields.io/badge/Oracle-compatible-F80000)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Status](https://img.shields.io/badge/status-architecture%20%26%20planning-lightgrey)
+![Status](https://img.shields.io/badge/status-active%20development-brightgreen)
 
 ---
 
@@ -54,19 +54,20 @@ In most organizations EasyVista is the official ITSM system: tickets are receive
 
 The **Personal IT Support Command Center** answers all of them. Analysts register tickets by hand or import them from CSV/Excel, record status changes after acting in EasyVista, and get operational visibility, history and technical knowledge back.
 
-The full functional specification is in [`Doc/documento.md`](Doc/documento.md).
+The full functional specification is in [`docs/documento.md`](docs/documento.md).
 
 ## 2. Project status
 
 | Area | Status |
 |---|---|
-| Requirements | ✅ Complete ([`Doc/documento.md`](Doc/documento.md)) |
-| Architecture & decision records | ✅ Complete (17 architecture decisions) |
+| Requirements | ✅ Complete ([`docs/documento.md`](docs/documento.md)) |
+| Architecture & decision records | ✅ Complete (20 architecture decisions) |
 | Development plan | ✅ Complete (19 phases, 50 tasks) |
 | AI-agent governance & enforcement hooks | ✅ Complete and validated |
-| Application implementation | ⏳ Not started; next step is **TASK-001: backend skeleton** |
-
-> **Note:** the commands in [Getting started](#14-getting-started) describe the planned developer experience. They become runnable once the foundation phase (TASK-001 to TASK-003) is delivered. Until then they are marked *planned, not yet verified*.
+| Backend | ✅ Spring Boot skeleton, health, security, ticket CRUD, error handling |
+| Frontend | ✅ React SPA: dashboard, Kanban, ticket management, SLA, analytics, knowledge base, advanced search, import/export |
+| Docker deployment | ✅ Three-container stack with demo data |
+| Documentation | ⏳ In progress (TASK-050) |
 
 ## 3. Key capabilities
 
@@ -221,19 +222,26 @@ Flyway migrations are versioned and paired for PostgreSQL and Oracle under `back
 
 ```
 healthcare_itsm_platform/
-├── Doc/                  # Functional specification (documento.md)
-├── backend/              # Spring Boot modular monolith (planned, TASK-001)
-├── frontend/             # React + TypeScript SPA (planned, TASK-002)
-├── infrastructure/       # Dockerfiles, docker-compose, nginx (TASK-003)
-├── tests/                # End-to-end tests (planned, PLAN-018)
-├── docs/                 # Installation, operations, user and API guides (planned, TASK-050)
+├── backend/              # Spring Boot modular monolith (Java 21, Maven)
+├── frontend/             # React + TypeScript SPA (Vite, Tailwind CSS)
+├── infrastructure/       # Dockerfiles, docker-compose, nginx
+├── docs/                 # Guides: installation, user, API, operations
+│   └── documento.md      # Functional specification
+├── tests/                # End-to-end tests (Playwright)
 ├── LICENSE
 └── README.md
 ```
 
-## 14. Getting started
+## Documentation
 
-> ⚠️ **Planned, not yet verified.** These steps describe the target setup. They will be validated when the foundation phase is delivered.
+| Guide | Audience |
+|---|---|
+| [`docs/installation.md`](docs/installation.md) | Installing and running the application |
+| [`docs/user-guide.md`](docs/user-guide.md) | Using the application day to day |
+| [`docs/api.md`](docs/api.md) | REST API reference (Springdoc OpenAPI) |
+| [`docs/operations.md`](docs/operations.md) | Backup, restore, upgrade, monitoring |
+
+## 14. Getting started
 
 ### Prerequisites
 
@@ -281,7 +289,7 @@ The stack in [`infrastructure/docker-compose.yml`](infrastructure/docker-compose
 
 The proxy listens on `127.0.0.1:${APP_HTTP_PORT}` (default `8080`) over plain HTTP. TLS termination and HSTS at the proxy are planned and not configured yet.
 
-> ✅ **Verified in TASK-003** (2026-12-13): `up -d --build` starts the three containers, `backend` and `postgres` report healthy, the health check through the proxy returns `200 {"status":"UP"}` with the security headers, and the containers run as uid 101 (`nginx`), 10001 (`app`) and 70 (`postgres`). Step 5 (`down`) was not run.
+For detailed installation instructions, see [`docs/installation.md`](docs/installation.md).
 
 ### Run for development
 
@@ -337,18 +345,18 @@ Planned coverage targets: SLA domain ≥ 90 %, other domain code ≥ 80 %, overa
 | Milestone | Scope | Status |
 |---|---|---|
 | M0 | Governance, architecture, planning | ✅ Done |
-| M1 | Foundation: backend and frontend skeletons, Docker | ⏳ Next |
-| M2 | Database schema (PostgreSQL + Oracle) | Planned |
-| M3 | Platform: shared kernel, errors, architecture tests, security, audit | Planned |
-| M4 | UI foundation: design system, shell, login | Planned |
-| M5 | Ticket management | Planned |
-| M6 | Kanban and real-time SLA | Planned |
-| M7 | Investigations, resolutions, reopened tickets | Planned |
-| M8 | Knowledge base, advanced search, similar tickets | Planned |
-| M9 | Performance analytics and dashboard | Planned |
-| M10 | CSV/Excel import and export | Planned |
-| M11 | Quality: end-to-end tests, Oracle run, security scans | Planned |
-| M12 | Release: demo data, deployment, documentation | Planned |
+| M1 | Foundation: backend and frontend skeletons, Docker | ✅ Done |
+| M2 | Database schema (PostgreSQL + Oracle) | ✅ Done |
+| M3 | Platform: shared kernel, errors, architecture tests, security, audit | ✅ Done |
+| M4 | UI foundation: design system, shell, login | ✅ Done |
+| M5 | Ticket management | ✅ Done |
+| M6 | Kanban and real-time SLA | ✅ Done |
+| M7 | Investigations, resolutions, reopened tickets | ✅ Done |
+| M8 | Knowledge base, advanced search, similar tickets | ✅ Done |
+| M9 | Performance analytics and dashboard | ✅ Done |
+| M10 | CSV/Excel import and export | ✅ Done |
+| M11 | Quality: end-to-end tests, Oracle run, security scans | ✅ Done |
+| M12 | Release: demo data, deployment, documentation | ⏳ In progress |
 
 ## 18. Development workflow
 
