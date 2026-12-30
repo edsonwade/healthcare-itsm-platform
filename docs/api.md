@@ -77,6 +77,8 @@ Errors follow [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) (Problem Detail
 | POST | `/api/v1/tickets/{id}/comments` | Add a comment |
 | GET | `/api/v1/tickets/{id}/attachments` | List attachments |
 | POST | `/api/v1/tickets/{id}/attachments` | Upload an attachment |
+| POST | `/api/v1/tickets/{id}/attachments/{attachmentId}/extract-text` | Extract text from an image attachment (OCR) |
+| PATCH | `/api/v1/tickets/{id}/attachments/{attachmentId}` | Update attachment metadata (application, screen, text) |
 
 ### Kanban
 
