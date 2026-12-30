@@ -2,6 +2,7 @@ import { Menu, Plus, Search, Ticket } from 'lucide-react';
 import { Fragment, useId, useState, type FormEvent } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
+import { NotificationCenter } from '@/features/notifications';
 import { useLanguage, useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { ThemeToggle } from '@/app/theme/ThemeToggle';
@@ -151,6 +152,7 @@ export function AppShell() {
             <Plus aria-hidden="true" className="size-4" />
             {t('Quick register')}
           </Button>
+          <NotificationCenter />
           <LanguageToggle />
           <ThemeToggle />
           <UserMenu />

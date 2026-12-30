@@ -24,4 +24,10 @@ export const queryKeys = {
       [...queryKeys.imports.job(id), 'rows', { filter, page }] as const,
   },
   priorities: ['catalog', 'priorities'] as const,
+  /** Notification center (TASK-053). */
+  notifications: {
+    all: ['notifications'] as const,
+    list: (page: number) => [...queryKeys.notifications.all, 'list', { page }] as const,
+    unreadCount: () => [...queryKeys.notifications.all, 'unread-count'] as const,
+  },
 } as const;

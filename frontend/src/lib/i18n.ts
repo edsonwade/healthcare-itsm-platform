@@ -97,6 +97,16 @@ const PT = {
   Medium: 'Média',
   Low: 'Baixa',
   'Very low': 'Muito baixa',
+  // Notifications
+  Notifications: 'Notificações',
+  'unread notifications': 'notificações não lidas',
+  'Mark all as read': 'Marcar tudo como lido',
+  'No notifications yet': 'Ainda não há notificações',
+  'You will see alerts here when tickets arrive or SLA deadlines approach.':
+    'Verás aqui alertas quando chegarem tickets ou se aproximarem prazos de SLA.',
+  'Notifications could not be loaded.': 'Não foi possível carregar as notificações.',
+  Close: 'Fechar',
+  Loading: 'A carregar',
 } as const;
 
 const DICTIONARY: Readonly<Record<string, string>> = { ...PT_SCREENS, ...PT };

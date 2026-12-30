@@ -29,7 +29,7 @@ describe('Kanban live updates (TASK-030)', () => {
     const { backend, stream } = serve();
     renderApp('/kanban');
     await screen.findByRole('article', { name: /^EV-1 / });
-    await waitFor(() => expect(stream.openStreams).toBe(1));
+    await waitFor(() => expect(stream.openStreams).toBe(2));
 
     const id = boardTicketId(1);
     const ticket = backend.store.get(id);
@@ -45,7 +45,7 @@ describe('Kanban live updates (TASK-030)', () => {
     const { backend, stream } = serve();
     renderApp('/kanban');
     await screen.findByRole('article', { name: /^EV-1 / });
-    await waitFor(() => expect(stream.openStreams).toBe(1));
+    await waitFor(() => expect(stream.openStreams).toBe(2));
 
     backend.store.set(boardTicketId(3), boardTicket(3, 'NEW'));
     stream.send('ticket.created', { ticketId: boardTicketId(3) });
@@ -57,7 +57,7 @@ describe('Kanban live updates (TASK-030)', () => {
     const { backend, stream } = serve();
     renderApp('/kanban');
     await screen.findByRole('article', { name: /^EV-1 / });
-    await waitFor(() => expect(stream.openStreams).toBe(1));
+    await waitFor(() => expect(stream.openStreams).toBe(2));
     const reads = backend.listRequests.length;
 
     stream.send('heartbeat', {});
