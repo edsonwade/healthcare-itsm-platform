@@ -1,6 +1,8 @@
 package com.itsupport.commandcenter.search.api;
 
+import com.itsupport.commandcenter.search.api.dto.AnalysisChecklistResponse;
 import com.itsupport.commandcenter.search.api.dto.SimilarTicketResponse;
+import com.itsupport.commandcenter.search.application.AnalysisChecklistService;
 import com.itsupport.commandcenter.search.application.SimilarTicketsQueryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -14,15 +16,17 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Similar historical tickets (Doc §3.15). Every signed-in role reads. */
+/** Similar historical tickets and analysis checklist (Doc §3.15, TASK-055). Every signed-in role reads. */
 @RestController
 @Tag(name = "Search")
 public class SimilarTicketsController {
 
     private final SimilarTicketsQueryService queries;
+    private final AnalysisChecklistService checklist;
 
-    public SimilarTicketsController(SimilarTicketsQueryService queries) {
+    public SimilarTicketsController(SimilarTicketsQueryService queries, AnalysisChecklistService checklist) {
         this.queries = queries;
+        this.checklist = checklist;
     }
 
     @GetMapping("/api/v1/tickets/{id}/similar")
@@ -35,5 +39,17 @@ public class SimilarTicketsController {
     public List<SimilarTicketResponse> similar(@PathVariable UUID id,
             @RequestParam(defaultValue = "5") @Min(1) @Max(10) int limit) {
         return queries.similarTo(id, limit).stream().map(SimilarTicketResponse::from).toList();
+    }
+
+    @GetMapping("/api/v1/tickets/{id}/analysis-checklist")
+    @Operation(summary = "Problem summary and analysis checklist",
+            description = "A short summary of the reported problem and a list of things to check, built from the "
+                    + "ticket's own data and from similar resolved tickets and knowledge articles. Each item shows "
+                    + "where it comes from. Informational only: nothing is changed and no outside service is called.")
+    @ApiResponse(responseCode = "200", description = "The checklist, possibly with no similar tickets")
+    @ApiResponse(responseCode = "400", description = "Invalid id")
+    @ApiResponse(responseCode = "404", description = "The ticket does not exist")
+    public AnalysisChecklistResponse analysisChecklist(@PathVariable UUID id) {
+        return AnalysisChecklistResponse.from(checklist.checklist(id));
     }
 }

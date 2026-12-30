@@ -64,6 +64,20 @@ export type SimilarTicket = {
   articles: { id: string; title: string; status: ArticleStatus }[];
 };
 
+/** One check item of `GET /tickets/{id}/analysis-checklist` (TASK-055). */
+export type AnalysisCheckItem = {
+  text: string;
+  sourceType: 'TICKET' | 'ARTICLE' | 'SELF';
+  sourceId: string | null;
+  sourceLabel: string;
+};
+
+/** Problem summary and analysis checklist (TASK-055). */
+export type AnalysisChecklist = {
+  problemSummary: string;
+  items: AnalysisCheckItem[];
+};
+
 /** As the API takes it; `''` is the server's order, most relevant first. */
 export type SearchSort = '' | 'occurredAt,desc' | 'occurredAt,asc' | 'title,asc';
 

@@ -219,5 +219,24 @@ export function ticketHandlers() {
         reportedSteps: null,
       }),
     ),
+    rest.get(apiUrl('/tickets/:id/analysis-checklist'), () =>
+      HttpResponse.json({
+        problemSummary: 'VPN drops (Cisco AnyConnect). Error: Connection timeout.',
+        items: [
+          {
+            text: 'Investigate the reported error: Connection timeout.',
+            sourceType: 'SELF',
+            sourceId: null,
+            sourceLabel: 'EV-20230001',
+          },
+          {
+            text: 'Check Cisco AnyConnect system status and recent changes.',
+            sourceType: 'SELF',
+            sourceId: null,
+            sourceLabel: 'EV-20230001',
+          },
+        ],
+      }),
+    ),
   ];
 }

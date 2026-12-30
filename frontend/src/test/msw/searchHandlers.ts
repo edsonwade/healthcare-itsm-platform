@@ -1,5 +1,10 @@
 import { http as rest, HttpResponse } from 'msw';
-import type { SearchHit, SearchHitTicket, SimilarTicket } from '@/features/search/types';
+import type {
+  AnalysisChecklist,
+  SearchHit,
+  SearchHitTicket,
+  SimilarTicket,
+} from '@/features/search/types';
 import { ARTICLE_ID } from './knowledgeHandlers';
 import {
   CATEGORY_NETWORK,
@@ -115,6 +120,12 @@ export const similarTicketsFixture = (): SimilarTicket[] => [
 /** Default similar tickets: none, for tests that only pass through a ticket's overview. */
 export const noSimilarTicketsHandler = () =>
   rest.get('*/api/v1/tickets/:id/similar', () => HttpResponse.json<SimilarTicket[]>([]));
+
+/** Default analysis checklist: empty, for tests that only pass through a ticket's overview. */
+export const emptyChecklistHandler = () =>
+  rest.get('*/api/v1/tickets/:id/analysis-checklist', () =>
+    HttpResponse.json<AnalysisChecklist>({ problemSummary: '', items: [] }),
+  );
 
 /** Default search: finds nothing, for tests that only pass through /search. */
 export const emptySearchHandler = () =>

@@ -8,6 +8,7 @@ import { InvestigationsTab } from '@/features/investigations/components/Investig
 import { useStartArticle } from '@/features/knowledge/useStartArticle';
 import { ResolutionsTab } from '@/features/resolutions/components/ResolutionsTab';
 import { ResolveDialog } from '@/features/resolutions/components/ResolveDialog';
+import { AnalysisChecklistPanel } from '@/features/search/components/AnalysisChecklistPanel';
 import { SimilarTicketsPanel } from '@/features/search/components/SimilarTicketsPanel';
 import { isApiError } from '@/lib/api/apiError';
 import { tr } from '@/lib/i18n';
@@ -110,6 +111,7 @@ export function TicketDetailPage() {
             categoryName={categoryName}
             tags={tags.data}
           />
+          <AnalysisChecklistPanel ticketId={current.id} />
           <SimilarTicketsPanel ticketId={current.id} timeZone={timeZone} />
         </div>
       ),
