@@ -4,6 +4,8 @@ import { http } from '@/lib/api/http';
 import { listFiltersToApiParams } from './schemas';
 import type {
   Category,
+  ExtractTextRequest,
+  ExtractTextResponse,
   PageResponse,
   RegisterTicketRequest,
   StatusHistoryEntry,
@@ -176,6 +178,14 @@ export function useAddComment(id: string) {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ticketKeys.comments(id) });
     },
+  });
+}
+
+/** Extracts proposed ticket values from pasted text (TASK-054). Nothing is saved. */
+export function useExtractText() {
+  return useMutation({
+    mutationFn: (request: ExtractTextRequest) =>
+      http<ExtractTextResponse>('/tickets/extract-text', { method: 'POST', body: request }),
   });
 }
 

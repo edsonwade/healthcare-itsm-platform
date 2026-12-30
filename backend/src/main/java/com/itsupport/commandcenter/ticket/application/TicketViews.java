@@ -70,7 +70,9 @@ final class TicketViews {
                 ticket.getUpdatedAt(),
                 ticket.getUpdatedBy(),
                 version(ticket.getVersion()),
-                source(ticket.sourceDetails()));
+                source(ticket.sourceDetails()),
+                ticket.getAffectedApplication(),
+                ticket.getPastedText());
     }
 
     static TicketSourceView source(TicketSourceDetails details) {

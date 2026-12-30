@@ -91,6 +91,8 @@ export const ticketFixture = (overrides: Partial<Ticket> = {}): Ticket => ({
   updatedAt: '2026-12-15T10:00:00Z',
   updatedBy: 'owner',
   version: 3,
+  affectedApplication: null,
+  pastedText: null,
   ...overrides,
 });
 
@@ -208,5 +210,14 @@ export function ticketHandlers() {
     rest.get(apiUrl('/tickets/:id/status-history'), () => HttpResponse.json(historyFixture())),
     rest.get(apiUrl('/tickets/:id/comments'), () => HttpResponse.json(commentsFixture())),
     rest.get(apiUrl('/tickets/:id/attachments'), () => HttpResponse.json(attachmentsFixture())),
+    rest.post(apiUrl('/tickets/extract-text'), () =>
+      HttpResponse.json({
+        easyVistaReference: null,
+        requesterName: null,
+        affectedApplication: null,
+        errorMessage: null,
+        reportedSteps: null,
+      }),
+    ),
   ];
 }
