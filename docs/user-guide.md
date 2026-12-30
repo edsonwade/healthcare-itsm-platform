@@ -149,6 +149,42 @@ Search across ticket references, descriptions, error messages, investigation not
 
 When registering a new ticket, the application shows past cases with matching characteristics. Each suggestion shows the root cause, resolution, duration and SLA outcome. Suggestions are for reference only and are never applied automatically.
 
+## Error photo analysis
+
+When an error screenshot is attached to a ticket (PNG or JPEG), you can analyze it directly in the application.
+
+### Viewing photos
+
+1. Open a ticket's **Attachments** tab
+2. Click on an image attachment name to open the **Photo Viewer**
+3. Use the zoom controls (0.5x to 4x) to inspect the error
+
+### Recording the context
+
+For each photo, record:
+- **Affected application**: which application shows the error
+- **Screen**: which screen or page the error appeared on
+
+### Reading text from a photo (OCR)
+
+1. Click **Read text** to extract text from the screenshot using local OCR
+2. The extracted text appears as a proposal in an editable text area
+3. Review and correct the text if needed
+4. Click **Confirm** to save the metadata
+
+The text extraction runs entirely on your machine using Tesseract. Photos never leave the machine and no external service is called.
+
+### Requirements for OCR
+
+The OCR engine (Tesseract) must be installed on the machine running the backend. Configure the data path in the application:
+
+| Variable | Purpose | Default |
+|---|---|---|
+| `app.ocr.data-path` | Path to the Tesseract `tessdata` directory | (system default) |
+| `app.ocr.language` | OCR languages | `eng+por` |
+
+If Tesseract is not installed, photo viewing and metadata recording still work; only the text extraction button is unavailable.
+
 ## Import and export
 
 ### Import

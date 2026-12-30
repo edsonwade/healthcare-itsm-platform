@@ -128,6 +128,8 @@ All configuration is through environment variables. See [`.env.example`](../.env
 | `APP_BOOTSTRAP_OWNER_PASSWORD` | First owner account password (change forced) | — |
 | `APP_ATTACHMENTS_MAX_SIZE` | Maximum attachment size | `10MB` |
 | `APP_SLA_EVALUATION_INTERVAL` | SLA recalculation interval (ISO-8601) | `PT1M` |
+| `app.ocr.data-path` | Tesseract `tessdata` directory (optional, for OCR) | System default |
+| `app.ocr.language` | OCR languages (`+` separated) | `eng+por` |
 
 ## Networking
 

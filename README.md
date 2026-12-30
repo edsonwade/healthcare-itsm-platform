@@ -10,7 +10,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
 ![Oracle](https://img.shields.io/badge/Oracle-compatible-F80000)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Status](https://img.shields.io/badge/status-active%20development-brightgreen)
+![Status](https://img.shields.io/badge/status-complete-brightgreen)
 
 ---
 
@@ -64,10 +64,11 @@ The full functional specification is in [`docs/documento.md`](docs/documento.md)
 | Architecture & decision records | ✅ Complete (20 architecture decisions) |
 | Development plan | ✅ Complete (19 phases, 50 tasks) |
 | AI-agent governance & enforcement hooks | ✅ Complete and validated |
-| Backend | ✅ Spring Boot skeleton, health, security, ticket CRUD, error handling |
-| Frontend | ✅ React SPA: dashboard, Kanban, ticket management, SLA, analytics, knowledge base, advanced search, import/export |
+| Backend | ✅ Complete: 12 business modules, REST API, SLA engine, OCR, attachments |
+| Frontend | ✅ Complete: dashboard, Kanban, ticket detail, SLA, analytics, knowledge base, search, import/export, photo analysis |
 | Docker deployment | ✅ Three-container stack with demo data |
-| Documentation | ⏳ In progress (TASK-050) |
+| CI/CD | ✅ GitHub Actions (backend + frontend, Maven mirror fallback) |
+| Documentation | ✅ Complete |
 
 ## 3. Key capabilities
 
@@ -86,6 +87,7 @@ The full functional specification is in [`docs/documento.md`](docs/documento.md)
 | **Advanced search** | Multi-keyword search across references, descriptions, error messages, investigation notes, root causes, solutions and articles |
 | **Similar tickets** | When registering a ticket, shows past cases with their root cause, resolution, duration and SLA outcome. Suggestions are for reference only and are never applied automatically |
 | **Import / export** | CSV and Excel import with preview and row-level validation; CSV and Excel export |
+| **Error photo analysis** | View error screenshots beside the analysis with zoom (0.5x–4x); record the affected application and screen; extract text from photos with local OCR (Tesseract); photos never leave the machine |
 
 ## 4. EasyVista independence
 
@@ -138,6 +140,7 @@ A **modular monolith** built on **Clean Architecture** principles: one deployabl
 | **Database** | PostgreSQL 16 (primary), Oracle 19c+/23ai Free (compatible), Flyway |
 | **Real time** | Server-Sent Events (`SseEmitter`) |
 | **Import/Export** | Apache POI (Excel), Apache Commons CSV |
+| **OCR** | Tess4J 5.14 (Tesseract wrapper, local only) |
 | **Testing** | JUnit 5, AssertJ, Mockito, Testcontainers, ArchUnit, Vitest, React Testing Library, MSW, Playwright |
 | **Delivery** | Docker, Docker Compose, nginx |
 
@@ -155,6 +158,7 @@ A **modular monolith** built on **Clean Architecture** principles: one deployabl
 | `search` | Advanced search and similar-ticket detection |
 | `analytics` | Dashboard KPIs, performance score, snapshots and trends |
 | `importexport` | CSV/Excel import with preview; CSV/Excel export |
+| `ocr` | Local text extraction from error screenshots (Tesseract/Tess4J) |
 | `audit` | Append-only audit log |
 | `realtime` | SSE event distribution |
 
@@ -356,7 +360,8 @@ Planned coverage targets: SLA domain ≥ 90 %, other domain code ≥ 80 %, overa
 | M9 | Performance analytics and dashboard | ✅ Done |
 | M10 | CSV/Excel import and export | ✅ Done |
 | M11 | Quality: end-to-end tests, Oracle run, security scans | ✅ Done |
-| M12 | Release: demo data, deployment, documentation | ⏳ In progress |
+| M12 | Release: demo data, deployment, documentation | ✅ Done |
+| M13 | Error photo analysis with local OCR | ✅ Done |
 
 ## 18. Development workflow
 

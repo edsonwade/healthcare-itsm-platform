@@ -166,6 +166,37 @@ docker compose -f infrastructure/docker-compose.yml exec backend \
 - Containers use read-only root filesystems with `tmpfs` for `/tmp`.
 - Secrets are passed through environment variables from `.env` (never committed).
 
+## OCR configuration (optional)
+
+The photo text extraction feature uses Tesseract for local OCR. It is optional: the application works without it, but the "Read text" button will be unavailable.
+
+### Installing Tesseract
+
+**Ubuntu/Debian:**
+
+```bash
+apt-get install tesseract-ocr tesseract-ocr-por
+```
+
+**Windows:**
+
+Download the installer from https://github.com/UB-Mannheim/tesseract/wiki and add the language data files.
+
+**Docker:** Add Tesseract to the backend Dockerfile if you want OCR in the container:
+
+```dockerfile
+RUN apt-get update && apt-get install -y tesseract-ocr tesseract-ocr-por && rm -rf /var/lib/apt/lists/*
+```
+
+### Configuration
+
+| Variable | Purpose | Default |
+|---|---|---|
+| `app.ocr.data-path` | Path to the `tessdata` directory | System default |
+| `app.ocr.language` | Languages for OCR (Tesseract codes, `+` separated) | `eng+por` |
+
+The OCR runs entirely on the server. Photos are never sent to any external service.
+
 ## Scheduled maintenance
 
 | Task | Frequency | How |
