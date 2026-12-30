@@ -233,14 +233,14 @@ class TicketLifecycleIT {
         UUID hardware = category(null, "Hardware");
 
         TicketView ticket = commands.register(new RegisterTicketCommand("EV-" + suffix, "VPN down", "P2",
-                Instant.now(), " details ", null, "Ana", network, vpn, null));
+                Instant.now(), " details ", null, "Ana", network, vpn, null, null, null));
         tickets.add(ticket.id());
         assertThat(ticket.categoryId()).isEqualTo(network);
         assertThat(ticket.subcategoryId()).isEqualTo(vpn);
         assertThat(ticket.description()).isEqualTo("details");
 
         assertThatThrownBy(() -> commands.register(new RegisterTicketCommand("EV2-" + suffix, "s", "P2",
-                Instant.now(), null, null, null, hardware, vpn, null)))
+                Instant.now(), null, null, null, hardware, vpn, null, null, null)))
                 .isInstanceOf(DomainRuleViolationException.class)
                 .hasMessage("The subcategory does not belong to the category.");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM tickets WHERE easyvista_reference = ?", Long.class,

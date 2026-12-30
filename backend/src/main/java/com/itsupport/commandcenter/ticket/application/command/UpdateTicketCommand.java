@@ -20,5 +20,7 @@ public record UpdateTicketCommand(
         String requesterName,
         UUID categoryId,
         UUID subcategoryId,
-        List<UUID> tagIds) {
+        List<UUID> tagIds,
+        String affectedApplication,
+        String pastedText) {
 }

@@ -147,7 +147,7 @@ abstract class AbstractSearchIT {
         String error = word();
         String cause = word();
         TicketView ticket = asOwner(() -> tickets.register(new RegisterTicketCommand("EV-" + word(), "Printer", "P5",
-                RECEIVED, null, "Code " + error, null, null, null, null)));
+                RECEIVED, null, "Code " + error, null, null, null, null, null, null)));
         ticketIds.add(ticket.id());
         UUID investigation = investigate(ticket, new InvestigationFields("Look", null, null, null, "Bad " + cause,
                 null));
@@ -235,7 +235,7 @@ abstract class AbstractSearchIT {
         UUID tag = asOwner(() -> catalog.createTag(new CreateTagCommand(word, null))).id();
         tagIds.add(tag);
         TicketView classified = asOwner(() -> tickets.register(new RegisterTicketCommand("EV-" + word(), word, "P1",
-                RECEIVED, null, null, null, category, subcategory, List.of(tag))));
+                RECEIVED, null, null, null, category, subcategory, List.of(tag), null, null)));
         ticketIds.add(classified.id());
         UUID plain = register(word, null, RECEIVED.minus(1, ChronoUnit.DAYS)).id();
         UUID article = create(new ArticleFields(word, null, null, null, null, null, null, null, null, category,
@@ -353,7 +353,7 @@ abstract class AbstractSearchIT {
     void shouldTellHowAnOldCaseWasSolved() {
         String word = word();
         TicketView old = asOwner(() -> tickets.register(new RegisterTicketCommand("EV-" + word(), "Printer " + word,
-                "P2", RECEIVED, "Nothing prints", "Code 0x01", null, null, null, null)));
+                "P2", RECEIVED, "Nothing prints", "Code 0x01", null, null, null, null, null, null)));
         ticketIds.add(old.id());
         investigate(old, new InvestigationFields("Look", null, null, null, "Bad fuser", null));
         investigate(old, new InvestigationFields("Look again", null, null, null, null, null));
@@ -440,7 +440,7 @@ abstract class AbstractSearchIT {
     private TicketView classified(String subject, String error, UUID category, UUID subcategory, List<UUID> tags) {
         Instant receivedAt = RECEIVED.plusSeconds(ticketIds.size());
         TicketView ticket = asOwner(() -> tickets.register(new RegisterTicketCommand("EV-" + word(), subject, "P5",
-                receivedAt, null, error, null, category, subcategory, tags)));
+                receivedAt, null, error, null, category, subcategory, tags, null, null)));
         ticketIds.add(ticket.id());
         return ticket;
     }
@@ -473,7 +473,7 @@ abstract class AbstractSearchIT {
 
     TicketView register(String subject, String description, Instant receivedAt) {
         TicketView ticket = asOwner(() -> tickets.register(new RegisterTicketCommand("EV-" + word(), subject, "P5",
-                receivedAt, description, null, null, null, null, null)));
+                receivedAt, description, null, null, null, null, null, null, null)));
         ticketIds.add(ticket.id());
         return ticket;
     }

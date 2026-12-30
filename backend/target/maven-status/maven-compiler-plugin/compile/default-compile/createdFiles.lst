@@ -50,6 +50,8 @@ com\itsupport\commandcenter\ticket\application\TicketAttachmentCommandService$1.
 com\itsupport\commandcenter\search\infrastructure\NativeSearch$Source.class
 com\itsupport\commandcenter\knowledge\application\command\ArticleCommands$CreateArticleCommand.class
 com\itsupport\commandcenter\ticket\domain\TicketComment.class
+com\itsupport\commandcenter\ticket\application\TextExtractionResult.class
+com\itsupport\commandcenter\ticket\application\TextExtractionService.class
 com\itsupport\commandcenter\catalog\application\CatalogQueryService.class
 com\itsupport\commandcenter\catalog\domain\Tag.class
 com\itsupport\commandcenter\importexport\application\port\UnitOfWork.class
@@ -65,6 +67,7 @@ com\itsupport\commandcenter\resolution\api\ReopeningController.class
 com\itsupport\commandcenter\shared\error\DomainRuleViolationException.class
 com\itsupport\commandcenter\ticket\api\dto\RegisterTicketRequest.class
 com\itsupport\commandcenter\resolution\api\dto\ResolutionDtos$CorrectResolutionRequest.class
+com\itsupport\commandcenter\ticket\api\dto\ExtractTextResponse.class
 com\itsupport\commandcenter\investigation\api\dto\InvestigationRequests$RecordInvestigationRequest.class
 com\itsupport\commandcenter\investigation\application\port\InvestigationContextPort.class
 com\itsupport\commandcenter\config\security\JwtSigningKeys.class
@@ -207,6 +210,7 @@ com\itsupport\commandcenter\resolution\application\command\ReopenTicketCommand.c
 com\itsupport\commandcenter\analytics\api\dto\DashboardResponse.class
 com\itsupport\commandcenter\ticket\application\TicketView.class
 com\itsupport\commandcenter\knowledge\application\ArticleViews$ArticleView.class
+com\itsupport\commandcenter\ticket\api\dto\ExtractTextRequest.class
 com\itsupport\commandcenter\analytics\application\PerformanceView$Sla.class
 com\itsupport\commandcenter\analytics\domain\ScoreComponent.class
 com\itsupport\commandcenter\investigation\api\dto\InvestigationResponses$TimeEntryResponse.class

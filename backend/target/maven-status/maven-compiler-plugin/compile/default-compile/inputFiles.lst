@@ -342,6 +342,8 @@ C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\api\dto\ArchiveRequest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\api\dto\AttachmentResponse.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\api\dto\CommentRequests.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\api\dto\ExtractTextRequest.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\api\dto\ExtractTextResponse.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\api\dto\RegisterTicketRequest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\api\dto\StatusTransitionRequest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\api\dto\TicketRequestLimits.java
@@ -364,6 +366,8 @@ C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\application\FavoriteCommandService.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\application\port\AttachmentStoragePort.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\application\query\TicketSearchQuery.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\application\TextExtractionResult.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\application\TextExtractionService.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\application\TicketAttachmentAdded.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\application\TicketAttachmentCommandService.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\ticket\application\TicketAttachmentQueryService.java

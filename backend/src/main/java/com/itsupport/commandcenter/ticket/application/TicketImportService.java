@@ -134,7 +134,7 @@ public class TicketImportService {
         UUID id = commands.register(new RegisterTicketCommand(data.easyVistaReference(), data.subject(),
                 data.priorityCode(), data.receivedAt(), null, null, data.requesterName(),
                 category == null ? null : category.categoryId(),
-                category == null ? null : category.subcategoryId(), List.of())).id();
+                category == null ? null : category.subcategoryId(), List.of(), null, null)).id();
         Ticket ticket = tickets.findById(id)
                 .orElseThrow(() -> new InvalidStateException("ticket.import.not-found", id));
         ticket.recordSource(merged(data, TicketSourceDetails.EMPTY));
@@ -149,7 +149,7 @@ public class TicketImportService {
         }
         ticket.correct(ticket.getEasyVistaReference(), data.subject(), data.priorityCode(), data.receivedAt());
         ticket.describe(ticket.getDescription(), ticket.getErrorMessage(),
-                or(data.requesterName(), ticket.getRequesterName()));
+                or(data.requesterName(), ticket.getRequesterName()), ticket.getAffectedApplication());
         if (changed.contains("category")) {
             ticket.classify(comparison.category().categoryId(), comparison.category().subcategoryId());
         }

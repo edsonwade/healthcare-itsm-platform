@@ -35,5 +35,7 @@ public record TicketView(
         Instant updatedAt,
         String updatedBy,
         long version,
-        TicketSourceView source) {
+        TicketSourceView source,
+        String affectedApplication,
+        String pastedText) {
 }

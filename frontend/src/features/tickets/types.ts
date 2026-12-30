@@ -71,6 +71,8 @@ export type Ticket = {
   updatedBy: string;
   version: number;
   source?: TicketSource | null;
+  affectedApplication: string | null;
+  pastedText: string | null;
 };
 
 /** Body of `POST /tickets`; quick registration sends only the first four fields. */
@@ -85,12 +87,28 @@ export type RegisterTicketRequest = {
   categoryId?: string;
   subcategoryId?: string;
   tagIds?: string[];
+  affectedApplication?: string;
+  pastedText?: string;
 };
 
 /** Body of `PUT /tickets/{id}`: full replacement with the version last read. */
 export type UpdateTicketRequest = Omit<RegisterTicketRequest, 'tagIds'> & {
   tagIds: string[];
   version: number;
+};
+
+/** Body of `POST /tickets/extract-text`. */
+export type ExtractTextRequest = {
+  text: string;
+};
+
+/** Response from `POST /tickets/extract-text`: proposed values, all nullable. */
+export type ExtractTextResponse = {
+  easyVistaReference: string | null;
+  requesterName: string | null;
+  affectedApplication: string | null;
+  errorMessage: string | null;
+  reportedSteps: string | null;
 };
 
 /** `GET /tickets/{id}/status-history` row; `previousStatus` is null for the registration. */
