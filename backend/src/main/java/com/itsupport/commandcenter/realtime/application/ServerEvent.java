@@ -23,6 +23,7 @@ public record ServerEvent(UUID id, String type, UUID ticketId, Map<String, Objec
     public static final String TYPE_TICKET_CREATED = "ticket.created";
     public static final String TYPE_TICKET_UPDATED = "ticket.updated";
     public static final String TYPE_TICKET_STATUS_CHANGED = "ticket.status-changed";
+    public static final String TYPE_NOTIFICATION = "notification";
 
     public ServerEvent {
         Objects.requireNonNull(id, "id");

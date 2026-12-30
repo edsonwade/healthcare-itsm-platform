@@ -223,7 +223,8 @@ class StreamApiIT {
         UUID ticketId = UUID.fromString(read(created).get("id").asText());
         createdTickets.add(ticketId);
 
-        Frame frame = stream.awaitFrame(f -> ticketId.toString().equals(f.data().path("ticketId").asText()))
+        Frame frame = stream.awaitFrame(f -> "ticket.created".equals(f.event())
+                        && ticketId.toString().equals(f.data().path("ticketId").asText()))
                 .orElseThrow(() -> new AssertionError("no event for the registered ticket"));
         assertThat(frame.event()).isEqualTo("ticket.created");
         assertThat(frame.id()).isEqualTo(frame.data().get("id").asText());
