@@ -22,5 +22,12 @@ public record AttachmentResponse(
         return new AttachmentResponse(view.id(), view.ticketId(), view.fileName(), view.contentType(),
                 view.sizeBytes(), view.sha256Checksum(), view.createdAt(), view.createdBy(),
                 view.affectedApplication(), view.screenLabel(), view.extractedText());
+
+        String createdBy) {
+
+    public static AttachmentResponse from(TicketAttachmentView view) {
+        return new AttachmentResponse(view.id(), view.ticketId(), view.fileName(), view.contentType(),
+                view.sizeBytes(), view.sha256Checksum(), view.createdAt(), view.createdBy());
+
     }
 }

@@ -210,7 +210,6 @@ export function useUpdateAttachmentMetadata(ticketId: string) {
     },
   });
 }
-
 /** Extracts proposed ticket values from pasted text (TASK-054). Nothing is saved. */
 export function useExtractText() {
   return useMutation({

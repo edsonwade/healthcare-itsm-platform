@@ -1,7 +1,9 @@
 package com.itsupport.commandcenter.ticket.api;
 
 import com.itsupport.commandcenter.ticket.api.dto.AttachmentResponse;
+
 import com.itsupport.commandcenter.ticket.api.dto.UpdateAttachmentMetadataRequest;
+
 import com.itsupport.commandcenter.ticket.application.AttachmentContent;
 import com.itsupport.commandcenter.ticket.application.AttachmentProperties;
 import com.itsupport.commandcenter.ticket.application.AttachmentTooLargeException;
@@ -12,13 +14,17 @@ import com.itsupport.commandcenter.ticket.application.command.UploadAttachmentCo
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+
 import java.util.Map;
+
 import java.util.UUID;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.CacheControl;
@@ -28,9 +34,13 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+
+import org.springframework.web.bind.annotation.PostMapping;
+
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
@@ -107,6 +117,7 @@ public class TicketAttachmentController {
         return AttachmentResponse.from(queries.attachment(ticketId, attachmentId));
     }
 
+
     @PostMapping("/{attachmentId}/extract-text")
     @Operation(summary = "Extract text from an image attachment using local OCR (TASK-056)",
             description = "Returns the proposed text; the user reviews it before confirming via PATCH.")
@@ -128,6 +139,7 @@ public class TicketAttachmentController {
         return AttachmentResponse.from(commands.updateMetadata(ticketId, attachmentId,
                 request.affectedApplication(), request.screenLabel(), request.extractedText()));
     }
+
 
     @GetMapping("/{attachmentId}/content")
     @Operation(summary = "Download an attachment", description = "Always sent as a file to save "

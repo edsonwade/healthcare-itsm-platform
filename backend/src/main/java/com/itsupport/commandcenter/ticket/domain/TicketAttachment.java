@@ -41,6 +41,7 @@ public class TicketAttachment extends CreationAuditedEntity {
     @Column(name = "sha256_checksum", nullable = false, updatable = false, length = 64)
     private String sha256Checksum;
 
+
     @Column(name = "affected_application", length = 255)
     private String affectedApplication;
 
@@ -95,6 +96,7 @@ public class TicketAttachment extends CreationAuditedEntity {
         return sha256Checksum;
     }
 
+
     public String getAffectedApplication() {
         return affectedApplication;
     }
@@ -113,4 +115,5 @@ public class TicketAttachment extends CreationAuditedEntity {
         this.screenLabel = screenLabel;
         this.extractedText = extractedText;
     }
+
 }

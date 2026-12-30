@@ -1,0 +1,8 @@
+# PostgreSQL vendor profile (primary database, ADR-003).
+# The base application.yml already reads the same variables; this profile only states the vendor.
+# Connection values come only from environment variables; no defaults for credentials.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}

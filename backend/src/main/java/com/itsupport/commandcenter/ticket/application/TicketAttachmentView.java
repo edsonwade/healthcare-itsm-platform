@@ -12,8 +12,12 @@ public record TicketAttachmentView(
         long sizeBytes,
         String sha256Checksum,
         Instant createdAt,
+
         String createdBy,
         String affectedApplication,
         String screenLabel,
         String extractedText) {
+
+        String createdBy) {
+
 }

@@ -3,11 +3,15 @@ package com.itsupport.commandcenter.ticket.application;
 import com.itsupport.commandcenter.shared.error.DomainRuleViolationException;
 import com.itsupport.commandcenter.shared.error.NotFoundException;
 import com.itsupport.commandcenter.shared.error.StorageException;
+
+
 import com.itsupport.commandcenter.shared.id.UuidGenerator;
 import com.itsupport.commandcenter.ticket.application.command.UploadAttachmentCommand;
 import com.itsupport.commandcenter.ticket.application.port.AttachmentStoragePort;
 import com.itsupport.commandcenter.ticket.application.port.AttachmentStoragePort.StoredFile;
+
 import com.itsupport.commandcenter.ticket.application.port.ImageTextExtractionPort;
+
 import com.itsupport.commandcenter.ticket.domain.AttachmentFileName;
 import com.itsupport.commandcenter.ticket.domain.AttachmentType;
 import com.itsupport.commandcenter.ticket.domain.Ticket;
@@ -16,6 +20,7 @@ import com.itsupport.commandcenter.ticket.domain.TicketAttachmentRepository;
 import com.itsupport.commandcenter.ticket.domain.TicketRepository;
 import java.io.IOException;
 import java.io.InputStream;
+
 import java.time.Clock;
 import java.time.Instant;
 import java.time.YearMonth;
@@ -49,22 +54,30 @@ public class TicketAttachmentCommandService {
 
     private static final Set<String> IMAGE_CONTENT_TYPES = Set.of("image/png", "image/jpeg");
 
+
     private final TicketRepository tickets;
     private final TicketAttachmentRepository attachments;
     private final AttachmentStoragePort storage;
     private final AttachmentProperties properties;
+
     private final ImageTextExtractionPort ocr;
+
     private final UuidGenerator ids;
     private final Clock clock;
     private final ApplicationEventPublisher events;
 
     public TicketAttachmentCommandService(TicketRepository tickets, TicketAttachmentRepository attachments,
+
             AttachmentStoragePort storage, AttachmentProperties properties, ImageTextExtractionPort ocr,
             UuidGenerator ids, Clock clock, ApplicationEventPublisher events) {
+    AttachmentStoragePort storage, AttachmentProperties properties, UuidGenerator ids, Clock clock,
+            ApplicationEventPublisher events) {
+
         this.tickets = tickets;
         this.attachments = attachments;
         this.storage = storage;
         this.properties = properties;
+
         this.ocr = ocr;
         this.ids = ids;
         this.clock = clock;
@@ -104,6 +117,7 @@ public class TicketAttachmentCommandService {
         return TicketViews.attachment(attachment);
     }
 
+
     /** Extracts text from an image attachment using local OCR (AC-4: nothing leaves the machine). */
     public String extractText(UUID ticketId, UUID attachmentId) {
         TicketAttachment attachment = findAttachment(ticketId, attachmentId);
@@ -135,7 +149,6 @@ public class TicketAttachmentCommandService {
         return attachments.findByIdAndTicketId(attachmentId, ticketId)
                 .orElseThrow(() -> NotFoundException.of("Attachment", attachmentId));
     }
-
     private AttachmentType allowedType(AttachmentFileName name) {
         Set<AttachmentType> allowed = properties.types();
         return AttachmentType.byExtension(name.extension()).filter(allowed::contains)

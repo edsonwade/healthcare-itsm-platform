@@ -142,6 +142,7 @@ export type TicketAttachment = {
   sha256Checksum: string;
   createdAt: string;
   createdBy: string;
+
   affectedApplication: string | null;
   screenLabel: string | null;
   extractedText: string | null;
@@ -152,6 +153,7 @@ export type UpdateAttachmentMetadataRequest = {
   affectedApplication: string | null;
   screenLabel: string | null;
   extractedText: string | null;
+
 };
 
 /** `GET /categories`: top-level categories with their subcategories. */

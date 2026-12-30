@@ -173,12 +173,18 @@ export const commentsFixture = (): TicketComment[] => [
   },
 ];
 
+
 export const ATTACHMENT_ID = '00000000-0000-4000-8000-0000000000a9';
 export const PHOTO_ATTACHMENT_ID = '00000000-0000-4000-8000-0000000000aa';
 
 export const attachmentsFixture = (): TicketAttachment[] => [
   {
     id: ATTACHMENT_ID,
+
+export const attachmentsFixture = (): TicketAttachment[] => [
+  {
+    id: '00000000-0000-4000-8000-0000000000a9',
+
     ticketId: TICKET_ID,
     fileName: 'vpn-client.log',
     contentType: 'text/plain',
@@ -186,6 +192,7 @@ export const attachmentsFixture = (): TicketAttachment[] => [
     sha256Checksum: 'a'.repeat(64),
     createdAt: '2026-12-15T10:06:00Z',
     createdBy: 'owner',
+
     affectedApplication: null,
     screenLabel: null,
     extractedText: null,
@@ -202,6 +209,7 @@ export const attachmentsFixture = (): TicketAttachment[] => [
     affectedApplication: null,
     screenLabel: null,
     extractedText: null,
+
   },
 ];
 
@@ -229,6 +237,7 @@ export function ticketHandlers() {
     rest.get(apiUrl('/tickets/:id/status-history'), () => HttpResponse.json(historyFixture())),
     rest.get(apiUrl('/tickets/:id/comments'), () => HttpResponse.json(commentsFixture())),
     rest.get(apiUrl('/tickets/:id/attachments'), () => HttpResponse.json(attachmentsFixture())),
+
     rest.post(apiUrl('/tickets/:id/attachments/:attachmentId/extract-text'), () =>
       HttpResponse.json({ extractedText: 'Error: Connection timeout at 10:05:23' }),
     ),
@@ -245,6 +254,7 @@ export function ticketHandlers() {
         extractedText: body.extractedText ?? null,
       });
     }),
+
     rest.post(apiUrl('/tickets/extract-text'), () =>
       HttpResponse.json({
         easyVistaReference: null,
