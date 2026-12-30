@@ -39,6 +39,7 @@ com\itsupport\commandcenter\sla\domain\BusinessTimeCalculatorTest$DaylightSaving
 com\itsupport\commandcenter\architecture\ArchitectureRules.class
 com\itsupport\commandcenter\resolution\domain\ResolutionTest.class
 com\itsupport\commandcenter\analytics\application\PerformanceTrendQueryServiceTest.class
+com\itsupport\commandcenter\realtime\application\NotificationEventListenerTest$2.class
 com\itsupport\commandcenter\ticket\api\TicketAttachmentApiIT.class
 com\itsupport\archfixture\good\ticket\application\TicketQueryService.class
 com\itsupport\commandcenter\importexport\ImportPostgresIT.class
@@ -74,6 +75,7 @@ com\itsupport\commandcenter\importexport\domain\ImportColumnTest.class
 com\itsupport\archfixture\bad\identity\application\AnalystDirectory.class
 com\itsupport\archfixture\good\ticket\domain\TicketRepository.class
 com\itsupport\commandcenter\importexport\AbstractImportIT$SignedIn.class
+com\itsupport\commandcenter\realtime\application\NotificationEventListenerTest$1.class
 com\itsupport\archfixture\good\config\FixtureWiring.class
 com\itsupport\commandcenter\analytics\application\PerformanceCalculatorTest.class
 com\itsupport\commandcenter\resolution\api\ResolutionApiIT$SignedIn.class
@@ -104,6 +106,7 @@ com\itsupport\commandcenter\analytics\AbstractPerformanceIT$TestClockConfig.clas
 com\itsupport\commandcenter\importexport\AbstractImportIT$TestClockConfig.class
 com\itsupport\commandcenter\db\MigrationPairingTest.class
 com\itsupport\commandcenter\sla\domain\BusinessTimeCalculatorTest.class
+com\itsupport\commandcenter\realtime\application\NotificationEventListenerTest.class
 com\itsupport\commandcenter\ticket\domain\TicketTest$1.class
 com\itsupport\archfixture\good\shared\ReferenceFormat.class
 com\itsupport\commandcenter\shared\web\PageResponseTest.class
@@ -149,6 +152,7 @@ com\itsupport\archfixture\bad\ticket\infrastructure\easyvista\ReferenceLookup.cl
 com\itsupport\commandcenter\identity\api\AuthApiIT$TestClockConfig.class
 com\itsupport\commandcenter\shared\persistence\JpaAuditingIT$TestClockConfig.class
 com\itsupport\commandcenter\search\domain\SearchExcerptTest.class
+com\itsupport\commandcenter\realtime\domain\NotificationTest.class
 com\itsupport\commandcenter\ticket\api\TicketApiIT.class
 com\itsupport\commandcenter\support\PostgresTestDatabase.class
 com\itsupport\commandcenter\ticket\application\CategoryNameMatcherTest.class

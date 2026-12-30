@@ -73,6 +73,7 @@ com\itsupport\commandcenter\ticket\application\AttachmentContent.class
 com\itsupport\commandcenter\sla\api\TicketSlaController.class
 com\itsupport\commandcenter\ticket\application\port\AttachmentStoragePort.class
 com\itsupport\commandcenter\config\security\PasswordChangedAuthorization.class
+com\itsupport\commandcenter\realtime\application\NotificationView.class
 com\itsupport\commandcenter\catalog\api\dto\CreateCategoryRequest.class
 com\itsupport\commandcenter\ticket\application\command\RegisterTicketCommand.class
 com\itsupport\commandcenter\audit\domain\AuditLog.class
@@ -82,6 +83,7 @@ com\itsupport\commandcenter\sla\application\SlaCalendarCommandService.class
 com\itsupport\commandcenter\ticket\application\TicketAttachmentView.class
 com\itsupport\commandcenter\analytics\application\PerformanceView$Resolution.class
 com\itsupport\commandcenter\analytics\application\PerformanceSnapshotJob$Result.class
+com\itsupport\commandcenter\realtime\application\NotificationEventListener.class
 com\itsupport\commandcenter\analytics\application\port\PerformanceReadPort$ResolvedCycle.class
 com\itsupport\commandcenter\identity\application\command\LoginCommand.class
 com\itsupport\commandcenter\investigation\application\InvestigationSessionStopped.class
@@ -173,6 +175,7 @@ com\itsupport\commandcenter\ticket\api\dto\CommentRequests.class
 com\itsupport\commandcenter\ticket\api\dto\UpdateTicketRequest.class
 com\itsupport\commandcenter\knowledge\domain\KnowledgeArticleRepository.class
 com\itsupport\commandcenter\importexport\domain\ImportChangeKind.class
+com\itsupport\commandcenter\realtime\application\NotificationQueryService.class
 com\itsupport\commandcenter\ticket\application\CategoryNameMatcher$Match.class
 com\itsupport\commandcenter\search\infrastructure\NativeSearch.class
 com\itsupport\commandcenter\resolution\domain\SlaOutcome.class
@@ -196,6 +199,7 @@ com\itsupport\commandcenter\ticket\api\dto\TicketResponses.class
 com\itsupport\commandcenter\investigation\api\InvestigationController.class
 com\itsupport\commandcenter\analytics\application\DashboardView.class
 com\itsupport\commandcenter\config\JpaConfig.class
+com\itsupport\commandcenter\realtime\application\NotificationUserPort.class
 com\itsupport\commandcenter\identity\infrastructure\JwtAccessTokenIssuer.class
 com\itsupport\commandcenter\ticket\application\TicketCreated.class
 com\itsupport\commandcenter\analytics\application\DashboardView$ResolutionSummary.class
@@ -395,6 +399,7 @@ com\itsupport\commandcenter\resolution\application\command\CorrectResolutionComm
 com\itsupport\commandcenter\ticket\domain\AttachmentFileName.class
 com\itsupport\commandcenter\shared\persistence\AuditedEntity.class
 com\itsupport\commandcenter\resolution\domain\ResolutionRepository.class
+com\itsupport\commandcenter\realtime\application\NotificationCommandService.class
 com\itsupport\commandcenter\analytics\domain\PerformanceSnapshotRepository.class
 com\itsupport\commandcenter\analytics\domain\PerformanceSnapshot$1.class
 com\itsupport\commandcenter\ticket\api\dto\TicketResponses$TicketSummaryResponse.class
@@ -408,6 +413,7 @@ com\itsupport\commandcenter\knowledge\application\command\ArticleCommands.class
 com\itsupport\commandcenter\shared\error\Messages.class
 com\itsupport\commandcenter\analytics\application\DashboardReadPort$SlaRiskRow.class
 com\itsupport\commandcenter\analytics\application\PerformanceSnapshotWriter.class
+com\itsupport\commandcenter\realtime\domain\Notification.class
 com\itsupport\commandcenter\shared\error\ConflictException.class
 com\itsupport\commandcenter\sla\application\SlaStateChange.class
 com\itsupport\commandcenter\ticket\application\TicketImportData.class
@@ -491,9 +497,11 @@ com\itsupport\commandcenter\identity\application\SecurityEvent.class
 com\itsupport\commandcenter\investigation\application\InvestigationViews$SessionView.class
 com\itsupport\commandcenter\search\domain\SearchText$Alternative.class
 com\itsupport\commandcenter\investigation\api\dto\InvestigationResponses$SessionResponse.class
+com\itsupport\commandcenter\realtime\infrastructure\JdbcNotificationUserAdapter.class
 com\itsupport\commandcenter\search\application\port\SimilarTicketsPort.class
 com\itsupport\commandcenter\sla\domain\SlaDeadlineCalculator.class
 com\itsupport\commandcenter\investigation\domain\InvestigationText.class
+com\itsupport\commandcenter\realtime\domain\NotificationRepository.class
 com\itsupport\commandcenter\search\api\SimilarTicketsController.class
 com\itsupport\commandcenter\importexport\application\ImportTable$Record.class
 com\itsupport\commandcenter\analytics\infrastructure\PerformanceReadAdapter.class
@@ -505,6 +513,7 @@ com\itsupport\commandcenter\knowledge\api\dto\ArticleDtos$RelatedTicketResponse.
 com\itsupport\commandcenter\ticket\application\query\TicketSearchQuery.class
 com\itsupport\commandcenter\resolution\application\ResolutionViews.class
 com\itsupport\commandcenter\ticket\domain\EasyVistaReference.class
+com\itsupport\commandcenter\realtime\api\dto\UnreadCountResponse.class
 com\itsupport\commandcenter\analytics\domain\PriorityWeights.class
 com\itsupport\commandcenter\analytics\application\port\PerformanceReadPort.class
 com\itsupport\commandcenter\identity\application\AuthProperties$Lockout.class
@@ -518,6 +527,7 @@ com\itsupport\commandcenter\investigation\application\InvestigationViews.class
 com\itsupport\commandcenter\ticket\application\TicketAttachmentAdded.class
 com\itsupport\commandcenter\analytics\application\DashboardReadPort$ScoreSnapshotRow.class
 com\itsupport\commandcenter\identity\api\dto\CurrentUserResponse.class
+com\itsupport\commandcenter\realtime\api\dto\NotificationResponse.class
 com\itsupport\commandcenter\ticket\domain\AttachmentType$Signature$5.class
 com\itsupport\commandcenter\shared\error\StorageException.class
 com\itsupport\commandcenter\ticket\application\TicketExportRow.class
@@ -530,6 +540,7 @@ com\itsupport\commandcenter\importexport\application\ImportConfirmService.class
 com\itsupport\commandcenter\ticket\domain\AttachmentType$Signature$2.class
 com\itsupport\commandcenter\audit\infrastructure\RequestClientAddressAdapter.class
 com\itsupport\commandcenter\knowledge\api\dto\ArticleDtos$UpdateArticleRequest.class
+com\itsupport\commandcenter\realtime\api\NotificationController.class
 com\itsupport\commandcenter\catalog\application\PriorityView.class
 com\itsupport\commandcenter\identity\application\command\LogoutCommand.class
 com\itsupport\commandcenter\knowledge\application\query\ArticleSearchQuery.class
@@ -557,6 +568,7 @@ com\itsupport\commandcenter\identity\application\SecurityEvent$Type.class
 com\itsupport\commandcenter\importexport\api\dto\MapStatusesRequest.class
 com\itsupport\commandcenter\sla\api\SlaCalendarController.class
 com\itsupport\commandcenter\catalog\api\dto\CategoryResponse.class
+com\itsupport\commandcenter\realtime\domain\NotificationType.class
 com\itsupport\commandcenter\config\OpenApiConfig.class
 com\itsupport\commandcenter\identity\api\dto\ChangePasswordRequest.class
 com\itsupport\commandcenter\importexport\application\ImportPreviewService.class
