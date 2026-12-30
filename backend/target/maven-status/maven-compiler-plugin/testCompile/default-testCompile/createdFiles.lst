@@ -115,6 +115,7 @@ com\itsupport\commandcenter\audit\domain\AuditLogTest.class
 com\itsupport\commandcenter\sla\domain\SlaStateEvaluatorTest.class
 com\itsupport\commandcenter\investigation\domain\TicketTimeEntryTest.class
 com\itsupport\commandcenter\investigation\domain\InvestigationTest.class
+com\itsupport\commandcenter\ticket\application\TextExtractionServiceTest.class
 com\itsupport\commandcenter\ticket\domain\AttachmentTypeTest.class
 com\itsupport\commandcenter\analytics\api\DashboardApiIT.class
 com\itsupport\commandcenter\architecture\ArchitectureRules$2.class

@@ -18,12 +18,14 @@ public record RegisterTicketCommand(
         String requesterName,
         UUID categoryId,
         UUID subcategoryId,
-        List<UUID> tagIds) {
+        List<UUID> tagIds,
+        String affectedApplication,
+        String pastedText) {
 
     /** Quick registration: reference, subject, priority and received time only. */
     public static RegisterTicketCommand quick(String easyVistaReference, String subject, String priorityCode,
             Instant receivedAt) {
         return new RegisterTicketCommand(easyVistaReference, subject, priorityCode, receivedAt,
-                null, null, null, null, null, List.of());
+                null, null, null, null, null, List.of(), null, null);
     }
 }

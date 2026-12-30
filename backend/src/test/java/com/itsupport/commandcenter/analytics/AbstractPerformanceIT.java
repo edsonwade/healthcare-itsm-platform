@@ -345,7 +345,7 @@ abstract class AbstractPerformanceIT {
     private UUID register(String subject, String priority, String at) {
         clock.set(Instant.parse(at));
         UUID id = tickets.register(new RegisterTicketCommand("EV-" + UUID.randomUUID().toString().substring(0, 13),
-                subject, priority, Instant.parse(at), null, null, null, categoryId, null, List.of())).id();
+                subject, priority, Instant.parse(at), null, null, null, categoryId, null, List.of(), null, null)).id();
         ticketIds.add(id);
         return id;
     }

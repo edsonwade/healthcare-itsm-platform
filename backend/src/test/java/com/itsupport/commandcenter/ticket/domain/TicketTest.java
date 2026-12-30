@@ -67,7 +67,7 @@ class TicketTest {
         UUID category = UUID.randomUUID();
         UUID subcategory = UUID.randomUUID();
 
-        ticket.describe("  Users cannot connect  ", " ", null);
+        ticket.describe("  Users cannot connect  ", " ", null, null);
         ticket.classify(category, subcategory);
 
         assertThat(ticket.getDescription()).isEqualTo("Users cannot connect");
@@ -75,7 +75,7 @@ class TicketTest {
         assertThat(ticket.getCategoryId()).isEqualTo(category);
         assertThat(ticket.getSubcategoryId()).isEqualTo(subcategory);
         assertThatThrownBy(() -> ticket.classify(null, subcategory)).isInstanceOf(DomainRuleViolationException.class);
-        assertThatThrownBy(() -> ticket.describe(null, null, "x".repeat(151)))
+        assertThatThrownBy(() -> ticket.describe(null, null, "x".repeat(151), null))
                 .isInstanceOf(DomainRuleViolationException.class);
     }
 
@@ -248,7 +248,7 @@ class TicketTest {
         assertThatThrownBy(() -> ticket.correct(reference, "s", "P2", RECEIVED))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("The ticket is archived. Unarchive it before changing it.");
-        assertThatThrownBy(() -> ticket.describe("d", null, null)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> ticket.describe("d", null, null, null)).isInstanceOf(ConflictException.class);
         assertThatThrownBy(() -> ticket.classify(null, null)).isInstanceOf(ConflictException.class);
         assertThat(ticket.getSubject()).isEqualTo("New subject");
     }

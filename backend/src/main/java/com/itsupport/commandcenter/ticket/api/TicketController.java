@@ -3,6 +3,8 @@ package com.itsupport.commandcenter.ticket.api;
 import com.itsupport.commandcenter.shared.error.InvalidRequestException;
 import com.itsupport.commandcenter.shared.web.PageResponse;
 import com.itsupport.commandcenter.ticket.api.dto.ArchiveRequest;
+import com.itsupport.commandcenter.ticket.api.dto.ExtractTextRequest;
+import com.itsupport.commandcenter.ticket.api.dto.ExtractTextResponse;
 import com.itsupport.commandcenter.ticket.api.dto.RegisterTicketRequest;
 import com.itsupport.commandcenter.ticket.api.dto.StatusTransitionRequest;
 import com.itsupport.commandcenter.ticket.api.dto.TicketResponses.StatusHistoryResponse;
@@ -10,6 +12,7 @@ import com.itsupport.commandcenter.ticket.api.dto.TicketResponses.TicketResponse
 import com.itsupport.commandcenter.ticket.api.dto.TicketResponses.TicketSummaryResponse;
 import com.itsupport.commandcenter.ticket.api.dto.UpdateTicketRequest;
 import com.itsupport.commandcenter.ticket.application.FavoriteCommandService;
+import com.itsupport.commandcenter.ticket.application.TextExtractionService;
 import com.itsupport.commandcenter.ticket.application.TicketCommandService;
 import com.itsupport.commandcenter.ticket.application.TicketQueryService;
 import com.itsupport.commandcenter.ticket.application.query.TicketSearchQuery;
@@ -56,12 +59,14 @@ public class TicketController {
     private final TicketQueryService queries;
     private final TicketCommandService commands;
     private final FavoriteCommandService favorites;
+    private final TextExtractionService extraction;
 
     public TicketController(TicketQueryService queries, TicketCommandService commands,
-            FavoriteCommandService favorites) {
+            FavoriteCommandService favorites, TextExtractionService extraction) {
         this.queries = queries;
         this.commands = commands;
         this.favorites = favorites;
+        this.extraction = extraction;
     }
 
     @GetMapping
@@ -105,6 +110,16 @@ public class TicketController {
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id())
                 .toUri();
         return ResponseEntity.created(location).body(created);
+    }
+
+    @PostMapping("/extract-text")
+    @Operation(summary = "Extract proposed ticket values from pasted text",
+            description = "Fixed local rules (regex). Every field that the patterns do not match is null. "
+                    + "Nothing is saved; the user reviews and confirms (TASK-054).")
+    @ApiResponse(responseCode = "200", description = "Proposed values")
+    @ApiResponse(responseCode = "400", description = "No text")
+    public ExtractTextResponse extractText(@Valid @RequestBody ExtractTextRequest request) {
+        return ExtractTextResponse.from(extraction.extract(request.text()));
     }
 
     @GetMapping("/{id}")

@@ -25,10 +25,13 @@ public record UpdateTicketRequest(
         UUID categoryId,
         UUID subcategoryId,
         @Size(max = TicketRequestLimits.TAGS_MAX) List<@NotNull UUID> tagIds,
-        @NotNull @PositiveOrZero Long version) {
+        @NotNull @PositiveOrZero Long version,
+        @Size(max = 255) String affectedApplication,
+        @Size(max = TicketRequestLimits.TEXT_MAX) String pastedText) {
 
     public UpdateTicketCommand toCommand(UUID ticketId) {
         return new UpdateTicketCommand(ticketId, version, easyVistaReference, subject, priorityCode, receivedAt,
-                description, errorMessage, requesterName, categoryId, subcategoryId, tagIds);
+                description, errorMessage, requesterName, categoryId, subcategoryId, tagIds, affectedApplication,
+                pastedText);
     }
 }

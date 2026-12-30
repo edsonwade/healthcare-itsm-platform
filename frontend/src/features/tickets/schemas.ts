@@ -181,6 +181,8 @@ export const ticketFormSchema = z
     categoryId: z.string(),
     subcategoryId: z.string(),
     tagIds: z.array(z.string()).max(TAGS_MAX, `Choose at most ${TAGS_MAX} tags.`),
+    affectedApplication: optionalText(255, 'The affected application'),
+    pastedText: optionalText(TEXT_MAX, 'The pasted text'),
   })
   .refine((values) => values.subcategoryId === '' || values.categoryId !== '', {
     path: ['subcategoryId'],
@@ -201,6 +203,8 @@ export const TICKET_FORM_FIELDS = [
   'categoryId',
   'subcategoryId',
   'tagIds',
+  'affectedApplication',
+  'pastedText',
 ] as const satisfies readonly (keyof TicketFormValues)[];
 
 export function emptyFormValues(now: Date, timeZone: string): TicketFormValues {
@@ -215,6 +219,8 @@ export function emptyFormValues(now: Date, timeZone: string): TicketFormValues {
     categoryId: '',
     subcategoryId: '',
     tagIds: [],
+    affectedApplication: '',
+    pastedText: '',
   };
 }
 
@@ -230,6 +236,8 @@ export function ticketToFormValues(ticket: Ticket, timeZone: string): TicketForm
     categoryId: ticket.categoryId ?? '',
     subcategoryId: ticket.subcategoryId ?? '',
     tagIds: [...ticket.tagIds],
+    affectedApplication: ticket.affectedApplication ?? '',
+    pastedText: ticket.pastedText ?? '',
   };
 }
 
@@ -253,6 +261,8 @@ export function toRegisterRequest(
     requesterName: blankToUndefined(values.requesterName.trim()),
     categoryId: blankToUndefined(values.categoryId),
     subcategoryId: blankToUndefined(values.subcategoryId),
+    affectedApplication: blankToUndefined(values.affectedApplication),
+    pastedText: blankToUndefined(values.pastedText),
   };
   for (const [key, value] of Object.entries(optional) as [
     keyof typeof optional,

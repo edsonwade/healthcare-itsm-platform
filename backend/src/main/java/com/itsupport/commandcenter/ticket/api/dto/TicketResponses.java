@@ -21,7 +21,7 @@ public final class TicketResponses {
             String status, List<String> allowedTargets, Instant receivedAt, Instant firstResponseAt,
             Instant investigationAt, Instant resolvedAt, Instant archivedAt, String statusBeforeArchive,
             List<UUID> tagIds, boolean favorite, Instant createdAt, String createdBy, Instant updatedAt,
-            String updatedBy, long version, TicketSourceView source) {
+            String updatedBy, long version, TicketSourceView source, String affectedApplication, String pastedText) {
 
         public static TicketResponse from(TicketView view) {
             return new TicketResponse(view.id(), view.easyVistaReference(), view.subject(), view.description(),
@@ -29,7 +29,8 @@ public final class TicketResponses {
                     view.priorityCode(), view.status(), view.allowedTargets(), view.receivedAt(),
                     view.firstResponseAt(), view.investigationAt(), view.resolvedAt(), view.archivedAt(),
                     view.statusBeforeArchive(), view.tagIds(), view.favorite(), view.createdAt(), view.createdBy(),
-                    view.updatedAt(), view.updatedBy(), view.version(), view.source());
+                    view.updatedAt(), view.updatedBy(), view.version(), view.source(), view.affectedApplication(),
+                    view.pastedText());
         }
     }
 

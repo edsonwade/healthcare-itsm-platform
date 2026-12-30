@@ -85,7 +85,8 @@ public class TicketCommandService {
         StatusChange registration = change(null, null);
         Ticket ticket = Ticket.register(ids.next(), reference, command.subject(), command.priorityCode(),
                 command.receivedAt(), registration);
-        ticket.describe(command.description(), command.errorMessage(), command.requesterName());
+        ticket.describe(command.description(), command.errorMessage(), command.requesterName(), command.affectedApplication());
+        ticket.recordPastedText(command.pastedText());
         ticket.classify(command.categoryId(), command.subcategoryId());
         Ticket saved = tickets.saveAndFlush(ticket);
         replaceTags(saved.getId(), tagIds);
@@ -111,7 +112,8 @@ public class TicketCommandService {
         catalog.requireValidClassification(command.categoryId(), command.subcategoryId());
         Set<UUID> tagIds = requireKnownTags(command.tagIds());
         ticket.correct(reference, command.subject(), command.priorityCode(), command.receivedAt());
-        ticket.describe(command.description(), command.errorMessage(), command.requesterName());
+        ticket.describe(command.description(), command.errorMessage(), command.requesterName(), command.affectedApplication());
+        ticket.recordPastedText(command.pastedText());
         ticket.classify(command.categoryId(), command.subcategoryId());
         replaceTags(ticket.getId(), tagIds);
         tickets.flush();

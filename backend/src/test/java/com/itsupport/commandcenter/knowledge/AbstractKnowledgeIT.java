@@ -256,7 +256,7 @@ abstract class AbstractKnowledgeIT {
     private TicketView register() {
         TicketView ticket = asOwner(() -> tickets.register(new RegisterTicketCommand("EV-KB-" + word().substring(0, 8),
                 "VPN drops", "P5", Instant.now().minusSeconds(600).truncatedTo(ChronoUnit.MICROS), "The VPN drops",
-                "Error 809", null, null, null, null)));
+                "Error 809", null, null, null, null, null, null)));
         ticketIds.add(ticket.id());
         return ticket;
     }

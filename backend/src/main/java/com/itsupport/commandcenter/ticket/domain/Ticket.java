@@ -120,6 +120,13 @@ public class Ticket extends AuditedEntity {
     @Column(name = "additional_info")
     private String additionalInfo;
 
+    @Column(name = "affected_application", length = 255)
+    private String affectedApplication;
+
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    @Column(name = "pasted_text")
+    private String pastedText;
+
     @OneToMany(cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
     @JoinColumn(name = "ticket_id", nullable = false, updatable = false)
     @OrderBy("changedAt ASC, id ASC")
@@ -169,12 +176,21 @@ public class Ticket extends AuditedEntity {
         }
     }
 
+    public static final int AFFECTED_APP_MAX = 255;
+
     /** Replaces the free-text details; blank values are stored as null. */
-    public void describe(String description, String errorMessage, String requesterName) {
+    public void describe(String description, String errorMessage, String requesterName, String affectedApplication) {
         requireEditable();
         this.description = optionalText(description, Integer.MAX_VALUE, "description");
         this.errorMessage = optionalText(errorMessage, Integer.MAX_VALUE, "error message");
         this.requesterName = optionalText(requesterName, REQUESTER_MAX, "requester name");
+        this.affectedApplication = optionalText(affectedApplication, AFFECTED_APP_MAX, "affected application");
+    }
+
+    /** Keeps the original pasted text; blank values are stored as null. */
+    public void recordPastedText(String text) {
+        requireEditable();
+        this.pastedText = optionalText(text, Integer.MAX_VALUE, "pasted text");
     }
 
     /**
@@ -354,6 +370,14 @@ public class Ticket extends AuditedEntity {
 
     public TicketStatus getStatusBeforeArchive() {
         return statusBeforeArchive;
+    }
+
+    public String getAffectedApplication() {
+        return affectedApplication;
+    }
+
+    public String getPastedText() {
+        return pastedText;
     }
 
     /** What the EasyVista list says about the ticket; every value is null until an import brings it. */

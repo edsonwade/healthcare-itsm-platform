@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { RefreshCw } from 'lucide-react';
+import { ClipboardPaste, RefreshCw } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { PRIORITY_META } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { tr } from '@/lib/i18n';
+import { useExtractText } from '../api';
 import {
   PRIORITY_CODES,
   TAGS_MAX,
@@ -54,6 +55,7 @@ export function TicketForm({
 }: TicketFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
+  const extractText = useExtractText();
   const {
     register,
     handleSubmit,
@@ -84,7 +86,21 @@ export function TicketForm({
     }
   });
 
+  const pastedTextValue = useWatch({ control, name: 'pastedText' });
   const full = variant === 'full';
+
+  const handleExtract = async () => {
+    const text = pastedTextValue.trim();
+    if (text === '') return;
+    const result = await extractText.mutateAsync({ text });
+    if (result.easyVistaReference !== null)
+      setValue('easyVistaReference', result.easyVistaReference);
+    if (result.requesterName !== null) setValue('requesterName', result.requesterName);
+    if (result.affectedApplication !== null)
+      setValue('affectedApplication', result.affectedApplication);
+    if (result.errorMessage !== null) setValue('errorMessage', result.errorMessage);
+    if (result.reportedSteps !== null) setValue('description', result.reportedSteps);
+  };
 
   return (
     <form
@@ -151,6 +167,14 @@ export function TicketForm({
             {...register('requesterName')}
           />
         ) : null}
+        {full ? (
+          <InputField
+            label="Affected application"
+            autoComplete="off"
+            error={errors.affectedApplication?.message}
+            {...register('affectedApplication')}
+          />
+        ) : null}
       </div>
 
       {full ? (
@@ -202,6 +226,44 @@ export function TicketForm({
             error={errors.errorMessage?.message}
             {...register('errorMessage')}
           />
+          <fieldset className="flex flex-col gap-2 rounded-lg border border-border p-4">
+            <legend className="px-1 text-sm font-medium text-foreground">
+              {tr('Paste ticket text')}
+            </legend>
+            <p className="text-xs text-muted-foreground">
+              {tr(
+                'Paste the ticket text below and click Extract to fill the form with the proposed values. Review and correct them before saving.',
+              )}
+            </p>
+            <TextAreaField
+              label="Pasted text"
+              rows={6}
+              error={errors.pastedText?.message}
+              {...register('pastedText')}
+            />
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={pastedTextValue.trim() === '' || extractText.isPending}
+                onClick={() => void handleExtract()}
+              >
+                <ClipboardPaste aria-hidden="true" className="size-4" />
+                {extractText.isPending ? tr('Extracting…') : tr('Extract')}
+              </Button>
+              {extractText.isError ? (
+                <span className="text-xs text-destructive">
+                  {tr('Extraction failed. Try again.')}
+                </span>
+              ) : null}
+              {extractText.isSuccess ? (
+                <span className="text-xs text-muted-foreground">
+                  {tr('Fields filled. Review them before saving.')}
+                </span>
+              ) : null}
+            </div>
+          </fieldset>
           {tags !== undefined && tags.length > 0 ? (
             <fieldset
               className="flex flex-col gap-2"

@@ -23,10 +23,12 @@ public record RegisterTicketRequest(
         @Size(max = 150) String requesterName,
         UUID categoryId,
         UUID subcategoryId,
-        @Size(max = TicketRequestLimits.TAGS_MAX) List<@NotNull UUID> tagIds) {
+        @Size(max = TicketRequestLimits.TAGS_MAX) List<@NotNull UUID> tagIds,
+        @Size(max = 255) String affectedApplication,
+        @Size(max = TicketRequestLimits.TEXT_MAX) String pastedText) {
 
     public RegisterTicketCommand toCommand() {
         return new RegisterTicketCommand(easyVistaReference, subject, priorityCode, receivedAt, description,
-                errorMessage, requesterName, categoryId, subcategoryId, tagIds);
+                errorMessage, requesterName, categoryId, subcategoryId, tagIds, affectedApplication, pastedText);
     }
 }
