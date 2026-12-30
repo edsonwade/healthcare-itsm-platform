@@ -32,7 +32,12 @@ final class TicketViews {
     static TicketAttachmentView attachment(TicketAttachment attachment) {
         return new TicketAttachmentView(attachment.getId(), attachment.getTicketId(), attachment.getOriginalName(),
                 attachment.getContentType(), attachment.getSizeBytes(), attachment.getSha256Checksum(),
+
+                attachment.getCreatedAt(), attachment.getCreatedBy(), attachment.getAffectedApplication(),
+                attachment.getScreenLabel(), attachment.getExtractedText());
+
                 attachment.getCreatedAt(), attachment.getCreatedBy());
+
     }
 
     private static long version(Long version) {

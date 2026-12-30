@@ -50,7 +50,11 @@ abstract class AbstractMigrationIT {
     static final List<String> FULL_TEXT_INDEXES =
             List.of("ix_tickets_search", "ix_investigations_search", "ix_resolutions_search", "ix_ka_search");
 
+
+    static final int LATEST_VERSION = 15;
+
     static final int LATEST_VERSION = 14;
+
 
     /** Words of a ticket, an investigation and a resolution stored before V10. */
     private static final String TICKET_WORD_BEFORE_V10 = randomWord();

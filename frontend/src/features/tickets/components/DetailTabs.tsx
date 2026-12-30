@@ -1,4 +1,8 @@
+
+import { ArrowRight, FileText, History, Image, MessageSquare, Paperclip } from 'lucide-react';
+
 import { ArrowRight, FileText, History, MessageSquare, Paperclip } from 'lucide-react';
+
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { EmptyState, ErrorState, LoadingSkeleton, StatusBadge } from '@/components/common';
 import { Button } from '@/components/ui/button';
@@ -18,6 +22,10 @@ import type { Tag, Ticket } from '../types';
 import { AttachmentUpload } from './AttachmentUpload';
 import { TextAreaField } from './fields';
 import { MarkdownPreview } from './MarkdownPreview';
+
+import { isPhotoAttachment } from '../photoUtils';
+import { PhotoViewer } from './PhotoViewer';
+
 
 /*
  * Detail tab panels (FRONTEND_ARCHITECTURE.md: overview, status history, comments, attachments).
@@ -257,6 +265,11 @@ export function AttachmentsTab({ ticketId, timeZone }: { ticketId: string; timeZ
   const upload = useUploadAttachment(ticketId);
   const canWrite = useCanWrite();
 
+  const [viewingId, setViewingId] = useState<string | null>(null);
+
+  const viewingAttachment = attachments.data?.find((a) => a.id === viewingId) ?? null;
+
+
   return (
     <div className="flex flex-col gap-4">
       {canWrite ? (
@@ -280,16 +293,54 @@ export function AttachmentsTab({ ticketId, timeZone }: { ticketId: string; timeZ
         <ul className="flex flex-col gap-2" aria-label={tr('Attachments')}>
           {attachments.data.map((file) => (
             <li key={file.id} className="glass-panel flex flex-wrap items-center gap-3 p-3">
+
+              {isPhotoAttachment(file) ? (
+                <Image aria-hidden="true" className="size-4 text-muted-foreground" />
+              ) : (
+                <FileText aria-hidden="true" className="size-4 text-muted-foreground" />
+              )}
+              {isPhotoAttachment(file) ? (
+                <button
+                  type="button"
+                  onClick={() => setViewingId(file.id === viewingId ? null : file.id)}
+                  className="font-mono text-sm text-accent-foreground underline hover:no-underline"
+                >
+                  {file.fileName}
+                </button>
+              ) : (
+                <span className="font-mono text-sm text-foreground">{file.fileName}</span>
+              )}
+
               <FileText aria-hidden="true" className="size-4 text-muted-foreground" />
               <span className="font-mono text-sm text-foreground">{file.fileName}</span>
+
               <span className="text-xs text-muted-foreground">
                 {formatFileSize(file.sizeBytes)} · {file.createdBy} ·{' '}
                 <When iso={file.createdAt} timeZone={timeZone} />
               </span>
+
+              {isPhotoAttachment(file) && file.affectedApplication ? (
+                <span className="text-xs text-muted-foreground">
+                  · {file.affectedApplication}
+                  {file.screenLabel ? ` / ${file.screenLabel}` : ''}
+                </span>
+              ) : null}
+
             </li>
           ))}
         </ul>
       )}
+
+      {viewingAttachment !== null ? (
+        <PhotoViewer
+          ticketId={ticketId}
+          attachment={viewingAttachment}
+          imageUrl={`/api/v1/tickets/${encodeURIComponent(ticketId)}/attachments/${encodeURIComponent(viewingAttachment.id)}/content`}
+          canWrite={canWrite}
+          onClose={() => setViewingId(null)}
+        />
+      ) : null}
+
     </div>
   );
 }

@@ -41,6 +41,16 @@ public class TicketAttachment extends CreationAuditedEntity {
     @Column(name = "sha256_checksum", nullable = false, updatable = false, length = 64)
     private String sha256Checksum;
 
+
+    @Column(name = "affected_application", length = 255)
+    private String affectedApplication;
+
+    @Column(name = "screen_label", length = 255)
+    private String screenLabel;
+
+    @Column(name = "extracted_text")
+    private String extractedText;
+
     /** For JPA only. */
     protected TicketAttachment() {
     }
@@ -85,4 +95,25 @@ public class TicketAttachment extends CreationAuditedEntity {
     public String getSha256Checksum() {
         return sha256Checksum;
     }
+
+
+    public String getAffectedApplication() {
+        return affectedApplication;
+    }
+
+    public String getScreenLabel() {
+        return screenLabel;
+    }
+
+    public String getExtractedText() {
+        return extractedText;
+    }
+
+    /** Records the application, screen and confirmed extracted text for a photo attachment. */
+    public void recordPhotoMetadata(String affectedApplication, String screenLabel, String extractedText) {
+        this.affectedApplication = affectedApplication;
+        this.screenLabel = screenLabel;
+        this.extractedText = extractedText;
+    }
+
 }

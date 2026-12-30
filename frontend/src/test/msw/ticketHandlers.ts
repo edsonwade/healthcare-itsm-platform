@@ -173,9 +173,18 @@ export const commentsFixture = (): TicketComment[] => [
   },
 ];
 
+
+export const ATTACHMENT_ID = '00000000-0000-4000-8000-0000000000a9';
+export const PHOTO_ATTACHMENT_ID = '00000000-0000-4000-8000-0000000000aa';
+
+export const attachmentsFixture = (): TicketAttachment[] => [
+  {
+    id: ATTACHMENT_ID,
+
 export const attachmentsFixture = (): TicketAttachment[] => [
   {
     id: '00000000-0000-4000-8000-0000000000a9',
+
     ticketId: TICKET_ID,
     fileName: 'vpn-client.log',
     contentType: 'text/plain',
@@ -183,6 +192,24 @@ export const attachmentsFixture = (): TicketAttachment[] => [
     sha256Checksum: 'a'.repeat(64),
     createdAt: '2026-12-15T10:06:00Z',
     createdBy: 'owner',
+
+    affectedApplication: null,
+    screenLabel: null,
+    extractedText: null,
+  },
+  {
+    id: PHOTO_ATTACHMENT_ID,
+    ticketId: TICKET_ID,
+    fileName: 'error-screenshot.png',
+    contentType: 'image/png',
+    sizeBytes: 150_000,
+    sha256Checksum: 'b'.repeat(64),
+    createdAt: '2026-12-15T10:07:00Z',
+    createdBy: 'owner',
+    affectedApplication: null,
+    screenLabel: null,
+    extractedText: null,
+
   },
 ];
 
@@ -210,6 +237,24 @@ export function ticketHandlers() {
     rest.get(apiUrl('/tickets/:id/status-history'), () => HttpResponse.json(historyFixture())),
     rest.get(apiUrl('/tickets/:id/comments'), () => HttpResponse.json(commentsFixture())),
     rest.get(apiUrl('/tickets/:id/attachments'), () => HttpResponse.json(attachmentsFixture())),
+
+    rest.post(apiUrl('/tickets/:id/attachments/:attachmentId/extract-text'), () =>
+      HttpResponse.json({ extractedText: 'Error: Connection timeout at 10:05:23' }),
+    ),
+    rest.patch(apiUrl('/tickets/:id/attachments/:attachmentId'), async ({ request, params }) => {
+      const body = (await request.json()) as Record<string, unknown>;
+      const attachment = attachmentsFixture().find((a) => a.id === params.attachmentId);
+      if (!attachment) {
+        return problem(404, 'Attachment not found.');
+      }
+      return HttpResponse.json({
+        ...attachment,
+        affectedApplication: body.affectedApplication ?? null,
+        screenLabel: body.screenLabel ?? null,
+        extractedText: body.extractedText ?? null,
+      });
+    }),
+
     rest.post(apiUrl('/tickets/extract-text'), () =>
       HttpResponse.json({
         easyVistaReference: null,

@@ -2,16 +2,25 @@ package com.itsupport.commandcenter.ticket.application;
 
 import com.itsupport.commandcenter.shared.error.DomainRuleViolationException;
 import com.itsupport.commandcenter.shared.error.NotFoundException;
+import com.itsupport.commandcenter.shared.error.StorageException;
+
+
 import com.itsupport.commandcenter.shared.id.UuidGenerator;
 import com.itsupport.commandcenter.ticket.application.command.UploadAttachmentCommand;
 import com.itsupport.commandcenter.ticket.application.port.AttachmentStoragePort;
 import com.itsupport.commandcenter.ticket.application.port.AttachmentStoragePort.StoredFile;
+
+import com.itsupport.commandcenter.ticket.application.port.ImageTextExtractionPort;
+
 import com.itsupport.commandcenter.ticket.domain.AttachmentFileName;
 import com.itsupport.commandcenter.ticket.domain.AttachmentType;
 import com.itsupport.commandcenter.ticket.domain.Ticket;
 import com.itsupport.commandcenter.ticket.domain.TicketAttachment;
 import com.itsupport.commandcenter.ticket.domain.TicketAttachmentRepository;
 import com.itsupport.commandcenter.ticket.domain.TicketRepository;
+import java.io.IOException;
+import java.io.InputStream;
+
 import java.time.Clock;
 import java.time.Instant;
 import java.time.YearMonth;
@@ -43,21 +52,33 @@ public class TicketAttachmentCommandService {
     /** Entries read from an Office file's ZIP directory; a genuine document has far fewer. */
     static final int ZIP_ENTRY_LIMIT = 10_000;
 
+    private static final Set<String> IMAGE_CONTENT_TYPES = Set.of("image/png", "image/jpeg");
+
+
     private final TicketRepository tickets;
     private final TicketAttachmentRepository attachments;
     private final AttachmentStoragePort storage;
     private final AttachmentProperties properties;
+
+    private final ImageTextExtractionPort ocr;
+
     private final UuidGenerator ids;
     private final Clock clock;
     private final ApplicationEventPublisher events;
 
     public TicketAttachmentCommandService(TicketRepository tickets, TicketAttachmentRepository attachments,
-            AttachmentStoragePort storage, AttachmentProperties properties, UuidGenerator ids, Clock clock,
+
+            AttachmentStoragePort storage, AttachmentProperties properties, ImageTextExtractionPort ocr,
+            UuidGenerator ids, Clock clock, ApplicationEventPublisher events) {
+    AttachmentStoragePort storage, AttachmentProperties properties, UuidGenerator ids, Clock clock,
             ApplicationEventPublisher events) {
+
         this.tickets = tickets;
         this.attachments = attachments;
         this.storage = storage;
         this.properties = properties;
+
+        this.ocr = ocr;
         this.ids = ids;
         this.clock = clock;
         this.events = events;
@@ -96,6 +117,38 @@ public class TicketAttachmentCommandService {
         return TicketViews.attachment(attachment);
     }
 
+
+    /** Extracts text from an image attachment using local OCR (AC-4: nothing leaves the machine). */
+    public String extractText(UUID ticketId, UUID attachmentId) {
+        TicketAttachment attachment = findAttachment(ticketId, attachmentId);
+        if (!IMAGE_CONTENT_TYPES.contains(attachment.getContentType())) {
+            throw new DomainRuleViolationException("attachment.ocr.not-image");
+        }
+        if (!ocr.isAvailable()) {
+            throw new DomainRuleViolationException("attachment.ocr.unavailable");
+        }
+        try (InputStream stream = storage.open(attachment.getStorageKey())) {
+            return ocr.extractText(stream);
+        } catch (IOException e) {
+            throw new StorageException(e, "attachment.read.failed");
+        }
+    }
+
+    /** Saves the confirmed application, screen and extracted text on a photo attachment (AC-2, AC-3). */
+    public TicketAttachmentView updateMetadata(UUID ticketId, UUID attachmentId, String affectedApplication,
+            String screenLabel, String extractedText) {
+        Ticket ticket = tickets.findById(ticketId)
+                .orElseThrow(() -> NotFoundException.of("Ticket", ticketId));
+        ticket.requireEditable();
+        TicketAttachment attachment = findAttachment(ticketId, attachmentId);
+        attachment.recordPhotoMetadata(affectedApplication, screenLabel, extractedText);
+        return TicketViews.attachment(attachments.saveAndFlush(attachment));
+    }
+
+    private TicketAttachment findAttachment(UUID ticketId, UUID attachmentId) {
+        return attachments.findByIdAndTicketId(attachmentId, ticketId)
+                .orElseThrow(() -> NotFoundException.of("Attachment", attachmentId));
+    }
     private AttachmentType allowedType(AttachmentFileName name) {
         Set<AttachmentType> allowed = properties.types();
         return AttachmentType.byExtension(name.extension()).filter(allowed::contains)
