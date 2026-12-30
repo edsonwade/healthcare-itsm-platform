@@ -142,6 +142,16 @@ export type TicketAttachment = {
   sha256Checksum: string;
   createdAt: string;
   createdBy: string;
+  affectedApplication: string | null;
+  screenLabel: string | null;
+  extractedText: string | null;
+};
+
+/** Body of `PATCH /tickets/{id}/attachments/{attachmentId}` (TASK-056). */
+export type UpdateAttachmentMetadataRequest = {
+  affectedApplication: string | null;
+  screenLabel: string | null;
+  extractedText: string | null;
 };
 
 /** `GET /categories`: top-level categories with their subcategories. */

@@ -15,6 +15,7 @@ import type {
   TicketComment,
   TicketListFilters,
   TicketSummary,
+  UpdateAttachmentMetadataRequest,
   UpdateTicketRequest,
 } from './types';
 
@@ -177,6 +178,35 @@ export function useAddComment(id: string) {
       http<TicketComment>(`${ticketPath(id)}/comments`, { method: 'POST', body: { body } }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ticketKeys.comments(id) });
+    },
+  });
+}
+
+/** Extracts text from an image attachment via local OCR (TASK-056, AC-3). */
+export function useExtractAttachmentText(ticketId: string) {
+  return useMutation({
+    mutationFn: (attachmentId: string) =>
+      http<{ extractedText: string }>(
+        `${ticketPath(ticketId)}/attachments/${encodeURIComponent(attachmentId)}/extract-text`,
+        { method: 'POST' },
+      ),
+  });
+}
+
+/** Saves the confirmed application, screen and extracted text on a photo attachment (TASK-056). */
+export function useUpdateAttachmentMetadata(ticketId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      attachmentId,
+      ...request
+    }: UpdateAttachmentMetadataRequest & { attachmentId: string }) =>
+      http<TicketAttachment>(
+        `${ticketPath(ticketId)}/attachments/${encodeURIComponent(attachmentId)}`,
+        { method: 'PATCH', body: request },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ticketKeys.attachments(ticketId) });
     },
   });
 }

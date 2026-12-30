@@ -161,6 +161,13 @@
             <artifactId>oracle-free</artifactId>
             <scope>test</scope>
         </dependency>
+
+        <!-- TASK-056: local OCR for error screenshots (ADR pending owner approval). -->
+        <dependency>
+            <groupId>net.sourceforge.tess4j</groupId>
+            <artifactId>tess4j</artifactId>
+            <version>5.14.0</version>
+        </dependency>
     </dependencies>
 
     <build>

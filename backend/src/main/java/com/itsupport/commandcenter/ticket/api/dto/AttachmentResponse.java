@@ -13,10 +13,14 @@ public record AttachmentResponse(
         long sizeBytes,
         String sha256Checksum,
         Instant createdAt,
-        String createdBy) {
+        String createdBy,
+        String affectedApplication,
+        String screenLabel,
+        String extractedText) {
 
     public static AttachmentResponse from(TicketAttachmentView view) {
         return new AttachmentResponse(view.id(), view.ticketId(), view.fileName(), view.contentType(),
-                view.sizeBytes(), view.sha256Checksum(), view.createdAt(), view.createdBy());
+                view.sizeBytes(), view.sha256Checksum(), view.createdAt(), view.createdBy(),
+                view.affectedApplication(), view.screenLabel(), view.extractedText());
     }
 }
