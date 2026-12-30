@@ -258,10 +258,13 @@ C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\resolution\domain\SlaOutcome.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\resolution\infrastructure\JpaReopenedTicketReadAdapter.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\resolution\infrastructure\JpaResolutionContextAdapter.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\search\api\dto\AnalysisChecklistResponse.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\search\api\dto\SearchHitResponse.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\search\api\dto\SimilarTicketResponse.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\search\api\SearchController.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\search\api\SimilarTicketsController.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\search\application\AnalysisChecklistService.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\search\application\AnalysisChecklistView.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\search\application\port\SearchPort.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\search\application\port\SimilarTicketsPort.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\main\java\com\itsupport\commandcenter\search\application\query\AdvancedSearchQuery.java

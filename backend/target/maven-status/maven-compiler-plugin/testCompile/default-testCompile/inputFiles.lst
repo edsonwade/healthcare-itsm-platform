@@ -107,6 +107,7 @@ C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\resolution\domain\ResolutionTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\AbstractSearchIT.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\api\SearchApiIT.java
+C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\application\AnalysisChecklistServiceTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\application\SimilarTicketsQueryServiceTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\domain\SearchExcerptTest.java
 C:\Users\HP\Documents\development\Java\Projects\healthcare_itsm_platform\backend\src\test\java\com\itsupport\commandcenter\search\domain\SearchTextTest.java

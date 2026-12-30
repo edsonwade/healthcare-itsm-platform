@@ -76,6 +76,7 @@ com\itsupport\commandcenter\ticket\application\AttachmentContent.class
 com\itsupport\commandcenter\sla\api\TicketSlaController.class
 com\itsupport\commandcenter\ticket\application\port\AttachmentStoragePort.class
 com\itsupport\commandcenter\config\security\PasswordChangedAuthorization.class
+com\itsupport\commandcenter\search\application\AnalysisChecklistView$CheckItem.class
 com\itsupport\commandcenter\realtime\application\NotificationView.class
 com\itsupport\commandcenter\catalog\api\dto\CreateCategoryRequest.class
 com\itsupport\commandcenter\ticket\application\command\RegisterTicketCommand.class
@@ -211,6 +212,7 @@ com\itsupport\commandcenter\analytics\api\dto\DashboardResponse.class
 com\itsupport\commandcenter\ticket\application\TicketView.class
 com\itsupport\commandcenter\knowledge\application\ArticleViews$ArticleView.class
 com\itsupport\commandcenter\ticket\api\dto\ExtractTextRequest.class
+com\itsupport\commandcenter\search\api\dto\AnalysisChecklistResponse.class
 com\itsupport\commandcenter\analytics\application\PerformanceView$Sla.class
 com\itsupport\commandcenter\analytics\domain\ScoreComponent.class
 com\itsupport\commandcenter\investigation\api\dto\InvestigationResponses$TimeEntryResponse.class
@@ -238,6 +240,7 @@ com\itsupport\commandcenter\search\domain\SimilarityScore.class
 com\itsupport\commandcenter\sla\domain\SlaPolicyTerms.class
 com\itsupport\commandcenter\investigation\api\dto\InvestigationRequests$UpdateInvestigationRequest.class
 com\itsupport\commandcenter\knowledge\application\command\ArticleCommands$UpdateArticleCommand.class
+com\itsupport\commandcenter\search\application\AnalysisChecklistView.class
 com\itsupport\commandcenter\config\SchedulingConfig.class
 com\itsupport\commandcenter\realtime\api\StreamController.class
 com\itsupport\commandcenter\resolution\application\ReopenedTicketViews$ResolutionSummary.class
@@ -245,6 +248,7 @@ com\itsupport\commandcenter\realtime\application\ServerEvent.class
 com\itsupport\commandcenter\search\application\SearchQueryService.class
 com\itsupport\commandcenter\sla\domain\SlaTimingMode.class
 com\itsupport\commandcenter\catalog\domain\PriorityRepository.class
+com\itsupport\commandcenter\search\application\AnalysisChecklistService.class
 com\itsupport\commandcenter\ticket\application\TicketImportService$1.class
 com\itsupport\commandcenter\importexport\domain\DuplicateStrategy.class
 com\itsupport\commandcenter\importexport\application\ExportTicketsService.class
@@ -424,6 +428,7 @@ com\itsupport\commandcenter\ticket\application\TicketImportData.class
 com\itsupport\commandcenter\ticket\application\AttachmentProperties.class
 com\itsupport\commandcenter\knowledge\application\ArticleViews$ArticleSummaryView.class
 com\itsupport\commandcenter\ticket\application\TicketImportKind.class
+com\itsupport\commandcenter\search\api\dto\AnalysisChecklistResponse$CheckItemResponse.class
 com\itsupport\commandcenter\ticket\domain\Ticket$1.class
 com\itsupport\commandcenter\analytics\api\dto\DashboardResponse$Filters.class
 com\itsupport\commandcenter\ticket\application\command\ArchiveTicketCommand.class

@@ -107,6 +107,7 @@ com\itsupport\commandcenter\importexport\AbstractImportIT$TestClockConfig.class
 com\itsupport\commandcenter\db\MigrationPairingTest.class
 com\itsupport\commandcenter\sla\domain\BusinessTimeCalculatorTest.class
 com\itsupport\commandcenter\realtime\application\NotificationEventListenerTest.class
+com\itsupport\commandcenter\search\application\AnalysisChecklistServiceTest.class
 com\itsupport\commandcenter\ticket\domain\TicketTest$1.class
 com\itsupport\archfixture\good\shared\ReferenceFormat.class
 com\itsupport\commandcenter\shared\web\PageResponseTest.class

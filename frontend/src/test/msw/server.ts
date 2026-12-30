@@ -3,7 +3,11 @@ import { signedInHandlers } from './authHandlers';
 import { dashboardHandler } from './dashboardHandlers';
 import { idleStreamHandler, noSlaHandler } from './kanbanHandlers';
 import { noNotificationsHandler } from './notificationHandlers';
-import { emptySearchHandler, noSimilarTicketsHandler } from './searchHandlers';
+import {
+  emptyChecklistHandler,
+  emptySearchHandler,
+  noSimilarTicketsHandler,
+} from './searchHandlers';
 import { ticketHandlers } from './ticketHandlers';
 
 /**
@@ -24,6 +28,7 @@ export const server = setupServer(
   ...noNotificationsHandler(),
   emptySearchHandler(),
   noSimilarTicketsHandler(),
+  emptyChecklistHandler(),
 );
 
 /** Absolute URL of an API path as the http client builds it (jsdom origin). */
